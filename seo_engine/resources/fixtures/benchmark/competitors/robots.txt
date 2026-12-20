@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://bench-competitor.example.test/sitemap.xml

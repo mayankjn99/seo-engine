@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/gap-report.schema.json",
+  "title": "GapReport",
+  "description": "Keyword/topic gap. Source columns stay separate. Missing volume is null plus unavailable, never zero.",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "type": "object",
+      "required": ["artifact_type", "columns", "rows", "clusters", "page_map"],
+      "properties": {
+        "artifact_type": { "const": "gap_report" },
+        "columns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "extracted_page_term",
+            "sitemap_topic",
+            "operator_seed_hypothesis",
+            "gsc_query_row",
+            "provider_rank_or_volume"
+          ],
+          "properties": {
+            "extracted_page_term": { "$ref": "#/$defs/column" },
+            "sitemap_topic": { "$ref": "#/$defs/column" },
+            "operator_seed_hypothesis": { "$ref": "#/$defs/column" },
+            "gsc_query_row": { "$ref": "#/$defs/column" },
+            "provider_rank_or_volume": { "$ref": "#/$defs/column" }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gap_row" }
+        },
+        "clusters": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cluster" }
+        },
+        "page_map": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/page_map_row" }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["present", "item_count"],
+      "properties": {
+        "present": { "type": "boolean" },
+        "item_count": { "type": ["integer", "null"] },
+        "unavailable_reason": { "type": ["string", "null"] }
+      }
+    },
+    "gap_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gap_id", "phrase", "sources", "gap_kind"],
+      "properties": {
+        "gap_id": { "type": "string" },
+        "phrase": { "type": "string" },
+        "gap_kind": {
+          "type": "string",
+          "enum": [
+            "competitor_only_term",
+            "own_only_term",
+            "seed_without_page",
+            "sitemap_topic_without_page",
+            "shared_term"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["data_class", "origin"],
+            "properties": {
+              "data_class": {
+                "type": "string",
+                "enum": [
+                  "extracted_page_term",
+                  "sitemap_topic",
+                  "operator_seed_hypothesis",
+                  "gsc_query_row",
+                  "provider_rank_or_volume"
+                ]
+              },
+              "origin": { "type": "string" },
+              "url": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "intent_hypothesis": {
+          "description": "Hypothesis only. Not measured query intent.",
+          "type": ["string", "null"]
+        },
+        "volume": {
+          "description": "Null unless a provider_rank_or_volume source supplied a value.",
+          "type": ["number", "null"]
+        },
+        "rank": { "type": ["number", "null"] },
+        "difficulty": { "type": ["number", "null"] }
+      }
+    },
+    "cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cluster_id", "label", "member_phrases", "cluster_kind"],
+      "properties": {
+        "cluster_id": { "type": "string" },
+        "label": { "type": "string" },
+        "member_phrases": { "type": "array", "items": { "type": "string" } },
+        "cluster_kind": { "const": "term_cluster" }
+      }
+    },
+    "page_map_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic", "mapped_url", "mapping_status"],
+      "properties": {
+        "topic": { "type": "string" },
+        "mapped_url": { "type": ["string", "null"] },
+        "mapping_status": {
+          "type": "string",
+          "enum": ["mapped", "unmapped", "url_not_fetched"]
+        }
+      }
+    }
+  }
+}

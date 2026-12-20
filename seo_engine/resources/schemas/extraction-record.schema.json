@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/extraction-record.schema.json",
+  "title": "ExtractionRecord",
+  "description": "Public page extraction. Terms are extracted_page_term only. Competitor set source is the operator list.",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "type": "object",
+      "required": ["artifact_type", "competitor_set_source", "pages"],
+      "properties": {
+        "artifact_type": { "const": "extraction_record" },
+        "competitor_set_source": {
+          "type": "string",
+          "enum": ["operator_list", "own_site", "fixture"]
+        },
+        "pages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/page" }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_url",
+        "retrieved_at",
+        "fetch_status",
+        "robots_status",
+        "title",
+        "headings",
+        "terms",
+        "links"
+      ],
+      "anyOf": [
+        {
+          "required": ["main_text"],
+          "properties": {
+            "main_text": { "type": "string" }
+          }
+        },
+        {
+          "required": ["extract_pointer"],
+          "properties": {
+            "extract_pointer": { "type": "string", "minLength": 1 }
+          }
+        }
+      ],
+      "properties": {
+        "source_url": { "type": "string" },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "fetch_status": { "type": "string" },
+        "robots_status": { "type": "string" },
+        "title": { "type": ["string", "null"] },
+        "meta_description": { "type": ["string", "null"] },
+        "canonical": { "type": ["string", "null"] },
+        "headings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level", "text"],
+            "properties": {
+              "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "main_text": { "type": ["string", "null"] },
+        "extract_pointer": { "type": ["string", "null"] },
+        "terms": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/term" }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["href", "kind"],
+            "properties": {
+              "href": { "type": "string" },
+              "text": { "type": ["string", "null"] },
+              "kind": { "type": "string", "enum": ["internal", "external", "unknown"] }
+            }
+          }
+        },
+        "sitemap_topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["topic", "data_class"],
+            "properties": {
+              "topic": { "type": "string" },
+              "source_sitemap_url": { "type": ["string", "null"] },
+              "data_class": { "const": "sitemap_topic" }
+            }
+          }
+        }
+      }
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "data_class"],
+      "properties": {
+        "text": { "type": "string" },
+        "data_class": { "const": "extracted_page_term" },
+        "score": {
+          "description": "Extraction score only. Not difficulty, rank, or volume.",
+          "type": ["number", "null"]
+        },
+        "model_name": { "type": ["string", "null"] },
+        "model_revision": { "type": ["string", "null"] },
+        "source": {
+          "type": "string",
+          "enum": ["heading", "keybert", "main_text", "title"]
+        }
+      }
+    }
+  }
+}

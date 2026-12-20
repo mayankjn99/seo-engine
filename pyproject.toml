@@ -4,8 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seo-engine"
-version = "0.1.0"
+version = "0.1.0a1"
 description = "Fixture-first SEO/GEO engine CLI for public audit, extraction, gap, and opportunity reports."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = [
   "jsonschema[format-nongpl]==4.26.0",
@@ -21,9 +24,21 @@ terms = [
 render = [
   "playwright==1.66.1",
 ]
+server = [
+  "fastapi==0.168.3",
+  "uvicorn==0.58.0",
+  "httpx==0.28.1",
+]
 
 [project.scripts]
 seo-engine = "seo_engine.cli:main"
+seo-engine-server = "seo_engine.server:main"
+
+[project.urls]
+Homepage = "https://github.com/mayankjn99/seo-engine"
 
 [tool.setuptools.packages.find]
 include = ["seo_engine*"]
+
+[tool.setuptools.package-data]
+seo_engine = ["resources/**/*"]

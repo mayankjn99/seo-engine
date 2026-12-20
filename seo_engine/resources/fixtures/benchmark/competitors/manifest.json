@@ -1,0 +1,22 @@
+{
+  "pack_id": "benchmark-competitors",
+  "origin": "https://bench-competitor.example.test/",
+  "pages": [
+    {
+      "url": "https://bench-competitor.example.test/overlap",
+      "file": "pages/overlap.html",
+      "http_status": 200,
+      "final_url": "https://bench-competitor.example.test/overlap",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bench-competitor.example.test/unique",
+      "file": "pages/unique.html",
+      "http_status": 200,
+      "final_url": "https://bench-competitor.example.test/unique",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    }
+  ]
+}

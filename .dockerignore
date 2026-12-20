@@ -1,0 +1,16 @@
+.git
+.venv
+artifacts
+tmp
+.cache
+research
+reports
+docs
+tests
+handoff
+seo-workflow-pack
+__pycache__
+*.pyc
+dist
+build
+*.egg-info

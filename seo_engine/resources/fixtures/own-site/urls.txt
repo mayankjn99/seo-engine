@@ -1,0 +1,5 @@
+https://own.example.test/
+https://own.example.test/about
+https://own.example.test/copy
+https://own.example.test/old-about
+https://own.example.test/private

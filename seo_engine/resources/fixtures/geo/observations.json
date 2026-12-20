@@ -1,0 +1,28 @@
+{
+  "observations": [
+    {
+      "observation_id": "obs-001",
+      "prompt_id": "p1",
+      "provider": "fixture-provider",
+      "observed_at": "2026-12-19T00:00:00Z",
+      "mention": true,
+      "citation": false,
+      "cited_urls": [],
+      "factual_notes": "Fixture row. Not a live provider check.",
+      "fact_check": "no_fact_file",
+      "fixture": true
+    },
+    {
+      "observation_id": "obs-002",
+      "prompt_id": "p2",
+      "provider": "fixture-provider",
+      "observed_at": "2026-12-19T00:00:00Z",
+      "mention": false,
+      "citation": false,
+      "cited_urls": [],
+      "factual_notes": "Fixture row with no mention and no citation.",
+      "fact_check": "not_checked",
+      "fixture": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "prompts": [
+    {
+      "prompt_id": "p1",
+      "text": "Where can a household donate clothes in this fixture city?",
+      "source": "fixture"
+    },
+    {
+      "prompt_id": "p2",
+      "text": "What should someone do with damaged clothing?",
+      "source": "fixture"
+    }
+  ]
+}

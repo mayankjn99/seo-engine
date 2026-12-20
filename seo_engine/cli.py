@@ -17,7 +17,7 @@ from seo_engine.gap import build_gap_report, load_extraction
 from seo_engine.geo import build_geo_log
 from seo_engine.io_util import read_json, read_url_list
 from seo_engine.opportunities import build_opportunity_report
-from seo_engine.paths import DEFAULT_CONFIG, DEFAULT_FIXTURE_DIR, REPO_ROOT
+from seo_engine.paths import DEFAULT_CONFIG, DEFAULT_FIXTURE_DIR, default_run_dir
 from seo_engine.pipeline import run_pipeline
 from seo_engine.policy import require_paid_approval
 from seo_engine.providers.paid_stub import collect_paid_backlinks, collect_paid_rank
@@ -116,7 +116,7 @@ def _dispatch(args: argparse.Namespace) -> int:
     if fixture_dir is None:
         fixture_dir = DEFAULT_FIXTURE_DIR
     run_id = args.run_id or (Path(args.out).name if args.out else "run")
-    out_dir = Path(args.out).resolve() if args.out else (REPO_ROOT / "artifacts" / "runs" / run_id)
+    out_dir = Path(args.out).resolve() if args.out else default_run_dir(run_id)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args.approve_paid and args.command in {"access", "run", "gap"}:

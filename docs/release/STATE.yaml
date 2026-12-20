@@ -1,0 +1,47 @@
+workflow: release-foundation
+updated: "2026-12-20"
+workspace_main: original-engine-checkout
+workspace_release: release-worktree
+baseline_commit: 3822e5bf1987e75bd0e24a8bc17a3a19500388d0
+baseline_branch: main
+release_branch: release/foundation
+release_commit: 3822e5bf1987e75bd0e24a8bc17a3a19500388d0
+phase: R4
+status: IN_PROGRESS
+github:
+  cli_version: "2.103.2"
+  authenticated: true
+  account: mayankjn99
+  remote: null
+  intended_repo: mayankjn99/seo-engine
+  url: https://github.com/mayankjn99/seo-engine
+  ssh_url: git@github.com:mayankjn99/seo-engine.git
+  visibility: PUBLIC
+  is_empty: false
+  default_branch: main
+  remote_head: 6dda9a4b318664a18d9724b9a045771b0bae99b941c819c3a4ab2d8b59c17407
+  existing_files: [LICENSE]
+  license_on_github: MIT
+approvals:
+  private_github_create_push: null
+  public_visibility: approved
+  github_push: approved_conditional_r4
+  render_create_deploy: null
+  remote_release: null
+  testpypi: null
+  pypi: null
+phase_b:
+  engine_checkout: original-engine-checkout
+  gudswap_activity_observed: true
+  gudswap_modified_by_release_track: false
+  notes: "Phase B continues against the original engine checkout. Release track did not touch Gudswap."
+phases:
+  R0: PASS
+  R1: PASS
+  R2: PASS
+  R3: PASS
+  R4: IN_PROGRESS
+  R5: NOT_STARTED
+  R6: NOT_STARTED
+  R7: NOT_STARTED
+next_action: R4 scan, commit release branch, push without force, preserve remote LICENSE commit.

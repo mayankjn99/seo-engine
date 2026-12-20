@@ -8,7 +8,7 @@ from typing import Any
 
 from seo_engine.errors import ConfigError
 from seo_engine.io_util import read_json
-from seo_engine.paths import DEFAULT_CONFIG, REPO_ROOT
+from seo_engine.paths import DEFAULT_CONFIG, REPO_ROOT, resolve_configured_path
 from seo_engine.schema_validate import validate_instance
 
 DEFAULTS: dict[str, Any] = {
@@ -85,4 +85,4 @@ def resolve_path(config: dict[str, Any], value: str | None) -> Path | None:
     path = Path(value)
     if path.is_absolute():
         return path
-    return (REPO_ROOT / path).resolve()
+    return resolve_configured_path(value)

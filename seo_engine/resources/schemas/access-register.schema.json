@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/access-register.schema.json",
+  "title": "AccessRegister",
+  "description": "E08/E09 evidence and access support. Missing sources stay unavailable. Ranks, backlinks, and volumes are not invented.",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "type": "object",
+      "required": ["artifact_type", "sources"],
+      "properties": {
+        "artifact_type": { "const": "access_register" },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/source" }
+        },
+        "gsc_query_rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gsc_row" }
+        },
+        "gsc_link_rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gsc_link" }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_name",
+        "class",
+        "authorization_state",
+        "last_successful_collection",
+        "mvp_without_it"
+      ],
+      "properties": {
+        "source_name": {
+          "type": "string",
+          "enum": [
+            "google_search_console",
+            "ga4",
+            "google_business_profile",
+            "bing_webmaster",
+            "paid_rank",
+            "paid_backlinks",
+            "crux_field_cwv",
+            "schema_validator",
+            "geo_collector",
+            "manual_local_listing_checklist",
+            "manual_brand_mentions"
+          ]
+        },
+        "class": {
+          "type": "string",
+          "enum": ["first_party", "paid", "hosted", "manual"]
+        },
+        "authorization_state": {
+          "type": "string",
+          "enum": ["authorized", "unauthorized", "unavailable"]
+        },
+        "last_successful_collection": {
+          "type": ["string", "null"],
+          "description": "ISO timestamp or null. Null means unavailable, not zero activity."
+        },
+        "mvp_without_it": { "type": "string" }
+      }
+    },
+    "gsc_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query", "data_class", "fixture"],
+      "properties": {
+        "query": { "type": "string" },
+        "page": { "type": ["string", "null"] },
+        "clicks": { "type": ["number", "null"] },
+        "impressions": { "type": ["number", "null"] },
+        "ctr": { "type": ["number", "null"] },
+        "position": { "type": ["number", "null"] },
+        "data_class": { "const": "gsc_query_row" },
+        "fixture": { "type": "boolean" }
+      }
+    },
+    "gsc_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["linking_domain", "fixture"],
+      "properties": {
+        "linking_domain": { "type": "string" },
+        "target_page": { "type": ["string", "null"] },
+        "fixture": { "type": "boolean" }
+      }
+    }
+  }
+}

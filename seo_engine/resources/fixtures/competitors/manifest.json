@@ -1,0 +1,22 @@
+{
+  "pack_id": "competitors",
+  "origin": "https://competitor.example.test/",
+  "pages": [
+    {
+      "url": "https://competitor.example.test/guide",
+      "file": "pages/guide.html",
+      "http_status": 200,
+      "final_url": "https://competitor.example.test/guide",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://competitor.example.test/recycling",
+      "file": "pages/recycling.html",
+      "http_status": 200,
+      "final_url": "https://competitor.example.test/recycling",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    }
+  ]
+}

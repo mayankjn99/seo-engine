@@ -1,0 +1,6 @@
+include LICENSE
+include CHANGELOG.md
+include NOTICE
+include README.md
+include requirements.txt
+recursive-include seo_engine/resources *

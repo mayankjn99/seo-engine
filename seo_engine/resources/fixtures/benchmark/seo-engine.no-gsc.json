@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "site": {
+    "origin": "https://bench.example.test/",
+    "label": "benchmark-own-site"
+  },
+  "execution_mode": "fixture",
+  "fixture_dir": "fixtures/benchmark",
+  "respect_robots": true,
+  "allow_private_networks": false,
+  "term_extraction": {
+    "enabled": true,
+    "fixture_stub_embeddings": true,
+    "keyllm_enabled": false
+  }
+}

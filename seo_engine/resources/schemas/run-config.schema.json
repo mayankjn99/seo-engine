@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/run-config.schema.json",
+  "title": "RunConfig",
+  "description": "Secret-free operator config. Credentials are environment variable names only, never values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "site", "execution_mode", "budgets"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin"],
+      "properties": {
+        "origin": { "type": "string", "format": "uri" },
+        "label": { "type": ["string", "null"] }
+      }
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["fixture", "live_public", "live_credentialed"]
+    },
+    "fixture_dir": { "type": ["string", "null"] },
+    "output_dir": { "type": "string", "default": "artifacts/runs" },
+    "cache_dir": { "type": "string", "default": ".cache/seo-engine" },
+    "competitor_urls_file": { "type": ["string", "null"] },
+    "seed_queries_file": { "type": ["string", "null"] },
+    "facts_file": { "type": ["string", "null"] },
+    "gsc_export_file": { "type": ["string", "null"] },
+    "geo_prompts_file": { "type": ["string", "null"] },
+    "geo_observations_file": { "type": ["string", "null"] },
+    "render": {
+      "type": "string",
+      "enum": ["never", "when_needed", "always"],
+      "default": "when_needed"
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_urls", "timeout_seconds", "min_delay_seconds", "max_retries"],
+      "properties": {
+        "max_urls": { "type": "integer", "minimum": 1, "default": 50 },
+        "timeout_seconds": { "type": "number", "minimum": 1, "default": 20 },
+        "min_delay_seconds": { "type": "number", "minimum": 0, "default": 1 },
+        "max_retries": { "type": "integer", "minimum": 0, "default": 2 },
+        "lighthouse_timeout_seconds": { "type": "number", "minimum": 1, "default": 120 }
+      }
+    },
+    "user_agent": {
+      "type": "string",
+      "default": "seo-engine/0.1 (+local research; robots respected)"
+    },
+    "respect_robots": { "type": "boolean", "const": true },
+    "allow_private_networks": { "type": "boolean", "const": false },
+    "providers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gsc": { "$ref": "#/$defs/provider_gate" },
+        "paid_rank": { "$ref": "#/$defs/provider_gate" },
+        "paid_backlinks": { "$ref": "#/$defs/provider_gate" },
+        "crux": { "$ref": "#/$defs/provider_gate" },
+        "geo_collector": { "$ref": "#/$defs/provider_gate" }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "live_public_fetch": { "type": "boolean", "default": false },
+        "credentialed_access": { "type": "boolean", "default": false },
+        "paid_api": { "type": "boolean", "default": false }
+      }
+    },
+    "term_extraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "model_id": {
+          "type": "string",
+          "default": "sentence-transformers/all-MiniLM-L6-v2"
+        },
+        "model_revision": {
+          "description": "Pinned after A7 runtime check. Null until then.",
+          "type": ["string", "null"]
+        },
+        "keyllm_enabled": { "type": "boolean", "const": false },
+        "fixture_stub_embeddings": { "type": "boolean", "default": false }
+      }
+    }
+  },
+  "$defs": {
+    "provider_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "credential_env": {
+          "description": "Environment variable name. Never a secret value.",
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}

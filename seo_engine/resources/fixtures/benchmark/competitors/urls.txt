@@ -1,0 +1,2 @@
+https://bench-competitor.example.test/overlap
+https://bench-competitor.example.test/unique

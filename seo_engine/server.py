@@ -1,0 +1,241 @@
+"""Thin authenticated fixture API. No live fetch or client-controlled paths."""
+
+from __future__ import annotations
+
+import asyncio
+import hmac
+import json
+import logging
+import os
+import tempfile
+import threading
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from seo_engine import ENGINE_VERSION
+from seo_engine.audit_html import audit_site
+from seo_engine.config import load_config
+from seo_engine.io_util import read_url_list
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from seo_engine.paths import DEFAULT_FIXTURE_DIR
+
+MAX_REQUEST_BYTES = 256 * 1024
+MAX_RESPONSE_BYTES = 1024 * 1024
+AUDIT_DEADLINE_SECONDS = 30
+TOKEN_ENV = "SEO_ENGINE_API_TOKEN"
+LOGGER = logging.getLogger("seo_engine.server")
+
+LIMITATIONS = [
+    "Synthetic fixture audit only.",
+    "Live fetch, arbitrary URLs, and client-supplied paths are disabled.",
+    "Fixture success does not prove live extraction quality.",
+]
+
+
+class BodyLimitError(Exception):
+    """Raised when a request body exceeds the configured bound."""
+
+
+def _token_from_env() -> str:
+    token = os.environ.get(TOKEN_ENV, "")
+    if not token:
+        raise RuntimeError(f"{TOKEN_ENV} is required")
+    return token
+
+
+def _compare_token(provided: str, expected: str) -> bool:
+    if not provided or not expected:
+        return False
+    return hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8"))
+
+
+async def _read_limited_body(request: Any) -> bytes:
+    received = 0
+    chunks: list[bytes] = []
+    async for chunk in request.stream():
+        received += len(chunk)
+        if received > MAX_REQUEST_BYTES:
+            raise BodyLimitError("request body exceeds 256 KiB")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def run_fixture_audit() -> dict[str, Any]:
+    fixture_root = DEFAULT_FIXTURE_DIR
+    pack = fixture_root / "own-site" if (fixture_root / "own-site").is_dir() else fixture_root
+    urls = read_url_list(pack / "urls.txt")
+    config = load_config()
+    with tempfile.TemporaryDirectory(prefix="seo-engine-api-") as tmp:
+        report = audit_site(
+            urls,
+            mode="fixture",
+            out_dir=Path(tmp),
+            run_id="api-fixture-audit",
+            config=config,
+            fixture_dir=pack,
+            approve_live_fetch=False,
+            no_cache=True,
+            target=(config.get("site") or {}).get("origin"),
+        )
+    report.pop("_partial", None)
+    delay_ms = int(os.environ.get("SEO_ENGINE_AUDIT_DELAY_MS", "0") or 0)
+    if delay_ms > 0:
+        time.sleep(min(delay_ms, 5000) / 1000)
+    return report
+
+
+def create_app(token: str | None = None) -> Any:
+    expected = token if token is not None else _token_from_env()
+    if not expected:
+        raise RuntimeError(f"{TOKEN_ENV} is required")
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    slot = threading.Lock()
+
+    def authenticate(request: Request) -> JSONResponse | None:
+        header = request.headers.get("authorization", "")
+        scheme, _, value = header.partition(" ")
+        if scheme.lower() != "bearer" or not _compare_token(value, expected):
+            return JSONResponse(
+                status_code=401,
+                content={"error": "unauthorized", "message": "Bearer token required"},
+            )
+        return None
+
+    @app.middleware("http")
+    async def correlate(request: Request, call_next: Any) -> Any:
+        request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+        request.state.request_id = request_id
+        response = await call_next(request)
+        response.headers["x-request-id"] = request_id
+        LOGGER.info(
+            "request_id=%s method=%s path=%s status=%s",
+            request_id,
+            request.method,
+            request.url.path,
+            response.status_code,
+        )
+        return response
+
+    @app.get("/healthz")
+    async def healthz() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/v1/capabilities")
+    async def capabilities(request: Request) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        return {
+            "version": ENGINE_VERSION,
+            "mode": "fixture",
+            "synthetic": True,
+            "operations": ["fixture-audit"],
+            "live_fetch": False,
+            "limitations": LIMITATIONS,
+            "request_id": request.state.request_id,
+        }
+
+    @app.post("/v1/fixture-audit")
+    async def fixture_audit(request: Request) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        try:
+            raw = await _read_limited_body(request)
+        except BodyLimitError:
+            return JSONResponse(
+                status_code=413,
+                content={"error": "payload_too_large", "request_id": request.state.request_id},
+            )
+        if raw:
+            try:
+                payload = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                return JSONResponse(
+                    status_code=400,
+                    content={"error": "malformed_json", "request_id": request.state.request_id},
+                )
+            if not isinstance(payload, dict):
+                return JSONResponse(
+                    status_code=400,
+                    content={"error": "invalid_body", "request_id": request.state.request_id},
+                )
+            extra = set(payload) - {"mode"}
+            if extra:
+                return JSONResponse(
+                    status_code=400,
+                    content={
+                        "error": "unknown_fields",
+                        "fields": sorted(extra),
+                        "request_id": request.state.request_id,
+                    },
+                )
+            if payload.get("mode", "fixture") != "fixture":
+                return JSONResponse(
+                    status_code=400,
+                    content={"error": "unsupported_mode", "request_id": request.state.request_id},
+                )
+        if not slot.acquire(blocking=False):
+            return JSONResponse(
+                status_code=429,
+                content={"error": "busy", "request_id": request.state.request_id},
+            )
+        work = asyncio.create_task(asyncio.to_thread(run_fixture_audit))
+        timed_out = False
+        try:
+            try:
+                report = await asyncio.wait_for(asyncio.shield(work), timeout=AUDIT_DEADLINE_SECONDS)
+            except TimeoutError:
+                timed_out = True
+                report = await work
+            if timed_out:
+                return JSONResponse(
+                    status_code=504,
+                    content={"error": "deadline_exceeded", "request_id": request.state.request_id},
+                )
+            body = {
+                "version": ENGINE_VERSION,
+                "mode": "fixture",
+                "synthetic": True,
+                "request_id": request.state.request_id,
+                "limitations": LIMITATIONS,
+                "audit": report,
+            }
+            encoded = json.dumps(body).encode("utf-8")
+            if len(encoded) > MAX_RESPONSE_BYTES:
+                return JSONResponse(
+                    status_code=500,
+                    content={"error": "response_too_large", "request_id": request.state.request_id},
+                )
+            return JSONResponse(content=body)
+        except Exception:
+            LOGGER.error("fixture_audit_failed request_id=%s", request.state.request_id)
+            return JSONResponse(
+                status_code=500,
+                content={"error": "engine_error", "request_id": request.state.request_id},
+            )
+        finally:
+            if not work.done():
+                await work
+            slot.release()
+
+    return app
+
+
+def main() -> None:
+    import uvicorn
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    app = create_app()
+    host = os.environ.get("SEO_ENGINE_HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(app, host=host, port=port, workers=1, log_level="info")
+
+
+if __name__ == "__main__":
+    main()

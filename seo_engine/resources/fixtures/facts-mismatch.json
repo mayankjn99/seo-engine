@@ -1,0 +1,9 @@
+{
+  "facts": [
+    {
+      "id": "fact-absent",
+      "claim": "The fixture site offers solar panel recycling",
+      "text": "solar panel recycling"
+    }
+  ]
+}

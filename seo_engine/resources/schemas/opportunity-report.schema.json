@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/opportunity-report.schema.json",
+  "title": "OpportunityReport",
+  "description": "Content opportunity report. Each opportunity cites evidence or is marked unavailable. No ranking or citation guarantee.",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "type": "object",
+      "required": ["artifact_type", "opportunities"],
+      "properties": {
+        "artifact_type": { "const": "opportunity_report" },
+        "opportunities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/opportunity" }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "opportunity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opportunity_id",
+        "title",
+        "proposed_target",
+        "evidence",
+        "intent_hypothesis",
+        "quality_checklist",
+        "internal_link_suggestions",
+        "claim_check",
+        "status"
+      ],
+      "properties": {
+        "opportunity_id": { "type": "string" },
+        "title": { "type": "string" },
+        "proposed_target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["new_page", "refresh", "unavailable"] },
+            "url": { "type": ["string", "null"] },
+            "topic": { "type": ["string", "null"] }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "id"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["audit_issue", "gap_row", "seed", "gsc_row", "fact"] },
+              "id": { "type": "string" }
+            }
+          }
+        },
+        "intent_hypothesis": { "type": ["string", "null"] },
+        "quality_checklist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["item", "status"],
+            "properties": {
+              "item": { "type": "string" },
+              "status": { "type": "string", "enum": ["pass", "fail", "needs_human_review", "unavailable"] },
+              "note": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "internal_link_suggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from_url", "to_url", "review"],
+            "properties": {
+              "from_url": { "type": ["string", "null"] },
+              "to_url": { "type": ["string", "null"] },
+              "anchor_hypothesis": { "type": ["string", "null"] },
+              "review": { "const": "human_review_required" }
+            }
+          }
+        },
+        "claim_check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["facts_file_present", "result"],
+          "properties": {
+            "facts_file_present": { "type": "boolean" },
+            "result": {
+              "type": "string",
+              "enum": ["checked", "no_fact_file", "contradiction", "unavailable"]
+            },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["supported", "unavailable"]
+        },
+        "unavailable_reason": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

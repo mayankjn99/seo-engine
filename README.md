@@ -4,13 +4,64 @@ Reusable, evidence-driven SEO and GEO (Generative Engine Optimization) toolkit. 
 
 Gudswap (`https://www.gudswap.com/`) is the first later consumer. It is not a hardcoded dependency. Phase B belongs to a separate Gudswap workspace and stays unauthorized until a Phase B prompt is supplied.
 
+## Install
+
+Python 3.11 or newer. Alpha package version: `0.1.0a1`. License: MIT.
+
+From a source checkout:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -U pip
+.venv/bin/pip install -e .
+.venv/bin/seo-engine --help
+.venv/bin/seo-engine run --mode fixture --out artifacts/runs/demo-run
+```
+
+From a built wheel, outside the checkout:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install seo_engine-0.1.0a1-py3-none-any.whl
+.venv/bin/seo-engine --help
+.venv/bin/seo-engine run --mode fixture --out artifacts/runs/demo-run
+```
+
+Uninstall:
+
+```bash
+.venv/bin/pip uninstall -y seo-engine
+```
+
+The installed CLI uses packaged fixtures, schemas, and the example config. It does not need the source tree or a specific working directory for those defaults. Source checkouts keep the original repo-root defaults so existing local consumers stay compatible.
+
+## Compatibility
+
+| Surface | Status |
+|---|---|
+| CLI commands and flags | Unchanged from the A9 baseline |
+| JSON schemas | Unchanged |
+| Fixture mode default | Unchanged |
+| Phase B local checkout at the original engine path | Not modified by this release branch |
+| REST API | Not included in `0.1.0a1`; optional `server` extra is reserved |
+
+## Limitations
+
+| Area | Limitation |
+|---|---|
+| Live fetch | Implemented, untested; requires `--approve-live-fetch` |
+| Rankings / volume / backlinks | Unavailable on the default path |
+| Field Core Web Vitals | Unavailable; fixture lab metrics only |
+| KeyBERT / Playwright / Lighthouse | Optional or external; not installed by the core package |
+| GEO | Fixture or manual logs only; no automated collector |
+| Hosted API | Not part of this package version |
+
 ## Quick start
 
 Python 3.11 or newer. The A9 verification run used Homebrew Python 3.15.2.
 
 ```bash
-cd /Users/mayankjain/seo-engine
-python3.15 -m venv .venv
+python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install -e .
 .venv/bin/seo-engine --help
