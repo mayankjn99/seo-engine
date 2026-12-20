@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: seo-engine-preview
+    runtime: docker
+    plan: free
+    branch: release/foundation
+    autoDeployTrigger: "off"
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: SEO_ENGINE_API_TOKEN
+        sync: false
