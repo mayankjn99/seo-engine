@@ -1,0 +1,165 @@
+task_id: A2-T01
+phase_id: A2
+goal_ids: [E01, E04, E05, E06, E07, E08, E09, E10]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "All eight assigned repositories and the OpenSEO competitor-analysis skill file were publicly retrievable on 2026-12-19. No access blocker."
+    tag: verified_source_observation
+    evidence: "GitHub API repo metadata returned HTTP-equivalent public JSON for every-app/open-seo, upgrade-ventures/upgradeseo, foverse/seoverse, AgriciDaniel/claude-seo, zubair-trabzada/geo-seo-claude, RankSpotAI/awesome-seo-agent-skills, and ZensInk/zens-ink-seo-package. Raw SKILL.md retrieved from every-app/open-seo main."
+  - claim: "OpenSEO is MIT-licensed, actively maintained, and requires DataForSEO (or treg) for SEO data. Latest release v0.1.36 published 2026-12-15; HEAD 90ec204eea64ac7ee6347f01ddd50f3c8edbd246."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/every-app/open-seo license MIT; https://raw.githubusercontent.com/every-app/open-seo/main/docs/DATAFORSEO_API_KEY.md ; https://api.github.com/repos/every-app/open-seo/releases/latest tag v0.1.36."
+  - claim: "OpenSEO hosted pricing ($10/month) and 28% DataForSEO markup, plus DataForSEO $1 trial credit and $50 minimum top-up, are vendor/docs claims and were not independently priced."
+    tag: vendor_claim
+    evidence: "https://raw.githubusercontent.com/every-app/open-seo/main/README.md Costs section; https://raw.githubusercontent.com/every-app/open-seo/main/docs/DATAFORSEO_API_KEY.md"
+  - claim: "OpenSEO competitor-analysis skill treats competitor keywords as ranked rows from get_ranked_keywords (keyword, URL, rank, intent, traffic, CPC) and separately requires scrape_page or SERP evidence for page-level claims."
+    tag: verified_source_observation
+    evidence: "https://raw.githubusercontent.com/every-app/open-seo/main/plugins/openseo/skills/competitor-analysis/SKILL.md ; catalog.ts registers getRankedKeywordsTool."
+  - claim: "UpgradeSEO is an MIT fork of OpenSEO that documents free data sources and states competitor analysis answers targeted terms, not rankings."
+    tag: verified_source_observation
+    evidence: "README: upstream needs paid DataForSEO; DATA_SOURCES.md Competitors = Common Crawl; competitorService.ts and competitor-footprint.ts state targeting is not ranking."
+  - claim: "In UpgradeSEO, competitor terms are not ranking keywords. Free domain keyword rows set position to null. GSC get_serp_results returns only the user's verified site, not competitor SERP occupants."
+    tag: verified_source_observation
+    evidence: "freeDomainOverview.ts FREE_SOURCE_LABEL.keywords and FreeDomainKeywordRow.position: null; get-serp-results.ts description; DATA_SOURCES.md 'What no free source provides' includes competitor SERP occupants."
+  - claim: "UpgradeSEO competitor-analysis SKILL.md still instructs get_ranked_keywords, but MCP server.ts does not register that tool. get_domain_keyword_suggestions description still says ranked keywords with position, while DomainService fills free rows with position null."
+    tag: verified_source_observation
+    evidence: "https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/.agents/skills/competitor-analysis/SKILL.md ; src/server/mcp/server.ts tool registration list; get-domain-keyword-suggestions.ts vs DomainService.ts/freeDomainOverview.ts"
+  - claim: "UpgradeSEO last code push was 2026-08-18 (SHA 4bdef2e4acb14118586c91555633329a57bb3efb); no GitHub releases."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/upgrade-ventures/upgradeseo pushed_at 2026-08-18T15:51:15Z; releases API returned []"
+  - claim: "SEOVerse is an OpenSEO derivative: LICENSE copyright remains Ben Senescu; .mcp.json points at https://app.openseo.so/mcp; competitor skill is titled OpenSEO Competitor Analysis. Decision: reject."
+    tag: verified_source_observation
+    evidence: "https://raw.githubusercontent.com/foverse/seoverse/master/LICENSE ; master README attribution; master .mcp.json; master competitor-analysis SKILL.md"
+  - claim: "claude-seo is MIT, release v3.0.0 on 2026-12-14, HEAD f599db7b1f4dbc3208ae0991792fc4b52181290a on 2026-12-16. Core audits claimed to work without API keys; DataForSEO is optional paid live data."
+    tag: verified_source_observation
+    evidence: "GitHub API + LICENSE + README + releases/latest. Feature counts and '10-15 minute audit' remain vendor_claim and were not executed."
+  - claim: "geo-seo-claude main HEAD is 989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c dated 2026-10-05. pushed_at 2026-12-19 is a gh-pages star-history bot commit, not a main code update. No GitHub releases. Decision: defer."
+    tag: verified_source_observation
+    evidence: "commits?sha=main ; branches API ; gh-pages commit 1ae85025087f0bec62a34eb1e5d3869e6cbc889f ; releases/latest 404"
+  - claim: "geo-seo-claude README GEO market statistics are unsourced vendor claims."
+    tag: vendor_claim
+    evidence: "README table 'Why GEO Matters (2026)' with no cited primary sources in the retrieved README."
+  - claim: "awesome-seo-agent-skills is a CC0 catalog, not executable SEO tooling. Latest commit is a bot star/date refresh on 2026-12-14. Decision: defer."
+    tag: verified_source_observation
+    evidence: "LICENSE CC0; README; commits API; releases []"
+  - claim: "ZensInk is MIT, CHANGELOG v1.4.13 on 2026-12-04, HEAD b2b1b122997f1121e47f635bffc7ef2320f5dca0. competitor_gap compares sitemaps; several volume/KD/rank tools need optional free-tier keys. Decision: shortlist."
+    tag: verified_source_observation
+    evidence: "README tool table; SKILL.md; CHANGELOG.md; GitHub API. Runtime tool behavior was not executed."
+  - claim: "Shortlist candidates from this packet: open-seo, OpenSEO competitor-analysis skill, upgradeseo, claude-seo, zens-ink-seo-package. Reject: seoverse. Defer: geo-seo-claude, awesome-seo-agent-skills."
+    tag: hypothesis
+    evidence: "Decisions in research/opensource/partials/A2-T01-platforms-skills.md are evidence-based recommendations for later consolidation, not an approved shortlist.yaml."
+artifact_paths:
+  - research/opensource/partials/A2-T01-platforms-skills.md
+  - research/opensource/partials/A2-T01.result.yaml
+source_references:
+  - url_or_path: https://github.com/every-app/open-seo
+    retrieved: "2026-12-19"
+    evidence: "Assigned repo page; HTML body incomplete, supplemented by API/raw files"
+  - url_or_path: https://api.github.com/repos/every-app/open-seo
+    retrieved: "2026-12-19"
+    evidence: "MIT, pushed_at 2026-12-15, stars 30966, default_branch main, not archived"
+  - url_or_path: https://raw.githubusercontent.com/every-app/open-seo/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "MCP/skills, DataForSEO requirement, hosted $10/month and 28% markup claims"
+  - url_or_path: https://raw.githubusercontent.com/every-app/open-seo/main/docs/DATAFORSEO_API_KEY.md
+    retrieved: "2026-12-19"
+    evidence: "DataForSEO key required; $1 credit; $50 minimum top-up; treg alternative"
+  - url_or_path: https://raw.githubusercontent.com/every-app/open-seo/main/plugins/openseo/skills/competitor-analysis/SKILL.md
+    retrieved: "2026-12-19"
+    evidence: "get_ranked_keywords ranked rows; scrape_page for page claims; credit reuse guardrail"
+  - url_or_path: https://raw.githubusercontent.com/every-app/open-seo/main/src/server/mcp/catalog.ts
+    retrieved: "2026-12-19"
+    evidence: "Registers getRankedKeywordsTool, findSerpCompetitorsTool, AI visibility, audit, GSC tools"
+  - url_or_path: https://raw.githubusercontent.com/every-app/open-seo/main/LICENSE
+    retrieved: "2026-12-19"
+    evidence: "MIT License, Copyright (c) 2026 Ben Senescu"
+  - url_or_path: https://github.com/upgrade-ventures/upgradeseo
+    retrieved: "2026-12-19"
+    evidence: "Assigned repo; free-data positioning"
+  - url_or_path: https://api.github.com/repos/upgrade-ventures/upgradeseo
+    retrieved: "2026-12-19"
+    evidence: "MIT, created/pushed 2026-08-18, 6 stars, no archive"
+  - url_or_path: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/docs/DATA_SOURCES.md
+    retrieved: "2026-12-19"
+    evidence: "Free sources; competitors via Common Crawl; competitor SERP occupants unavailable"
+  - url_or_path: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/src/server/features/competitors/competitorService.ts
+    retrieved: "2026-12-19"
+    evidence: "Targeting from published pages; does not answer where they rank"
+  - url_or_path: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/src/server/lib/free-seo/competitor-footprint.ts
+    retrieved: "2026-12-19"
+    evidence: "NOT a ranked-keyword list; phrases from titles, H1s, slugs"
+  - url_or_path: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/src/server/features/domain/services/freeDomainOverview.ts
+    retrieved: "2026-12-19"
+    evidence: "Ads associations are targets not ranks; position always null"
+  - url_or_path: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/src/server/mcp/server.ts
+    retrieved: "2026-12-19"
+    evidence: "Registered MCP tools omit get_ranked_keywords and find_serp_competitors"
+  - url_or_path: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/.agents/skills/competitor-analysis/SKILL.md
+    retrieved: "2026-12-19"
+    evidence: "Stale skill still names get_ranked_keywords"
+  - url_or_path: https://github.com/foverse/seoverse
+    retrieved: "2026-12-19"
+    evidence: "Assigned repo; default branch master"
+  - url_or_path: https://raw.githubusercontent.com/foverse/seoverse/master/README.md
+    retrieved: "2026-12-19"
+    evidence: "Built on OpenSEO; DATAFORSEO optional/required for live SERP and backlinks"
+  - url_or_path: https://raw.githubusercontent.com/foverse/seoverse/master/.mcp.json
+    retrieved: "2026-12-19"
+    evidence: "MCP server URL https://app.openseo.so/mcp"
+  - url_or_path: https://github.com/AgriciDaniel/claude-seo
+    retrieved: "2026-12-19"
+    evidence: "Assigned skill pack"
+  - url_or_path: https://api.github.com/repos/AgriciDaniel/claude-seo
+    retrieved: "2026-12-19"
+    evidence: "MIT, pushed 2026-12-16, stars 36272"
+  - url_or_path: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "Commands, optional keys, Codex guard-hook limits"
+  - url_or_path: https://api.github.com/repos/AgriciDaniel/claude-seo/releases/latest
+    retrieved: "2026-12-19"
+    evidence: "v3.0.0 published 2026-12-14; DataForSEO only paid provider"
+  - url_or_path: https://github.com/zubair-trabzada/geo-seo-claude
+    retrieved: "2026-12-19"
+    evidence: "Assigned GEO skill repo"
+  - url_or_path: https://api.github.com/repos/zubair-trabzada/geo-seo-claude/commits?sha=main&per_page=1
+    retrieved: "2026-12-19"
+    evidence: "main HEAD 989cae01 dated 2026-10-05"
+  - url_or_path: https://raw.githubusercontent.com/zubair-trabzada/geo-seo-claude/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "GEO commands, curl|bash install, unsourced market table"
+  - url_or_path: https://github.com/RankSpotAI/awesome-seo-agent-skills
+    retrieved: "2026-12-19"
+    evidence: "Assigned catalog"
+  - url_or_path: https://raw.githubusercontent.com/RankSpotAI/awesome-seo-agent-skills/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "Awesome list; CC0; skill security warning; RankSpot maintainer"
+  - url_or_path: https://github.com/ZensInk/zens-ink-seo-package
+    retrieved: "2026-12-19"
+    evidence: "Assigned toolkit"
+  - url_or_path: https://raw.githubusercontent.com/ZensInk/zens-ink-seo-package/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "CLI tools, optional free keys, sitemap competitor_gap, MCP"
+  - url_or_path: https://raw.githubusercontent.com/ZensInk/zens-ink-seo-package/main/CHANGELOG.md
+    retrieved: "2026-12-19"
+    evidence: "v1.4.13 dated 2026-12-04"
+changed_files:
+  - research/opensource/partials/A2-T01-platforms-skills.md
+  - research/opensource/partials/A2-T01.result.yaml
+checks:
+  - command: "WebFetch assigned GitHub HTML pages, API metadata, raw README/LICENSE/docs/source"
+    result: "All assigned repos resolved. HTML GitHub pages were incomplete; API and raw files supplied license, maintenance, and source evidence. SEOVerse README 404 on main; succeeded on master. ZensInk and geo-seo-claude GitHub releases/latest 404; versions taken from CHANGELOG or recorded as no releases."
+    classification: tested
+  - command: "No clone, no install, no paid API, no untrusted script execution"
+    result: "No files written under .research-clones/A2-T01/. No package installs. No DataForSEO/Serper/hosted OpenSEO calls."
+    classification: n/a
+limitations:
+  - "Assigned GitHub HTML pages returned incomplete content; extra API/raw retrieval was required."
+  - "No runtime execution of any project. Feature coverage beyond inspected docs/source remains vendor_claim or untested."
+  - "Star counts are GitHub API snapshots on 2026-12-19 and are not quality evidence."
+  - "Packet budget of two extra pages per repo was exceeded because HTML pages lacked license/README/maintenance evidence and the OpenSEO vs UpgradeSEO comparison required source files."
+  - "UpgradeSEO Bright Data optional SERP path was documented but not tested."
+  - "Research partial only; evaluation.md and shortlist.yaml were not written."
+blocked_work: []
+proposed_next_action: "Independent review of A2-T01 partials, then A2 consolidation into evaluation.md and shortlist.yaml after A2-T02 and A2-T03."

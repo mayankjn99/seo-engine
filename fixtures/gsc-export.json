@@ -1,0 +1,27 @@
+{
+  "fixture": true,
+  "rows": [
+    {
+      "query": "fixture own site",
+      "page": "https://own.example.test/",
+      "clicks": 4,
+      "impressions": 50,
+      "ctr": 0.08,
+      "position": 7.4
+    },
+    {
+      "query": "fixture missing position",
+      "page": "https://own.example.test/about",
+      "clicks": 1,
+      "impressions": 9,
+      "ctr": 0.11,
+      "position": null
+    }
+  ],
+  "links": [
+    {
+      "linking_domain": "partner.example.test",
+      "target_page": "https://own.example.test/"
+    }
+  ]
+}

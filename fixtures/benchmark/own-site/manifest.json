@@ -1,0 +1,73 @@
+{
+  "pack_id": "benchmark-own-site",
+  "origin": "https://bench.example.test/",
+  "pages": [
+    {
+      "url": "https://bench.example.test/",
+      "file": "pages/index.html",
+      "http_status": 200,
+      "final_url": "https://bench.example.test/",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bench.example.test/missing-canonical",
+      "file": "pages/missing-canonical.html",
+      "http_status": 200,
+      "final_url": "https://bench.example.test/missing-canonical",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bench.example.test/duplicate-canonical",
+      "file": "pages/duplicate-canonical.html",
+      "http_status": 200,
+      "final_url": "https://bench.example.test/duplicate-canonical",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bench.example.test/slash-canonical",
+      "file": "pages/slash-canonical.html",
+      "http_status": 200,
+      "final_url": "https://bench.example.test/slash-canonical",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bench.example.test/gone",
+      "file": "pages/gone.html",
+      "http_status": 404,
+      "final_url": "https://bench.example.test/gone",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bench.example.test/old-home",
+      "file": "pages/index.html",
+      "http_status": 301,
+      "final_url": "https://bench.example.test/",
+      "redirect_chain": [
+        "https://bench.example.test/old-home",
+        "https://bench.example.test/"
+      ],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bench.example.test/malformed",
+      "file": "pages/malformed.html",
+      "http_status": 200,
+      "final_url": "https://bench.example.test/malformed",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bench.example.test/private",
+      "file": "pages/private.html",
+      "http_status": 200,
+      "final_url": "https://bench.example.test/private",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    }
+  ]
+}

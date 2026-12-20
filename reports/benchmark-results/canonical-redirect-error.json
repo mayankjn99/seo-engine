@@ -1,0 +1,21 @@
+{
+  "classification": "mocked",
+  "issue_ids": [
+    "html.canonical.missing",
+    "html.description.missing",
+    "html.duplicate.content",
+    "html.fetch.failed",
+    "html.h1.missing",
+    "html.redirect.chain",
+    "html.robots.disallow",
+    "html.status.error",
+    "html.title.duplicate"
+  ],
+  "duplicate_canonical_kept": "https://bench.example.test/duplicate-canonical",
+  "duplicate_canonical_issue_emitted": false,
+  "home_false_positive_issues": [
+    "html.duplicate.content",
+    "html.title.duplicate"
+  ],
+  "slash_canonical_mismatch": false
+}

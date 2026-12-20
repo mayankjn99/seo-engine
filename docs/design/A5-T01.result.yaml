@@ -1,0 +1,101 @@
+task_id: A5-T01
+phase_id: A5
+goal_ids: [E04, E05, E06, E07, E08, E09, E10, E11, E12]
+role: seo-implementation-worker
+attempt: 1
+status_claimed: PASS  # worker claim only; not a gate
+findings:
+  - claim: "Every engine requirement E01–E12 has a primary decision of reuse, adapter, custom, manual, external provider, or defer, with source prerequisites, expected user value, confidence, effort, and risks on capability slices."
+    tag: verified_source_observation
+    evidence: "docs/design/capability-matrix.md E-ID decision summary and capability rows. Recheck command listed every E ID on a primary-decision row."
+  - claim: "Every GOALS ID is preserved. G01–G10 and N01 are deferred to Phase B. Count remains 23."
+    tag: verified_source_observation
+    evidence: "docs/design/capability-matrix.md GOALS ID preservation table; docs/design/scope-decision.md GOALS preservation table listing E01–E12, G01–G10, and N01."
+  - claim: "MVP is own-site baseline audit, competitor public content extraction, keyword/topic gap with provenance, content opportunity report, and repeatable validation. Ranking, backlink, local, and GEO are limited to evidence and access support."
+    tag: verified_source_observation
+    evidence: "docs/design/scope-decision.md MVP section and evidence/access support table; capability-matrix ranks R1–R9."
+  - claim: "No-paid default is designed. Credential and paid needs are listed and were not purchased or logged into. Fixture-demo vs live-ready is distinguished. Architecture is not locked."
+    tag: verified_source_observation
+    evidence: "capability-matrix.md no-paid, fixture-demo vs live-ready, and architecture non-lock sections; scope-decision.md corresponding sections; selected-tools.md A6 still-decide list."
+  - claim: "A2 remaining gaps still block free policy-safe Google ranks and volumes, third-party backlink indexes, field CWV, full schema validation, map-pack monitoring, and multi-provider GEO collection. Those items stay deferred or credential/paid optional."
+    tag: unavailable
+    evidence: "research/opensource/shortlist.yaml remaining_gaps; research/opensource/evaluation.md remaining gaps; research/community/findings.md section 5. Not re-measured in A5."
+  - claim: "Shortlisted tools remain untested at runtime. A2 recorded runtime_tested: false. A5 did not install or run them."
+    tag: verified_source_observation
+    evidence: "research/opensource/shortlist.yaml runtime_tested: false. A5 checks were documentary greps only."
+  - claim: "Gudswap relevance ranks and effort bands are hypotheses. Seed queries remain hypotheses. No ranking, citation, or lead outcome is claimed."
+    tag: hypothesis
+    evidence: "capability-matrix ranking rules; GOALS.md seed-query note; A3 E34 unavailable demand."
+artifact_paths:
+  - docs/design/capability-matrix.md
+  - docs/design/selected-tools.md
+  - docs/design/scope-decision.md
+  - docs/design/acceptance-measurement-plan.md
+  - docs/design/A5-T01.result.yaml
+source_references:
+  - url_or_path: GOALS.md
+    retrieved: "2026-12-19"
+    evidence: "Engine E01–E12, Gudswap G01–G10, N01, non-goals, and phase gates."
+  - url_or_path: docs/REQUIREMENTS.md
+    retrieved: "2026-12-19"
+    evidence: "Traceability status values. File not edited."
+  - url_or_path: research/opensource/shortlist.yaml
+    retrieved: "2026-12-19"
+    evidence: "A2 decisions, licenses, SHAs, remaining_gaps, runtime_tested: false."
+  - url_or_path: research/opensource/evaluation.md
+    retrieved: "2026-12-19"
+    evidence: "Consolidated shortlist, E05–E10 coverage, remaining gaps, limitations."
+  - url_or_path: research/community/findings.md
+    retrieved: "2026-12-19"
+    evidence: "Prioritized techniques, rejected tactics, missing evidence. Seed demand unavailable."
+  - url_or_path: research/commercial/capability-matrix.md
+    retrieved: "2026-12-19"
+    evidence: "Vendor coverage, OSS mapping, BrightLocal India unlisted, Profound URL correction, public-page limitations."
+  - url_or_path: docs/CODING_GUIDELINES.md
+    retrieved: "2026-12-19"
+    evidence: "Stack-neutral rules, provenance, missing-not-zero, free sources, no architecture lock in this file."
+changed_files:
+  - docs/design/capability-matrix.md
+  - docs/design/selected-tools.md
+  - docs/design/scope-decision.md
+  - docs/design/acceptance-measurement-plan.md
+  - docs/design/A5-T01.result.yaml
+checks:
+  - command: "ls -la docs/design"
+    result: "capability-matrix.md, selected-tools.md, scope-decision.md, acceptance-measurement-plan.md present before result write"
+    classification: tested
+  - command: "for id in E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 E12; do grep -q \"$id\" docs/design/capability-matrix.md && echo \"$id present\" || echo \"$id MISSING\"; done"
+    result: "E01 present through E12 present; no MISSING"
+    classification: tested
+  - command: "for id in G01 G02 G03 G04 G05 G06 G07 G08 G09 G10 N01; do grep -q \"$id\" docs/design/capability-matrix.md && echo \"$id present\" || echo \"$id MISSING\"; done"
+    result: "G01 present through G10 present; N01 present; no MISSING"
+    classification: tested
+  - command: "for id in E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 E12 G01 G02 G03 G04 G05 G06 G07 G08 G09 G10 N01; do grep -q \"$id\" docs/design/scope-decision.md && echo \"$id present\" || echo \"$id MISSING\"; done"
+    result: "After expanding the preservation table, every listed ID present; no MISSING. First pass had G02–G09 and E02/E06 missing as tokens because ranges were used; those ranges were replaced with explicit IDs and the check was rerun."
+    classification: tested
+  - command: "for term in reuse adapter custom manual 'external provider' defer; do grep -q \"$term\" docs/design/capability-matrix.md && echo \"$term present\" || echo \"$term MISSING\"; done"
+    result: "reuse, adapter, custom, manual, external provider, defer all present"
+    classification: tested
+  - command: "grep -n 'Own-site baseline audit\\|Competitor public content extraction\\|Keyword/topic gap with provenance\\|Content opportunity report\\|Repeatable validation' docs/design/scope-decision.md"
+    result: "All five MVP slices present on lines 27-31"
+    classification: tested
+  - command: "grep -n 'Fixture-demo\\|Live-ready' docs/design/scope-decision.md docs/design/capability-matrix.md docs/design/acceptance-measurement-plan.md"
+    result: "Fixture-demo and live-ready sections present in all three files"
+    classification: tested
+  - command: "grep -nEi 'the engine (will|must) (use|be written in)|language is|runtime is Python|we choose Python|stack is' docs/design/*.md"
+    result: "no stack-lock phrases found"
+    classification: tested
+  - command: "ls tools tests"
+    result: "ls: tools: No such file or directory; ls: tests: No such file or directory. No tools implemented."
+    classification: tested
+  - command: "SEO tool runtime, live crawl, GSC login, paid API"
+    result: "Not run. Out of packet scope. Shortlisted tools remain untested."
+    classification: untested
+limitations:
+  - A2–A4 sources were not re-fetched; retrieval dates remain 2026-12-19 as those artifacts record
+  - No shortlisted tool was installed or executed
+  - docs/REQUIREMENTS.md, docs/STATUS.md, docs/DECISIONS.md, and docs/workflow/STATE.yaml were not edited; E04 status remains for the orchestrator
+  - Effort, confidence, and Gudswap-relevance ranks are hypotheses
+  - Independent review has not run; status_claimed is not a gate
+blocked_work: []
+proposed_next_action: "Independent review of docs/design artifacts and A5-T01.result.yaml against the A5 gate. Do not start A6 until review PASS."

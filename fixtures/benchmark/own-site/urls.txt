@@ -1,0 +1,9 @@
+https://bench.example.test/
+https://bench.example.test/missing-canonical
+https://bench.example.test/duplicate-canonical
+https://bench.example.test/slash-canonical
+https://bench.example.test/gone
+https://bench.example.test/old-home
+https://bench.example.test/malformed
+https://bench.example.test/private
+https://bench.example.test/does-not-exist

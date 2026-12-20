@@ -1,0 +1,359 @@
+# A2 evidence register. Retrieval date 2026-12-19.
+# Tags: verified_source_observation | vendor_claim | community_anecdote | hypothesis | unavailable
+
+schema_version: 1
+phase_id: A2
+task_id: A2-T04
+retrieved: "2026-12-19"
+runtime_tested: false
+
+mandatory_starting_points:
+  - id: every-app/open-seo
+    assigned_url: https://github.com/every-app/open-seo
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/every-app/open-seo
+        evidence: MIT; pushed_at 2026-12-15; not archived
+      - url: https://raw.githubusercontent.com/every-app/open-seo/main/LICENSE
+        evidence: MIT License, Copyright (c) 2026 Ben Senescu
+      - url: https://raw.githubusercontent.com/every-app/open-seo/main/docs/DATAFORSEO_API_KEY.md
+        evidence: DataForSEO key required; vendor price claims for $1 credit and $50 top-up
+      - url: https://raw.githubusercontent.com/every-app/open-seo/main/src/server/mcp/catalog.ts
+        evidence: registers getRankedKeywordsTool and findSerpCompetitorsTool
+      - url: https://api.github.com/repos/every-app/open-seo/releases/latest
+        evidence: v0.1.36 published 2026-12-15
+
+  - id: every-app/open-seo/competitor-analysis-skill
+    assigned_url: https://github.com/every-app/open-seo/blob/main/plugins/openseo/skills/competitor-analysis/SKILL.md
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://raw.githubusercontent.com/every-app/open-seo/main/plugins/openseo/skills/competitor-analysis/SKILL.md
+        evidence: get_ranked_keywords ranked rows; scrape_page for page claims; do not infer page patterns from keyword rows alone
+
+  - id: upgrade-ventures/upgradeseo
+    assigned_url: https://github.com/upgrade-ventures/upgradeseo
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/upgrade-ventures/upgradeseo
+        evidence: MIT; created/pushed 2026-08-18
+      - url: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/docs/DATA_SOURCES.md
+        evidence: free sources; competitors via Common Crawl; competitor SERP occupants unavailable
+      - url: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/src/server/features/competitors/competitorService.ts
+        evidence: targeting from published pages; does not answer where they rank
+      - url: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/src/server/lib/free-seo/competitor-footprint.ts
+        evidence: NOT a ranked-keyword list
+      - url: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/src/server/features/domain/services/freeDomainOverview.ts
+        evidence: Ads associations are targets not ranks; position always null
+      - url: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/src/server/mcp/server.ts
+        evidence: registered MCP tools omit get_ranked_keywords and find_serp_competitors
+      - url: https://raw.githubusercontent.com/upgrade-ventures/upgradeseo/main/.agents/skills/competitor-analysis/SKILL.md
+        evidence: stale skill still names get_ranked_keywords
+
+  - id: foverse/seoverse
+    assigned_url: https://github.com/foverse/seoverse
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://raw.githubusercontent.com/foverse/seoverse/master/LICENSE
+        evidence: MIT; copyright still Ben Senescu
+      - url: https://raw.githubusercontent.com/foverse/seoverse/master/README.md
+        evidence: Built on OpenSEO; DataForSEO for live SERP and backlinks
+      - url: https://raw.githubusercontent.com/foverse/seoverse/master/.mcp.json
+        evidence: MCP URL https://app.openseo.so/mcp
+
+  - id: AgriciDaniel/claude-seo
+    assigned_url: https://github.com/AgriciDaniel/claude-seo
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/AgriciDaniel/claude-seo
+        evidence: MIT; pushed 2026-12-16
+      - url: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/LICENSE
+        evidence: MIT
+      - url: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/README.md
+        evidence: command list, optional keys, Codex guard-hook limits; feature counts remain vendor_claim
+      - url: https://api.github.com/repos/AgriciDaniel/claude-seo/releases/latest
+        evidence: v3.0.0 published 2026-12-14
+      - url: https://api.github.com/repos/AgriciDaniel/claude-seo/contents/scripts
+        evidence: scripts include sitemap_discovery.py, parse_html.py, schema_ecommerce_validate.py, schema_generate.py
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/scripts/sitemap_discovery.py
+        evidence: sitemap XML discovery/audit with protocol limits, lastmod quality, duplicates, --expand
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/scripts/parse_html.py
+        evidence: JSON-LD parse, @graph flatten, schema_invalid for unusable blocks
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/scripts/schema_ecommerce_validate.py
+        evidence: Product JSON-LD merchant-listing field validator
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/skills/seo-schema/SKILL.md
+        evidence: agent instructions for schema detection/validation; not an executed validator
+        retrieved_by: A2-T04
+
+  - id: zubair-trabzada/geo-seo-claude
+    assigned_url: https://github.com/zubair-trabzada/geo-seo-claude
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/zubair-trabzada/geo-seo-claude/commits?sha=main&per_page=1
+        evidence: main HEAD 989cae01 dated 2026-10-05
+      - url: https://raw.githubusercontent.com/zubair-trabzada/geo-seo-claude/main/README.md
+        evidence: GEO commands, curl|bash install, unsourced market table
+      - url: https://raw.githubusercontent.com/zubair-trabzada/geo-seo-claude/main/LICENSE
+        evidence: MIT
+
+  - id: RankSpotAI/awesome-seo-agent-skills
+    assigned_url: https://github.com/RankSpotAI/awesome-seo-agent-skills
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://raw.githubusercontent.com/RankSpotAI/awesome-seo-agent-skills/main/LICENSE
+        evidence: CC0-1.0
+      - url: https://raw.githubusercontent.com/RankSpotAI/awesome-seo-agent-skills/main/README.md
+        evidence: awesome list; skill security warning
+
+  - id: ZensInk/zens-ink-seo-package
+    assigned_url: https://github.com/ZensInk/zens-ink-seo-package
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://raw.githubusercontent.com/ZensInk/zens-ink-seo-package/main/README.md
+        evidence: CLI tools, optional free keys, sitemap competitor_gap, MCP
+      - url: https://raw.githubusercontent.com/ZensInk/zens-ink-seo-package/main/CHANGELOG.md
+        evidence: v1.4.13 dated 2026-12-04
+      - url: https://api.github.com/repos/ZensInk/zens-ink-seo-package/contents/zens_ink
+        evidence: source modules include competitor_gap.py and site_audit.py
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/ZensInk/zens-ink-seo-package/main/zens_ink/competitor_gap.py
+        evidence: sitemap fetch and regex loc extraction for topic comparison, not rankings
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/ZensInk/zens-ink-seo-package/main/zens_ink/site_audit.py
+        evidence: static HTML audit docstring includes JSON-LD presence and local sitemap parse
+        retrieved_by: A2-T04
+
+  - id: octopusOn/seo-keyword-research
+    assigned_url: https://github.com/octopusOn/seo-keyword-research
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/octopusOn/seo-keyword-research
+        evidence: public stub; pushed_at 2026-10-18; no language
+      - url: https://raw.githubusercontent.com/octopusOn/seo-keyword-research/main/README.md
+        evidence: vendor feature/cost claims; source pointed to octopusOnPageSEO
+      - url: https://raw.githubusercontent.com/octopusOn/seo-keyword-research/main/LICENSE-MIT
+        evidence: MIT license text
+
+  - id: towfiqi/serpbear
+    assigned_url: https://github.com/towfiqi/serpbear
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/towfiqi/serpbear
+        evidence: MIT; release v3.1.2
+      - url: https://raw.githubusercontent.com/towfiqi/serpbear/main/README.md
+        evidence: SERP scrapers/proxies, Ads, GSC, vendor price table
+      - url: https://raw.githubusercontent.com/towfiqi/serpbear/main/scrapers/index.ts
+        evidence: registered scraper services including proxy
+
+  - id: StJudeWasHere/seonaut
+    assigned_url: https://github.com/StJudeWasHere/seonaut
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/StJudeWasHere/seonaut
+        evidence: MIT; default branch main; pushed_at 2026-10-08
+      - url: https://raw.githubusercontent.com/StJudeWasHere/seonaut/main/go.mod
+        evidence: sitemap parsers gopher-parse-sitemap and go-sitemap; no browser renderer
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/StJudeWasHere/seonaut/main/internal/issues/errors/errors.go
+        evidence: audit issue constants; no LCP/INP/CLS
+      - url: https://raw.githubusercontent.com/StJudeWasHere/seonaut/main/internal/crawler/crawler.go
+        evidence: robots.txt default respect; sitemap discovery
+      - url: https://api.github.com/repos/StJudeWasHere/seonaut/contents/internal/issues/page
+        evidence: page reporters include canonical/headings/indexability/links; no structured-data/JSON-LD reporter
+        retrieved_by: A2-T04
+
+  - id: unclecode/crawl4ai
+    assigned_url: https://github.com/unclecode/crawl4ai
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/unclecode/crawl4ai
+        evidence: Apache-2.0; release v0.9.6
+      - url: https://raw.githubusercontent.com/unclecode/crawl4ai/main/crawl4ai/async_configs.py
+        evidence: check_robots_txt default False
+      - url: https://raw.githubusercontent.com/unclecode/crawl4ai/main/crawl4ai/crawlers/google_search/crawler.py
+        evidence: GoogleSearchCrawler builds google.com/search URLs
+      - url: https://raw.githubusercontent.com/unclecode/crawl4ai/main/SECURITY.md
+        evidence: supported 0.9.x; advisories fixed through v0.9.6
+
+  - id: firecrawl/firecrawl
+    assigned_url: https://github.com/mendableai/firecrawl
+    canonical_url: https://github.com/firecrawl/firecrawl
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/mendableai/firecrawl
+        evidence: canonical full_name firecrawl/firecrawl; AGPL-3.0
+      - url: https://raw.githubusercontent.com/firecrawl/firecrawl/main/LICENSE
+        evidence: GNU Affero General Public License v3
+      - url: https://raw.githubusercontent.com/firecrawl/firecrawl/main/SELF_HOST.md
+        evidence: default API unauthenticated
+      - url: https://raw.githubusercontent.com/firecrawl/firecrawl/main/apps/js-sdk/firecrawl/package.json
+        evidence: JS SDK license MIT
+
+  - id: GoogleChrome/lighthouse
+    assigned_url: https://github.com/GoogleChrome/lighthouse
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/GoogleChrome/lighthouse
+        evidence: Apache-2.0; pushed_at 2026-12-19
+      - url: https://api.github.com/repos/GoogleChrome/lighthouse/releases/latest
+        evidence: v13.9.1 published 2026-12-19
+      - url: https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/core/audits/seo/robots-txt.js
+        evidence: robots.txt validator; Sitemap directive URL/protocol checks only
+      - url: https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/core/audits/seo/manual/structured-data.js
+        evidence: manual structured-data audit
+      - url: https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/SECURITY.md
+        evidence: HTTP 404 on 2026-12-19
+        tag: unavailable
+
+  - id: GoogleChrome/lighthouse-ci
+    assigned_url: https://github.com/GoogleChrome/lighthouse-ci
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/GoogleChrome/lighthouse-ci/releases/latest
+        evidence: v0.18.0; Lighthouse 13.9.0; ws advisory bump
+      - url: https://raw.githubusercontent.com/GoogleChrome/lighthouse-ci/main/docs/architecture.md
+        evidence: CLI and optional server; upload targets include temporary public storage
+
+  - id: microsoft/playwright
+    assigned_url: https://github.com/microsoft/playwright
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/microsoft/playwright
+        evidence: Apache-2.0; pushed_at 2026-12-19
+      - url: https://api.github.com/repos/microsoft/playwright/releases/latest
+        evidence: v1.66.1 published 2026-12-18
+      - url: https://raw.githubusercontent.com/microsoft/playwright/main/SECURITY.md
+        evidence: MSRC coordinated disclosure
+
+  - id: adbar/trafilatura
+    assigned_url: https://github.com/adbar/trafilatura
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/adbar/trafilatura
+        evidence: Apache-2.0; release v2.4.0
+      - url: https://raw.githubusercontent.com/adbar/trafilatura/master/trafilatura/spider.py
+        evidence: robots.txt fetch, can_fetch, crawl-delay
+      - url: https://raw.githubusercontent.com/adbar/trafilatura/master/trafilatura/settings.cfg
+        evidence: SSRF_PROTECTION on; INSECURE_SSL_FALLBACK on
+
+  - id: MaartenGr/KeyBERT
+    assigned_url: https://github.com/MaartenGr/KeyBERT
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/MaartenGr/KeyBERT
+        evidence: MIT; pushed_at 2026-11-25
+      - url: https://api.github.com/repos/MaartenGr/KeyBERT/releases/latest
+        evidence: v0.9.0 published 2025-02-07
+      - url: https://raw.githubusercontent.com/MaartenGr/KeyBERT/master/README.md
+        evidence: extract_keywords API; optional KeyLLM/OpenAI
+
+  - id: huggingface/sentence-transformers
+    assigned_url: https://github.com/UKPLab/sentence-transformers
+    canonical_url: https://github.com/huggingface/sentence-transformers
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/UKPLab/sentence-transformers
+        evidence: API returned canonical huggingface/sentence-transformers
+      - url: https://api.github.com/repos/huggingface/sentence-transformers/releases/latest
+        evidence: v6.3.0 published 2026-11-11
+      - url: https://raw.githubusercontent.com/huggingface/sentence-transformers/main/README.md
+        evidence: embeddings/rerank/clustering; UKP origin note
+
+  - id: MaartenGr/BERTopic
+    assigned_url: https://github.com/MaartenGr/BERTopic
+    access: retrieved
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/MaartenGr/BERTopic
+        evidence: MIT; pushed_at 2026-12-18; open_issues_count 485
+      - url: https://api.github.com/repos/MaartenGr/BERTopic/releases/latest
+        evidence: v0.17.4 published 2025-12-03
+      - url: https://raw.githubusercontent.com/MaartenGr/BERTopic/master/README.md
+        evidence: default sentence-transformers/UMAP/HDBSCAN/c-TF-IDF
+
+extra_candidates:
+  - id: scrapinghub/extruct
+    assigned_url: null
+    canonical_url: https://github.com/scrapinghub/extruct
+    access: retrieved
+    extra_reason: structured-data validation remained partly uncovered after mandatory-list consolidation
+    finding_tag: verified_source_observation
+    sources:
+      - url: https://api.github.com/repos/scrapinghub/extruct
+        evidence: BSD-3-Clause; pushed_at 2026-10-15; not archived; default branch master
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/scrapinghub/extruct/master/LICENSE
+        evidence: BSD 3-Clause text
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/scrapinghub/extruct/master/setup.py
+        evidence: console_scripts extruct; install_requires listed; Python >=3.8
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/scrapinghub/extruct/master/extruct/VERSION
+        evidence: 0.18.0
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/scrapinghub/extruct/master/README.rst
+        evidence: extracts Microdata, JSON-LD, Microformat, Open Graph, RDFa, Dublin Core
+        retrieved_by: A2-T04
+      - url: https://pypi.org/pypi/extruct/json
+        evidence: current PyPI version 0.18.0 uploaded 2024-11-08
+        retrieved_by: A2-T04
+      - url: https://api.github.com/repos/scrapinghub/extruct/releases/latest
+        evidence: HTTP 404; no GitHub latest release
+        tag: unavailable
+        retrieved_by: A2-T04
+      - url: https://api.github.com/repos/scrapinghub/extruct/commits?per_page=3
+        evidence: HEAD d24f5414fd32c874989492ebd04cb1deb6d7d04e dated 2026-10-15
+        retrieved_by: A2-T04
+
+not_added_after_gap_search:
+  - id: eliasdabbas/advertools
+    reason: Sitemap XML audit was already covered by mandatory claude-seo sitemap_discovery.py. advertools sitemap_to_df is a parser/downloader, not required as an extra.
+    inspected: true
+    sources:
+      - url: https://api.github.com/repos/eliasdabbas/advertools
+        evidence: MIT; pushed_at 2026-06-30
+        retrieved_by: A2-T04
+      - url: https://raw.githubusercontent.com/eliasdabbas/advertools/master/pyproject.toml
+        evidence: version 0.18.0; depends on pandas, scrapy, and others
+        retrieved_by: A2-T04
+  - id: GateNLP/ultimate-sitemap-parser
+    reason: Sitemap gap already covered; GPL-3.0-or-later would be a reuse constraint. Not added.
+    inspected: search snippet only
+
+partial_artifacts:
+  - path: research/opensource/partials/A2-T01-platforms-skills.md
+    status_claimed_ignored: PASS
+  - path: research/opensource/partials/A2-T01.result.yaml
+    status_claimed_ignored: PASS
+  - path: research/opensource/partials/A2-T02-keyword-crawl.md
+    status_claimed_ignored: PASS
+  - path: research/opensource/partials/A2-T02.result.yaml
+    status_claimed_ignored: PASS
+  - path: research/opensource/partials/A2-T03-perf-semantic.md
+    status_claimed_ignored: PASS
+  - path: research/opensource/partials/A2-T03.result.yaml
+    status_claimed_ignored: PASS
+
+access_blockers: []

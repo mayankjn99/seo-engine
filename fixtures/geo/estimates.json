@@ -1,0 +1,10 @@
+{
+  "estimates": [
+    {
+      "estimate_id": "est-001",
+      "label": "operator-pasted-vendor-score",
+      "value": null,
+      "method": "No vendor score was collected. Value stays null."
+    }
+  ]
+}

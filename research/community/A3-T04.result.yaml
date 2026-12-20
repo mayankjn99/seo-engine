@@ -1,0 +1,107 @@
+task_id: A3-T04
+phase_id: A3
+goal_ids: [E02, E04]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS  # worker claim only; not a gate
+findings:
+  - claim: "Official Google docs treat indexing, first-place ranking, sitemap inclusion, rich results, and core-update recovery as unguaranteed, and they document crawl, canonical, robots, JavaScript, and Search Console practices as process guidance rather than ranking experiments."
+    tag: verified_source_observation
+    evidence: "A3-T01 partial F01-F22 citing developers.google.com Search Central pages retrieved 2026-12-19; synthesized as findings.md E01-E09."
+  - claim: "Google spam policies prohibit doorway city pages, scaled unoriginal content, unqualified paid ranking links, and unauthorized Google rank-check scraping."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/essentials/spam-policies retrieved 2026-12-19 in T01 F08-F12 and T03 F04/F31; findings.md E14, E15, E29."
+  - claim: "Google local-ranking help and Business Profile guidelines document relevance, distance, and prominence, accurate real-world listings, and no paid local-rank path; Maps policy prohibits fake or incentivized reviews."
+    tag: verified_source_observation
+    evidence: "T02 F01-F03 citing support.google.com/business/answer/7091, support.google.com/business/answer/3038177, and support.google.com/contributionpolicy/answer/7400114 retrieved 2026-12-19; findings.md E10-E11."
+  - claim: "Google states that AI Overviews and AI Mode are rooted in core Search systems, that important facts should be in text on indexed snippet-eligible pages, and that llms.txt, chunking, inauthentic mentions, and special schema are not Google Search requirements."
+    tag: verified_source_observation
+    evidence: "T03 F01-F07 citing the AI optimization guide, helpful-content docs, and gen-ai attribution docs retrieved 2026-12-19; findings.md E13, E18, E30."
+  - claim: "Search Engine Roundtable reported that the December 2026 core update completed on 2026-12-18; the Search Status Dashboard was not independently fetched, so the date remains a vendor claim."
+    tag: vendor_claim
+    evidence: "T01 F27 citing https://www.seroundtable.com/ retrieved 2026-12-19; findings.md E28. Official wait-and-diagnose process is separately documented in T01 F21-F22."
+  - claim: "A3-T02.result.yaml tagged geotag evidence as community_anecdote, but the T02 partial records a Reddit thread as community_anecdote and a Search Engine Land study as vendor_claim; both sources fail to support geotagging as a reliable ranking tactic."
+    tag: vendor_claim
+    evidence: "T02 F08 https://www.reddit.com/r/localseo/comments/1yo6vpf/does_anyone_still_geotag_photos_before_uploading/ and T02 F09 https://searchengineland.com/geotagging-photos-google-business-profile-rank-453525 retrieved 2026-12-19; findings.md E25. Reconciliation kept both tags."
+  - claim: "Community reports include failed or incomplete outcomes: crawled-not-indexed after sitemap submission, unresolved parameter crawl worry, fake-review enforcement disagreement, swapped city-page spam-update loss, impressions without clicks, a self-reported scaled-content manual action, and a ChatGPT Markdown-fetcher miss."
+    tag: community_anecdote
+    evidence: "T01 F23/F28/F29; T02 F07/F10/F11; T03 F11/F12. All retrieved 2026-12-19. Anecdotes, not verified ranking or enforcement outcomes. findings.md E22-E27, E32."
+  - claim: "Bengaluru Reddit threads show residents asking how to dispose of used clothes, and r/ZeroWaste discussion treats some take-back claims as incomplete or greenwashed; named organizations and Gudswap operations were not verified."
+    tag: community_anecdote
+    evidence: "T02 F13 https://www.reddit.com/r/bangalore/comments/1gmakyb/what_do_you_all_do_with_your_old_clothes/ and T02 F16 https://www.reddit.com/r/ZeroWaste/comments/1lwf594/what_to_do_with_clothes_that_are_truly_at_their/ retrieved 2026-12-19; findings.md E20-E21."
+  - claim: "Vendor keyword, link, and AI-citation studies describe methods and correlations; they are not Google metrics and were not independently rerun. Semrush and Ahrefs figures remain vendor claims."
+    tag: vendor_claim
+    evidence: "T03 F08-F10, F14, F18, F21-F24, F29-F30 citing Ahrefs, Semrush, and SEJ URLs retrieved 2026-12-19; findings.md E16-E18, E31, E33."
+  - claim: "Gudswap seed queries, English/Kannada demand, search volumes, free third-party Google rank data, and a free third-party backlink index were not obtained."
+    tag: unavailable
+    evidence: "T02 F18; T03 F17 and F31; findings.md E34 and section 5."
+  - claim: "No community consensus on crawl, local, content, link, or citation tactics is established from the A3 sample."
+    tag: unavailable
+    evidence: "T01 F30; T02 F19; T03 F33; findings.md section 6. Reddit comment gaps, old.reddit.com 403, and T03 Reddit search timeouts remain."
+artifact_paths:
+  - research/community/findings.md
+  - research/community/A3-T04.result.yaml
+source_references:
+  - url_or_path: research/community/partials/A3-T01-official-techseo.md
+    retrieved: "2026-12-19"
+    evidence: "Official SEO and technical-community partial; status_claimed ignored; cited URLs reused."
+  - url_or_path: research/community/partials/A3-T01.result.yaml
+    retrieved: "2026-12-19"
+    evidence: "T01 worker result; claims checked against the partial, not accepted from status_claimed."
+  - url_or_path: research/community/partials/A3-T02-local-circular.md
+    retrieved: "2026-12-19"
+    evidence: "Local, Bengaluru, and circular-economy partial with official GBP/policy sources and community anecdotes."
+  - url_or_path: research/community/partials/A3-T02.result.yaml
+    retrieved: "2026-12-19"
+    evidence: "T02 worker result; geotag tag reconciled against partial F08/F09."
+  - url_or_path: research/community/partials/A3-T03-content-links-geo.md
+    retrieved: "2026-12-19"
+    evidence: "Helpful-content, keyword, link, and AI-citation partial with official Google AI docs and vendor/community sources."
+  - url_or_path: research/community/partials/A3-T03.result.yaml
+    retrieved: "2026-12-19"
+    evidence: "T03 worker result; vendor studies kept tagged as vendor_claim."
+  - url_or_path: https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+    retrieved: "2026-12-19"
+    evidence: "Cited via T01; indexing not guaranteed; myth rejections."
+  - url_or_path: https://developers.google.com/search/docs/essentials/spam-policies
+    retrieved: "2026-12-19"
+    evidence: "Cited via T01/T02/T03; doorway, scaled content, link spam, rank-check scraping."
+  - url_or_path: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+    retrieved: "2026-12-19"
+    evidence: "Cited via T03; Google generative AI search is still SEO; llms.txt not used by Google Search."
+  - url_or_path: https://support.google.com/business/answer/7091
+    retrieved: "2026-12-19"
+    evidence: "Cited via T02; local ranking factors and no-paid-rank statement."
+  - url_or_path: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    retrieved: "2026-12-19"
+    evidence: "Cited via T03; people-first content standard."
+  - url_or_path: docs/workflow/prompts/A3.md
+    retrieved: "2026-12-19"
+    evidence: "A3 output and gate: source-linked evidence table, rejected myths, honest evidence status, no fabricated consensus."
+changed_files:
+  - research/community/findings.md
+  - research/community/A3-T04.result.yaml
+checks:
+  - command: "Read A3-T04 packet, A3 prompt, GOALS E02/E04, RESULT-TEMPLATE, and the six A3 partial artifacts"
+    result: "All assigned inputs read. Partial status_claimed values ignored."
+    classification: n/a
+  - command: "Reconcile T01/T02/T03 claims against partial finding records and cited URLs"
+    result: "Geotag tag mismatch, SER core-update vendor date, Reddit access gaps, and T03 extra-host URLs recorded in findings.md."
+    classification: n/a
+  - command: "Write only research/community/findings.md and research/community/A3-T04.result.yaml"
+    result: "Only the two assigned paths were written. Workflow state not edited. No tools implemented. No commercial capability matrix written."
+    classification: n/a
+limitations:
+  - "This packet synthesized existing partials and did not re-fetch live sources."
+  - "No live Search Console, ranking, crawl, GBP, or citation measurement was available."
+  - "Vendor statistics were not recomputed; community experiments were not rerun."
+  - "December 2026 core-update completion remains unconfirmed on Google's Search Status Dashboard."
+  - "Reddit evidence remains incomplete because of HTTP 403, omitted comments, and search timeouts recorded in the partials."
+  - "Gudswap demand, operations, and named Bengaluru drop-off facts remain unverified."
+blocked_work:
+  - "old.reddit.com HTTP 403 recorded in all three partials."
+  - "T01 Reddit comment bodies unavailable; T03 Reddit search timed out."
+  - "Search Status Dashboard not fetched in the source packets."
+  - "Free policy-safe Google rank/volume data and a free third-party backlink index not obtained."
+  - "Kannada demand and seed-query volumes not measured."
+proposed_next_action: "Independent review of research/community/findings.md and A3-T04.result.yaml against the A3-T04 acceptance criteria. Do not treat community anecdotes or vendor studies as verified ranking or citation outcomes. Later A5 may use these evidence constraints; this packet did not write a capability matrix."

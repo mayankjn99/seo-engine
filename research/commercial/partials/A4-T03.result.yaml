@@ -1,0 +1,139 @@
+task_id: A4-T03
+phase_id: A4
+goal_ids: [E03, E04, E08, E09]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS  # worker claim only; not a gate
+findings:
+  - claim: "https://www.profound.com/ is not the current Profound AI-visibility vendor homepage. On 2026-12-19 it is a chooser page that sends market research to profound.marketresearch.com and the AI marketing platform to tryprofound.com."
+    tag: verified_source_observation
+    evidence: "https://www.profound.com/ retrieved 2026-12-19. Page title and body name both destinations."
+  - claim: "The current official Profound AI vendor site is https://www.tryprofound.com/."
+    tag: verified_source_observation
+    evidence: "https://www.tryprofound.com/ retrieved 2026-12-19 after the profound.com chooser. Homepage presents Profound as an AI marketing / B2A platform."
+  - claim: "BrightLocal publicly documents a local SEO workflow covering local rank tracking, geo-grid maps, citation monitoring, Google Business Profile audit, listing sync, and review tools, with plan-gated extras."
+    tag: verified_source_observation
+    evidence: "https://www.brightlocal.com/pricing/ and https://www.brightlocal.com/platform/ retrieved 2026-12-19."
+  - claim: "BrightLocal Local AI Visibility Tracker is documented as location-level prompt tracking with a 0-100 score, competitor comparison, source analysis, up to 20 prompts per location, and FAQ coverage of ChatGPT, Google AI Mode, and Google AI Overviews."
+    tag: verified_source_observation
+    evidence: "https://www.brightlocal.com/local-seo-tools/local-ai-visibility/ retrieved 2026-12-19."
+  - claim: "BrightLocal public pages disagree on AI engine coverage: tracker FAQ lists ChatGPT, Google AI Mode, and Google AI Overviews; platform FAQ also names Perplexity; homepage free-tool copy names ChatGPT and Google AI Mode."
+    tag: verified_source_observation
+    evidence: "Fetched BrightLocal homepage, platform FAQ, and Local AI Visibility FAQ on 2026-12-19."
+  - claim: "BrightLocal pricing FAQ states the platform works in the USA, UK, Canada, and Australia. India is not listed."
+    tag: verified_source_observation
+    evidence: "https://www.brightlocal.com/pricing/ retrieved 2026-12-19."
+  - claim: "BrightLocal 1-location public prices are Track $41/mo or $31/mo annual, Manage $54/mo or $40/mo annual, Grow $65/mo or $49/mo annual, plus Citation Builder from about $2-$3.20 per citation and managed SEO from $499/mo."
+    tag: verified_source_observation
+    evidence: "https://www.brightlocal.com/pricing/ retrieved 2026-12-19. Homepage also shows from $31/mo, from $2/citation, from $499/mo."
+  - claim: "Otterly documents a prompt-library workflow: define prompts, set country context, query selected AI engines daily or weekly, then report mentions, citations, and competitor comparison, plus a GEO crawl/content audit."
+    tag: verified_source_observation
+    evidence: "https://help.otterly.ai/what-is-otterly.ai retrieved 2026-12-19, dated December 11, 2026; corroborated by homepage and https://otterly.ai/features."
+  - claim: "Otterly public pricing retrieved on 2026-12-19 showed Lite €29, Standard €189, Premium €489, Enterprise custom, while homepage and features pages still say pricing starts at $29/month. Pricing FAQ says USD or EUR excluding tax."
+    tag: verified_source_observation
+    evidence: "https://otterly.ai/pricing, https://www.otterly.ai/, and https://otterly.ai/features retrieved 2026-12-19."
+  - claim: "Otterly fetched pages document brand/domain AI visibility and country context. They do not document Google Business Profile management, citation building, geo-grid rank tracking, or review generation."
+    tag: verified_source_observation
+    evidence: "Otterly homepage, pricing, features, and help article retrieved 2026-12-19."
+  - claim: "Profound retired Starter and Growth plans in September 2026. The public pricing page lists only Enterprise with custom pricing, daily tracking, and up to 11 named answer engines."
+    tag: verified_source_observation
+    evidence: "https://www.tryprofound.com/pricing retrieved 2026-12-19; FAQ last updated November 16, 2026."
+  - claim: "Profound Answer Engine Insights FAQ says Enterprise daily runs cover up to 9 Answer Engines, while the pricing page says up to 11. Engine count is inconsistent across vendor pages."
+    tag: verified_source_observation
+    evidence: "https://www.tryprofound.com/features/answer-engine-insights and https://www.tryprofound.com/pricing retrieved 2026-12-19."
+  - claim: "Profound documents Prompt Volumes, Answer Engine Insights, Agent Analytics, FactCheck, Shopping, and Agents. Local GBP/citation/geo-grid workflows are not documented on fetched pages."
+    tag: verified_source_observation
+    evidence: "https://www.tryprofound.com/features and AEI feature page retrieved 2026-12-19."
+  - claim: "Peec brand pricing shown publicly is Starter $95/mo, Pro $245/mo, Advanced $495/mo, Enterprise custom, with 3 chosen models on self-serve plans and Local GEO listed as included on every plan."
+    tag: verified_source_observation
+    evidence: "https://peec.ai/pricing retrieved 2026-12-19."
+  - claim: "Peec documents visibility, position, sentiment, and share of voice, plus source analysis and plan-capped fact-checking against customer-set facts. Docs claim UI scraping rather than official APIs."
+    tag: verified_source_observation
+    evidence: "https://peec.ai/product/ai-visibility and https://docs.peec.ai/intro-to-peec-ai retrieved 2026-12-19. UI-scraping method is a vendor claim; not independently inspected."
+  - claim: "Peec homepage claims tracking down to the city, and pricing lists Local GEO, but fetched pages do not specify Local GEO inputs, city coverage, or GBP/citation operations."
+    tag: unavailable
+    evidence: "https://www.peec.ai/ and https://peec.ai/pricing retrieved 2026-12-19. Feature named; method not documented on fetched pages."
+  - claim: "Vendor outcome stats, customer quotes, survey percentages, Gartner/G2 badges, browser-capture superiority, and 1.3B+ Profound conversation counts are vendor claims, not independently verified."
+    tag: vendor_claim
+    evidence: "Marketing copy on BrightLocal, Otterly, Profound, and Peec pages retrieved 2026-12-19."
+  - claim: "No vendor dashboard, trial, or live prompt run was used, so mention/citation detection accuracy, personalization differences, and recommendation quality remain unmeasured."
+    tag: unavailable
+    evidence: "Packet forbade login. Public pages only."
+  - claim: "OSS equivalents and buy/reuse/build choices were not produced in this packet; they belong to later A4 synthesis and the capability matrix."
+    tag: unavailable
+    evidence: "Packet writable paths exclude capability-matrix.md. A2 mapping was not re-opened here."
+artifact_paths:
+  - research/commercial/partials/A4-T03-local-geo.md
+  - research/commercial/partials/A4-T03.result.yaml
+source_references:
+  - url_or_path: https://www.brightlocal.com/
+    retrieved: "2026-12-19"
+    evidence: "Local SEO platform homepage; from $31/mo; citation builder; managed SEO; free Local AI Visibility Checker named."
+  - url_or_path: https://www.brightlocal.com/pricing/
+    retrieved: "2026-12-19"
+    evidence: "Track/Manage/Grow prices, feature gates, country FAQ USA/UK/Canada/Australia, citation builder FAQ."
+  - url_or_path: https://www.brightlocal.com/platform/
+    retrieved: "2026-12-19"
+    evidence: "Local rank, geo-grid, listings, reviews, GBP, AI visibility workflow; FAQ mentions Perplexity."
+  - url_or_path: https://www.brightlocal.com/local-seo-tools/local-ai-visibility/
+    retrieved: "2026-12-19"
+    evidence: "Location-level AI visibility workflow, 20-prompt cap, ChatGPT/AI Mode/AI Overviews FAQ."
+  - url_or_path: https://www.otterly.ai/
+    retrieved: "2026-12-19"
+    evidence: "AI search monitoring homepage, engine list, trial FAQ, $29 starting price claim, API FAQ."
+  - url_or_path: https://otterly.ai/pricing
+    retrieved: "2026-12-19"
+    evidence: "Lite/Standard/Premium/Enterprise prices in EUR on this fetch; credits, engine weights, plan limits."
+  - url_or_path: https://otterly.ai/features
+    retrieved: "2026-12-19"
+    evidence: "Prompt research, analytics, crawlability, content audit, 65+ countries, API/MCP, agent analytics."
+  - url_or_path: https://help.otterly.ai/what-is-otterly.ai
+    retrieved: "2026-12-19"
+    evidence: "Public setup workflow: prompts, brand report, country context, daily monitoring, GEO audit. Dated December 11, 2026."
+  - url_or_path: https://www.profound.com/
+    retrieved: "2026-12-19"
+    evidence: "Chooser page; AI platform destination tryprofound.com; market research moved."
+  - url_or_path: https://www.tryprofound.com/
+    retrieved: "2026-12-19"
+    evidence: "Official Profound AI marketing homepage; AI Marketer positioning; visibility, FactCheck, shopping, agent analytics named."
+  - url_or_path: https://www.tryprofound.com/pricing
+    retrieved: "2026-12-19"
+    evidence: "Enterprise custom only; Starter/Growth retired September 2026; up to 11 engines; credit-based Agents."
+  - url_or_path: https://www.tryprofound.com/features
+    retrieved: "2026-12-19"
+    evidence: "Prompt Volumes, AEI, Agent Analytics, Shopping, Agents workflow."
+  - url_or_path: https://www.tryprofound.com/features/answer-engine-insights
+    retrieved: "2026-12-19"
+    evidence: "Visibility, citations, FactCheck, daily runs, custom/real-world prompts, 30+ languages, 150+ regions; 9-engine FAQ conflict."
+  - url_or_path: https://www.peec.ai/
+    retrieved: "2026-12-19"
+    evidence: "AI search / B2A homepage; prompts, visibility, fact-checking, bot analytics, GA4, MCP/API; city-level tracking claim."
+  - url_or_path: https://peec.ai/pricing
+    retrieved: "2026-12-19"
+    evidence: "Brand plan prices, Local GEO included, model list, fact-check caps, API/MCP/Looker gates."
+  - url_or_path: https://peec.ai/product/ai-visibility
+    retrieved: "2026-12-19"
+    evidence: "Visibility, position, sentiment, share of voice definitions and source analysis workflow."
+  - url_or_path: https://docs.peec.ai/intro-to-peec-ai
+    retrieved: "2026-12-19"
+    evidence: "Metric definitions and vendor claim of UI scraping versus APIs."
+changed_files:
+  - research/commercial/partials/A4-T03-local-geo.md
+  - research/commercial/partials/A4-T03.result.yaml
+checks:
+  - command: "Public WebFetch of required vendor URLs and bounded extra pages"
+    result: "All required URLs reachable. profound.com identified as chooser; tryprofound.com fetched as official AI vendor site. Extra-URL cap respected: 3 per vendor."
+    classification: n/a
+  - command: "Login, trial signup, or paid API"
+    result: "Not performed, per packet."
+    classification: n/a
+limitations:
+  - "Public marketing and docs only; no product login or live prompt runs."
+  - "BrightLocal Help Center AI Insights pages and Otterly/Peec extra help beyond the cap were not fetched."
+  - "Peec agency pricing and Profound docs.tryprofound.com were outside the extra-URL budget."
+  - "Vendor engine lists and Profound 9-vs-11 engine counts conflict across pages."
+  - "Otterly currency display differed between pricing fetch (EUR) and homepage/features ($29)."
+  - "No independent accuracy, ranking, citation, or lead-outcome measurement."
+  - "OSS mapping and capability-matrix.md were out of scope for this packet."
+blocked_work: []
+proposed_next_action: "Independent review of A4-T03 artifacts. Later A4 synthesis can merge this local/GEO partial into capability-matrix.md with A2 OSS mapping. Do not treat vendor scores or case-study lifts as measured outcomes."

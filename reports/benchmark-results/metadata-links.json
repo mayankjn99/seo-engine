@@ -1,0 +1,9 @@
+{
+  "classification": "mocked",
+  "title": "Example Own Site Home",
+  "canonical": "https://own.example.test/",
+  "link_count": 2,
+  "term_classes": [
+    "extracted_page_term"
+  ]
+}

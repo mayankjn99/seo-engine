@@ -1,0 +1,22 @@
+{
+  "classification": "mocked",
+  "shared_term_count": 1,
+  "competitor_only_count": 16,
+  "provider_rank_or_volume_present": false,
+  "gsc_query_row_present": false,
+  "extracted_term_sample": [
+    "Benchmark Home",
+    "home complete",
+    "complete fixture",
+    "fixture title",
+    "title description",
+    "description canonical",
+    "canonical internal",
+    "internal links",
+    "Missing Canonical Fixture",
+    "missing canonical",
+    "canonical fixture",
+    "fixture audit"
+  ],
+  "note": "Extracted terms are extracted_page_term rows, not verified rankings."
+}

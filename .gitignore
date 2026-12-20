@@ -1,0 +1,40 @@
+# Private environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets/
+
+# Temporary research clones, isolated from production
+.research-clones/
+research-clones/
+
+# Generated caches, crawls and local artifacts
+.cache/
+tmp/
+temp/
+*.log
+crawls/
+data/raw/
+datasets/
+artifacts/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+node_modules/
+
+# Copied handoff bundles and local editor workspace files
+handoff/
+seo-engine-handoff.zip
+seo-engine.code-workspace
+
+# OS and editor junk
+.DS_Store
+Thumbs.db

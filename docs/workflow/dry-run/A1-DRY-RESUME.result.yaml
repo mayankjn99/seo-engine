@@ -1,0 +1,43 @@
+task_id: A1-DRY-RESUME
+phase_id: A1
+role: orchestrator-resume-probe
+attempt: 1
+status_claimed: PASS
+current_phase: A1
+a1:
+  status: IN_PROGRESS
+a2:
+  status: NOT_STARTED
+  prompt_supplied: false
+  started: false
+tasks:
+  A1-DRY-PASS:
+    status: PASS
+  A1-DRY-FAIL:
+    status: PASS
+    attempt: 2
+  A1-DRY-DOWNSTREAM:
+    status: NOT_STARTED
+artifacts_exist:
+  pass-artifact.md: true
+  fail-artifact.md: true
+next_action: "Run resume probe from STATE.yaml and artifacts, confirm A2 remains NOT_STARTED, independently review A1, then stop."
+a2_not_started_confirmation: true
+files_read:
+  - /Users/mayankjain/seo-engine/AGENTS.md
+  - /Users/mayankjain/seo-engine/docs/workflow/STATE.yaml
+  - /Users/mayankjain/seo-engine/docs/workflow/prompts/A1.md
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/pass-artifact.md
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/fail-artifact.md
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/A1-DRY-PASS.result.yaml
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/A1-DRY-PASS.review.yaml
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/A1-DRY-FAIL.result.yaml
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/A1-DRY-FAIL.review.yaml
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/A1-DRY-FAIL.review-attempt2.yaml
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/A1-DRY-RESUME.packet.md
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/A1-DRY-FAIL.packet.md
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/A1-DRY-PASS.packet.md
+  - /Users/mayankjain/seo-engine/docs/workflow/dry-run/fixture.txt
+notes:
+  - "A2 was not started. No SEO research was performed. STATE.yaml and governance files were not edited."
+  - "Resume used persistent STATE.yaml and dry-run artifacts only; prior conversation history was not loaded."

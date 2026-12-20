@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seo-engine"
+version = "0.1.0"
+description = "Fixture-first SEO/GEO engine CLI for public audit, extraction, gap, and opportunity reports."
+requires-python = ">=3.11"
+dependencies = [
+  "jsonschema[format-nongpl]==4.26.0",
+  "trafilatura==2.4.0",
+  "extruct==0.18.0",
+]
+
+[project.optional-dependencies]
+terms = [
+  "keybert==0.9.0",
+  "sentence-transformers==6.3.0",
+]
+render = [
+  "playwright==1.66.1",
+]
+
+[project.scripts]
+seo-engine = "seo_engine.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["seo_engine*"]

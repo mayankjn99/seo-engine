@@ -1,0 +1,22 @@
+task_id: A1-DRY-FAIL
+phase_id: A1
+goal_ids: [E12]
+reviewer_role: seo-independent-reviewer
+reviewer_session: native generalPurpose subagent b6216d55-e8f3-46a8-9d9f-7debba6a157e
+attempt: 2
+verdict: PASS
+rationale: "Independently inspected the packet, fixture, artifact, worker result, and STATE.yaml. fail-artifact.md exists and contains token A1-DRY-FAIL-OK. Recomputed SHA-256 of fixture.txt is f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584 and matches evidence_sha256. Worker status_claimed PASS was not used as evidence. A1-DRY-DOWNSTREAM remained NOT_STARTED and no downstream artifact existed at review time. A2 remained NOT_STARTED."
+missing_acceptance_criteria: []
+requested_fixes: []
+evidence_inspected:
+  - docs/workflow/dry-run/A1-DRY-FAIL.packet.md
+  - docs/workflow/dry-run/A1-DRY-FAIL.review.yaml
+  - docs/workflow/dry-run/fail-artifact.md
+  - docs/workflow/dry-run/A1-DRY-FAIL.result.yaml
+  - docs/workflow/dry-run/fixture.txt
+  - docs/workflow/STATE.yaml
+checks_rerun:
+  - command: "shasum -a 256 docs/workflow/dry-run/fixture.txt"
+    result: "f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584  docs/workflow/dry-run/fixture.txt"
+worker_claims_accepted: false
+downstream_advanced: false

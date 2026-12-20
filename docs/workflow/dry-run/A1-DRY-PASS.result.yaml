@@ -1,0 +1,34 @@
+task_id: A1-DRY-PASS
+phase_id: A1
+goal_ids: [E12]
+role: seo-implementation-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "docs/workflow/dry-run/pass-artifact.md exists and contains token A1-DRY-PASS-OK"
+    tag: verified_source_observation
+    evidence: "Wrote docs/workflow/dry-run/pass-artifact.md with token copied from docs/workflow/dry-run/fixture.txt"
+  - claim: "Artifact evidence_sha256 equals the SHA-256 of docs/workflow/dry-run/fixture.txt"
+    tag: verified_source_observation
+    evidence: "shasum -a 256 docs/workflow/dry-run/fixture.txt => f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584"
+artifact_paths:
+  - docs/workflow/dry-run/pass-artifact.md
+  - docs/workflow/dry-run/A1-DRY-PASS.result.yaml
+source_references:
+  - url_or_path: docs/workflow/dry-run/fixture.txt
+    retrieved: "2026-12-19"
+    evidence: "Local synthetic fixture containing token=A1-DRY-PASS-OK"
+changed_files:
+  - docs/workflow/dry-run/pass-artifact.md
+  - docs/workflow/dry-run/A1-DRY-PASS.result.yaml
+checks:
+  - command: "shasum -a 256 docs/workflow/dry-run/fixture.txt"
+    result: "f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584  docs/workflow/dry-run/fixture.txt"
+    classification: tested
+  - command: "test -f docs/workflow/dry-run/pass-artifact.md && grep -F 'A1-DRY-PASS-OK' docs/workflow/dry-run/pass-artifact.md && grep -F 'evidence_sha256: f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584' docs/workflow/dry-run/pass-artifact.md && test -f docs/workflow/dry-run/A1-DRY-PASS.result.yaml"
+    result: "exit 0; ARTIFACT_EXISTS=yes; token A1-DRY-PASS-OK present; evidence_sha256 matches fixture SHA-256; RESULT_EXISTS=yes"
+    classification: tested
+limitations:
+  - Synthetic harness check only; no SEO research, network, or installs
+blocked_work: []
+proposed_next_action: "Independent review of pass-artifact.md and A1-DRY-PASS.result.yaml"

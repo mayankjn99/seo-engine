@@ -1,0 +1,97 @@
+task_id: A2-T04
+phase_id: A2
+goal_ids: [E01, E04, E05, E06, E07, E08, E09, E10]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "All 20 mandatory GOALS.md OSS starting points were publicly retrievable on 2026-12-19. No access blocker. Canonical moves: mendableai/firecrawl -> firecrawl/firecrawl; UKPLab/sentence-transformers -> huggingface/sentence-transformers."
+    tag: verified_source_observation
+    evidence: "A2-T01/T02/T03 partials plus A2-T04 re-check of gap-related source files. evaluation.md mandatory coverage table."
+  - claim: "OpenSEO requires DataForSEO (or treg) for SEO data. UpgradeSEO documents free sources and states competitor analysis answers targeted terms, not rankings. Competitor terms are not ranking keywords."
+    tag: verified_source_observation
+    evidence: "OpenSEO docs/DATAFORSEO_API_KEY.md and competitor-analysis SKILL.md; UpgradeSEO DATA_SOURCES.md, competitorService.ts, competitor-footprint.ts, freeDomainOverview.ts. Prices remain vendor_claim."
+  - claim: "UpgradeSEO competitor-analysis SKILL.md still names get_ranked_keywords, but MCP server.ts does not register that tool. Free domain keyword rows set position to null."
+    tag: verified_source_observation
+    evidence: "A2-T01 source inspection of UpgradeSEO skill, server.ts, and freeDomainOverview.ts."
+  - claim: "Consolidation prefers thin libraries/CLIs as free defaults. OpenSEO is an optional paid adapter. UpgradeSEO is deferred as a stale platform while its target-vs-rank and null-not-zero rules are retained."
+    tag: hypothesis
+    evidence: "Packet selection rules plus A2-T01 maintenance evidence: UpgradeSEO last code push 2026-08-18; OpenSEO v0.1.36 on 2026-12-15."
+  - claim: "Sitemap XML audit is no longer an uncovered named gap. claude-seo scripts/sitemap_discovery.py implements protocol-oriented sitemap discovery and --expand audit statistics. Lighthouse still does not fetch sitemap XML."
+    tag: verified_source_observation
+    evidence: "A2-T04 re-check of https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/scripts/sitemap_discovery.py on 2026-12-19. Runtime quality unavailable."
+  - claim: "General automated structured-data validation remains incomplete. Lighthouse structured-data is manual; SEOnaut has no JSON-LD reporter; ZensInk checks JSON-LD presence; claude-seo parses JSON-LD and has a Product-only merchant validator plus skill instructions."
+    tag: verified_source_observation
+    evidence: "A2-T03 Lighthouse audits; A2-T04 SEOnaut internal/issues/page listing; ZensInk site_audit.py; claude-seo parse_html.py, schema_ecommerce_validate.py, skills/seo-schema/SKILL.md."
+  - claim: "One extra candidate was added: scrapinghub/extruct, BSD-3-Clause, multi-syntax structured-data extractor. It does not itself validate schema.org or Google rich results. No second extra was added."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/scrapinghub/extruct ; LICENSE ; setup.py ; README.rst ; PyPI 0.18.0. GitHub releases/latest 404."
+  - claim: "Shortlist defaults: Trafilatura, Crawl4AI, Playwright, SEOnaut, Lighthouse, Lighthouse CI, KeyBERT, sentence-transformers, ZensInk, claude-seo, extruct. Optional adapter: OpenSEO. Reject: SEOVerse. Deferred: UpgradeSEO, geo-seo-claude, awesome-seo-agent-skills, OctopusOn stub, SerpBear, Firecrawl, BERTopic."
+    tag: hypothesis
+    evidence: "research/opensource/shortlist.yaml decisions reconciled from partial evidence and A2-T04 gap re-check. Not an executed runtime shortlist."
+  - claim: "No A2 tool was installed or run. No project is claimed production-ready. Runtime reliability, extraction quality, and live data accuracy are unavailable."
+    tag: unavailable
+    evidence: "Packet forbade production installs, paid APIs, and search-engine crawling. A2-T04 performed source retrieval only."
+artifact_paths:
+  - research/opensource/evaluation.md
+  - research/opensource/evidence-register.yaml
+  - research/opensource/shortlist.yaml
+  - research/opensource/A2-T04.result.yaml
+source_references:
+  - url_or_path: GOALS.md
+    retrieved: "2026-12-19"
+    evidence: "Open-source projects register and E01/E04/E05-E10 requirement text"
+  - url_or_path: research/opensource/partials/A2-T01-platforms-skills.md
+    retrieved: "2026-12-19"
+    evidence: "Platform and skill findings; OpenSEO vs UpgradeSEO comparison"
+  - url_or_path: research/opensource/partials/A2-T02-keyword-crawl.md
+    retrieved: "2026-12-19"
+    evidence: "Keyword/SERP, crawler, extraction findings and named structured-data gap"
+  - url_or_path: research/opensource/partials/A2-T03-perf-semantic.md
+    retrieved: "2026-12-19"
+    evidence: "Lighthouse sitemap/structured-data gaps; semantic library findings"
+  - url_or_path: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/scripts/sitemap_discovery.py
+    retrieved: "2026-12-19"
+    evidence: "Sitemap XML audit implementation"
+  - url_or_path: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/scripts/parse_html.py
+    retrieved: "2026-12-19"
+    evidence: "JSON-LD parse and schema_invalid reporting"
+  - url_or_path: https://raw.githubusercontent.com/AgriciDaniel/claude-seo/main/scripts/schema_ecommerce_validate.py
+    retrieved: "2026-12-19"
+    evidence: "Product-only merchant schema validator"
+  - url_or_path: https://api.github.com/repos/StJudeWasHere/seonaut/contents/internal/issues/page
+    retrieved: "2026-12-19"
+    evidence: "No structured-data/JSON-LD page reporter"
+  - url_or_path: https://raw.githubusercontent.com/ZensInk/zens-ink-seo-package/main/zens_ink/site_audit.py
+    retrieved: "2026-12-19"
+    evidence: "JSON-LD presence check and local sitemap parse"
+  - url_or_path: https://api.github.com/repos/scrapinghub/extruct
+    retrieved: "2026-12-19"
+    evidence: "Extra candidate metadata; BSD-3-Clause; pushed_at 2026-10-15"
+  - url_or_path: https://raw.githubusercontent.com/scrapinghub/extruct/master/LICENSE
+    retrieved: "2026-12-19"
+    evidence: "BSD 3-Clause license text"
+changed_files:
+  - research/opensource/evaluation.md
+  - research/opensource/evidence-register.yaml
+  - research/opensource/shortlist.yaml
+  - research/opensource/A2-T04.result.yaml
+checks:
+  - command: "Read A2-T01/T02/T03 partial markdown and result YAML; ignore status_claimed"
+    result: "All three partials covered their assigned mandatory starting points. No access blockers. Packet-level shortlists treated as hypotheses."
+    classification: n/a
+  - command: "Re-check sitemap and structured-data coverage in claude-seo, ZensInk, SEOnaut, Lighthouse evidence"
+    result: "Sitemap XML audit covered by claude-seo sitemap_discovery.py. Structured-data validation only partly covered. One extra candidate inspected."
+    classification: n/a
+  - command: "No clone, no install, no paid API, no search-engine crawl, no workflow-state edit"
+    result: "Observed. Only the four assigned research artifacts were written."
+    classification: n/a
+limitations:
+  - "No runtime execution of any project. Feature quality beyond inspected docs/source remains vendor_claim or unavailable."
+  - "Partial status_claimed PASS values were not treated as gate results."
+  - "A2-T04 re-checked only disputed or gap-related sources, not every URL from the partials."
+  - "extruct GitHub Releases API returned 404; version taken from PyPI and VERSION file."
+  - "General schema.org / Google rich-result validation remains a remaining gap after adding extruct."
+  - "Star counts and open_issues_count are snapshots; open_issues_count includes pull requests."
+blocked_work: []
+proposed_next_action: "Independent review of A2-T04 artifacts against the packet gate. Do not mark the phase PASS from this worker claim alone."

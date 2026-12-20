@@ -1,0 +1,80 @@
+task_id: A7
+phase_id: A7
+goal_ids: [E05, E06, E07, E08, E09, E10, E11, E12]
+role: seo-implementation-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "python -m seo_engine --help lists fetch, extract, audit, gap, opportunities, access, geo, validate, and run."
+    tag: verified_source_observation
+    evidence: "CLI help exited 0 and printed those command names."
+  - claim: "Fixture MVP pipeline writes audit, extraction, gap, opportunity, access, and GEO artifacts with provenance and unavailable labels."
+    tag: verified_source_observation
+    evidence: "seo-engine run --mode fixture exited 0. Audit listed field_cwv, schema_validation, url_inspection, and index_census. Competitor extract used trafilatura 2.4.0 and labeled terms extracted_page_term."
+  - claim: "24 fixture/unit tests passed after one GEO assertion fix."
+    tag: verified_source_observation
+    evidence: "unittest discover reported Ran 24 tests ... OK."
+  - claim: "Live Lighthouse, live KeyBERT, Playwright, and live public fetch did not run."
+    tag: unavailable
+    evidence: "lighthouse binary absent; keybert/sentence-transformers/playwright not installed; live fetch requires a later approval packet."
+artifact_paths:
+  - seo_engine/
+  - tests/
+  - fixtures/
+  - config/seo-engine.example.json
+  - pyproject.toml
+  - requirements.txt
+  - NOTICE
+  - docs/usage.md
+  - docs/implementation-log.md
+  - docs/design/A7.result.yaml
+source_references:
+  - url_or_path: docs/design/implementation-plan.md
+    retrieved: "2026-12-19"
+    evidence: "A7-T01 through A7-T11 task contracts"
+  - url_or_path: https://pypi.org/pypi/trafilatura/json
+    retrieved: "2026-12-19"
+    evidence: "trafilatura 2.4.0 Apache-2.0"
+  - url_or_path: https://pypi.org/pypi/extruct/0.18.0/json
+    retrieved: "2026-12-19"
+    evidence: "extruct 0.18.0 BSD classifier"
+  - url_or_path: https://pypi.org/pypi/jsonschema/json
+    retrieved: "2026-12-19"
+    evidence: "jsonschema 4.26.0 MIT"
+changed_files:
+  - seo_engine/
+  - tests/
+  - fixtures/
+  - config/seo-engine.example.json
+  - pyproject.toml
+  - requirements.txt
+  - NOTICE
+  - licenses/README.md
+  - .gitignore
+  - docs/usage.md
+  - docs/implementation-log.md
+  - docs/design/A7.result.yaml
+checks:
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine --help"
+    result: "Exit 0. Help listed fetch, extract, audit, gap, opportunities, access, geo, validate, run."
+    classification: tested
+  - command: "PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v"
+    result: "Ran 24 tests in 11.327s. OK."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine run --mode fixture --fixture-dir fixtures --out artifacts/runs/demo-run"
+    result: "Exit 0. Trafilatura extract, extruct structured data, fixture Lighthouse lab metrics, separate gap columns."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine validate --fixture-dir fixtures --out artifacts/runs/demo-validate"
+    result: "Exit 0. Fixture rerun contract fields matched. Live smoke labeled untested."
+    classification: mocked
+  - command: "live_public fetch / live Lighthouse / live KeyBERT / Playwright"
+    result: "Not run. Live fetch unauthorized. Lighthouse binary absent. Optional packages not installed."
+    classification: untested
+limitations:
+  - "Fixture success does not prove live extraction quality."
+  - "Lab Lighthouse metrics came from fixture JSON, not a live Chrome run."
+  - "Fixture term scores are stub extraction scores, not KeyBERT embeddings."
+  - "Paid rank, backlink, field CWV, schema validation, URL Inspection, and automated GEO collection remain unavailable."
+  - "Editable pip install failed in the sandbox; verification used PYTHONPATH."
+blocked_work: []
+proposed_next_action: "Independent review of A7 artifacts and fixture outputs before any A8 benchmark claim."

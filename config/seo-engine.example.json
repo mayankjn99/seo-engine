@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "site": {
+    "origin": "https://own.example.test/",
+    "label": "fixture-own-site"
+  },
+  "execution_mode": "fixture",
+  "fixture_dir": "fixtures",
+  "output_dir": "artifacts/runs",
+  "cache_dir": ".cache/seo-engine",
+  "competitor_urls_file": "fixtures/competitors/urls.txt",
+  "seed_queries_file": "fixtures/seeds.txt",
+  "facts_file": "fixtures/facts.json",
+  "gsc_export_file": "fixtures/gsc-export.json",
+  "geo_prompts_file": "fixtures/geo/prompts.json",
+  "geo_observations_file": "fixtures/geo/observations.json",
+  "render": "when_needed",
+  "budgets": {
+    "max_urls": 50,
+    "timeout_seconds": 20,
+    "min_delay_seconds": 1,
+    "max_retries": 2,
+    "lighthouse_timeout_seconds": 120
+  },
+  "user_agent": "seo-engine/0.1 (+local research; robots respected)",
+  "respect_robots": true,
+  "allow_private_networks": false,
+  "providers": {
+    "gsc": { "enabled": false, "credential_env": "GSC_CREDENTIALS_JSON" },
+    "paid_rank": { "enabled": false, "credential_env": null },
+    "paid_backlinks": { "enabled": false, "credential_env": null },
+    "crux": { "enabled": false, "credential_env": "CRUX_API_KEY" },
+    "geo_collector": { "enabled": false, "credential_env": null }
+  },
+  "approvals": {
+    "live_public_fetch": false,
+    "credentialed_access": false,
+    "paid_api": false
+  },
+  "term_extraction": {
+    "enabled": true,
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": null,
+    "keyllm_enabled": false,
+    "fixture_stub_embeddings": true
+  }
+}

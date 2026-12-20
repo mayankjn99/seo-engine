@@ -1,0 +1,18 @@
+task_id: A1-REUSE-REVIEW
+phase_id: A1
+attempt: 2
+goal_ids: [E12]
+reviewer_role: seo-independent-reviewer
+reviewer_session: native generalPurpose fa581b95-42ff-471e-a95c-4f08ca719b49
+fallback: "Attempt 1 used seo-independent-reviewer 7e55c258-7c96-4ec4-924e-a04e57d8e920 and returned BLOCKED because that readonly session could not recompute SHA-256. Attempt 2 used generalPurpose plus the reviewer role file."
+verdict: PASS
+rationale: "Independent re-inspection recomputed GOALS.md, A1.md and fixture.txt hashes and they matched. Dry-run artifacts contain the live fixture digest. Protocol files exist. No A2 research or implementation outputs were present at review time."
+missing_acceptance_criteria: []
+requested_fixes: []
+checks_rerun:
+  - command: "shasum -a 256 GOALS.md docs/workflow/prompts/A1.md docs/workflow/dry-run/fixture.txt"
+    result: "GOALS 54d7ae5029cfd4e6b09f8383f5e034b7f005eadcc710e6f771198e13b3eb3ff3; A1 5ff5a1b5e6748551c3bdc12c9d6a9313ab460a90a80f146e33b83b9cf174f0f8; fixture f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584"
+worker_claims_accepted: false
+prior_reviewer_claims_accepted: false
+attempt_1_verdict: BLOCKED
+attempt_1_review_session: 7e55c258-7c96-4ec4-924e-a04e57d8e920

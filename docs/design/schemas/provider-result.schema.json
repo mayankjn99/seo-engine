@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/provider-result.schema.json",
+  "title": "ProviderResult",
+  "description": "Normalized return value from every provider adapter. Optional providers that are disabled return status unavailable and empty rows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "provider_id",
+    "provider_class",
+    "status",
+    "execution_mode",
+    "collected_at",
+    "rows",
+    "unavailable",
+    "cost"
+  ],
+  "properties": {
+    "provider_id": { "type": "string" },
+    "provider_class": {
+      "type": "string",
+      "enum": ["fetch", "extract", "terms", "audit", "lighthouse", "structured_data", "gsc", "paid_rank", "paid_backlinks", "crux", "geo"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "partial", "unavailable", "refused", "error"]
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["fixture", "live_public", "live_credentialed", "not_run"]
+    },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": ["string", "null"] },
+        "revision": { "type": ["string", "null"] }
+      }
+    },
+    "rows": { "type": "array" },
+    "unavailable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "reason"],
+        "properties": {
+          "field": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "error": { "type": ["string", "null"] },
+    "refusal_reason": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "approval_missing",
+        "credential_missing",
+        "paid_disabled",
+        "robots_disallow",
+        "budget_exceeded",
+        "ssrf_blocked",
+        "deferred"
+      ]
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paid_api_calls", "credentialed_calls"],
+      "properties": {
+        "paid_api_calls": { "type": "integer", "minimum": 0 },
+        "credentialed_calls": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "unknown_fields": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

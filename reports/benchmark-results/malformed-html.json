@@ -1,0 +1,6 @@
+{
+  "classification": "mocked",
+  "fetch_status": "ok",
+  "title": "Malformed Fixture\n  <meta name=\"description\" content=\"Unclosed tags and a missing html wrapper.\">\n<body>\n  <h1>Malformed Fixture\n  <p>Parser should not crash on this synthetic HTML.\n  <a href=\"https://bench.example.test/\">Home\n</html>",
+  "main_text_chars": 0
+}

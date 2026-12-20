@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "site": { "origin": "https://own.example.test/" },
+  "execution_mode": "fixture",
+  "respect_robots": false,
+  "budgets": {
+    "max_urls": 50,
+    "timeout_seconds": 20,
+    "min_delay_seconds": 1,
+    "max_retries": 2
+  }
+}

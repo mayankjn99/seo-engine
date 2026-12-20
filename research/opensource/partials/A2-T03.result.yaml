@@ -1,0 +1,141 @@
+task_id: A2-T03
+phase_id: A2
+goal_ids: [E01, E04, E06, E07, E09, E10]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "All six assigned repositories were publicly accessible on 2026-12-19; none required an access blocker."
+    tag: verified_source_observation
+    evidence: "GitHub API repo metadata returned for lighthouse, lighthouse-ci, playwright, KeyBERT, BERTopic, and UKPLab/sentence-transformers (redirected to huggingface/sentence-transformers)."
+  - claim: "GoogleChrome/lighthouse is Apache-2.0, actively released (v13.9.1 on 2026-12-19), and exposes CLI/Node JSON audits covering LCP, INP, CLS, robots.txt, canonicals, and crawlability."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/GoogleChrome/lighthouse ; LICENSE ; readme.md ; releases/latest ; core/config/default-config.js"
+  - claim: "Lighthouse structured-data is a manual audit, and Lighthouse robots.txt validation checks Sitemap directive URL syntax without fetching sitemap XML documents."
+    tag: verified_source_observation
+    evidence: "core/audits/seo/manual/structured-data.js ; core/audits/seo/robots-txt.js ; default-config.js SEO category auditRefs"
+  - claim: "Lighthouse CI v0.18.0 (2026-12-17) is the official Apache-2.0 wrapper for repeated Lighthouse collect/assert/upload flows and upgraded to Lighthouse 13.9.0."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/GoogleChrome/lighthouse-ci/releases/latest ; README.md ; docs/architecture.md"
+  - claim: "microsoft/playwright v1.66.1 is Apache-2.0 browser automation for Chromium, Firefox, and WebKit, useful for rendered-page audits and extraction, and is not itself an SEO auditor."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/microsoft/playwright ; README.md ; LICENSE ; releases/latest"
+  - claim: "MaartenGr/KeyBERT is MIT keyword/keyphrase extraction over document embeddings; extracted terms are content terms, not rankings or search volume. Latest GitHub release is v0.9.0 (2025-02-07); master commits continued through 2026-11-25."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/MaartenGr/KeyBERT ; README.md ; LICENSE ; releases/latest ; commits"
+  - claim: "Assigned URL https://github.com/UKPLab/sentence-transformers currently resolves to canonical https://github.com/huggingface/sentence-transformers, Apache-2.0, latest release v6.3.0 on 2026-11-11, with a commit on 2026-12-18."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/UKPLab/sentence-transformers returned full_name huggingface/sentence-transformers ; README.md ; LICENSE ; releases/latest"
+  - claim: "MaartenGr/BERTopic is MIT topic clustering with a heavier default stack (sentence-transformers, UMAP, HDBSCAN, c-TF-IDF). Latest release v0.17.4 is 2025-12-03; latest master commit is 2026-08-27; API pushed_at 2026-12-18 reflects a non-master branch."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/MaartenGr/BERTopic ; README.md ; LICENSE ; releases/latest ; commits ; events"
+  - claim: "Packet-level recommendation: shortlist Lighthouse, Lighthouse CI, Playwright, KeyBERT, and sentence-transformers; defer BERTopic; add no extra candidates."
+    tag: hypothesis
+    evidence: "Per-project fit, remaining sitemap/structured-data/local-GEO gaps, and sibling A2 packets already covering crawlers and GEO starting points."
+  - claim: "No extra OSS candidate was added for sitemap XML audit, automated structured-data validation, or local/GEO monitoring."
+    tag: verified_source_observation
+    evidence: "Gaps recorded in A2-T03-perf-semantic.md; extras declined to avoid duplicating A2-T01/A2-T02 mandatory starting points."
+  - claim: "sentence-transformers README statement of over 15,000 pretrained models on Hugging Face is a vendor/project claim and was not independently counted."
+    tag: vendor_claim
+    evidence: "https://raw.githubusercontent.com/huggingface/sentence-transformers/main/README.md"
+  - claim: "Lighthouse SECURITY.md at repository root was unavailable (HTTP 404)."
+    tag: unavailable
+    evidence: "https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/SECURITY.md returned 404 on 2026-12-19"
+artifact_paths:
+  - research/opensource/partials/A2-T03-perf-semantic.md
+  - research/opensource/partials/A2-T03.result.yaml
+source_references:
+  - url_or_path: https://api.github.com/repos/GoogleChrome/lighthouse
+    retrieved: "2026-12-19"
+    evidence: "Canonical repo, Apache-2.0, pushed_at 2026-12-19, not archived"
+  - url_or_path: https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/readme.md
+    retrieved: "2026-12-19"
+    evidence: "CLI/Node interfaces, categories, local execution FAQ, Node 22 requirement"
+  - url_or_path: https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/LICENSE
+    retrieved: "2026-12-19"
+    evidence: "Apache License 2.0 text"
+  - url_or_path: https://api.github.com/repos/GoogleChrome/lighthouse/releases/latest
+    retrieved: "2026-12-19"
+    evidence: "v13.9.1 published 2026-12-19T00:21:35Z"
+  - url_or_path: https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/core/config/default-config.js
+    retrieved: "2026-12-19"
+    evidence: "LCP/INP/CLS metrics; SEO audits including robots-txt, canonical, manual structured-data; agentic llms-txt"
+  - url_or_path: https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/core/audits/seo/robots-txt.js
+    retrieved: "2026-12-19"
+    evidence: "robots.txt validator; Sitemap directive URL/protocol checks only"
+  - url_or_path: https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/core/audits/seo/manual/structured-data.js
+    retrieved: "2026-12-19"
+    evidence: "Manual structured-data audit pointing to Google documentation"
+  - url_or_path: https://api.github.com/repos/GoogleChrome/lighthouse-ci
+    retrieved: "2026-12-19"
+    evidence: "Canonical repo, Apache-2.0, pushed_at 2026-12-17"
+  - url_or_path: https://raw.githubusercontent.com/GoogleChrome/lighthouse-ci/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "CI features: repeated runs, assertions, budgets"
+  - url_or_path: https://api.github.com/repos/GoogleChrome/lighthouse-ci/releases/latest
+    retrieved: "2026-12-19"
+    evidence: "v0.18.0; Lighthouse 13.9.0; ws advisory bump"
+  - url_or_path: https://raw.githubusercontent.com/GoogleChrome/lighthouse-ci/main/docs/architecture.md
+    retrieved: "2026-12-19"
+    evidence: "@lhci/cli and @lhci/server; upload targets include temporary public storage"
+  - url_or_path: https://api.github.com/repos/microsoft/playwright
+    retrieved: "2026-12-19"
+    evidence: "Canonical repo, Apache-2.0, pushed_at 2026-12-19"
+  - url_or_path: https://raw.githubusercontent.com/microsoft/playwright/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "Library/Test/CLI/MCP interfaces; Chromium/Firefox/WebKit; Python/.NET/Java"
+  - url_or_path: https://api.github.com/repos/microsoft/playwright/releases/latest
+    retrieved: "2026-12-19"
+    evidence: "v1.66.1 published 2026-12-18"
+  - url_or_path: https://raw.githubusercontent.com/microsoft/playwright/main/SECURITY.md
+    retrieved: "2026-12-19"
+    evidence: "MSRC coordinated disclosure; do not file vulns as public issues"
+  - url_or_path: https://api.github.com/repos/MaartenGr/KeyBERT
+    retrieved: "2026-12-19"
+    evidence: "Canonical repo, MIT, pushed_at 2026-11-25"
+  - url_or_path: https://raw.githubusercontent.com/MaartenGr/KeyBERT/master/README.md
+    retrieved: "2026-12-19"
+    evidence: "extract_keywords API; embedding backends; optional KeyLLM/OpenAI"
+  - url_or_path: https://api.github.com/repos/MaartenGr/KeyBERT/releases/latest
+    retrieved: "2026-12-19"
+    evidence: "v0.9.0 published 2025-02-07"
+  - url_or_path: https://api.github.com/repos/UKPLab/sentence-transformers
+    retrieved: "2026-12-19"
+    evidence: "API returned canonical huggingface/sentence-transformers"
+  - url_or_path: https://raw.githubusercontent.com/huggingface/sentence-transformers/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "Embeddings, rerank, clustering; UKP origin note; Hugging Face maintainer"
+  - url_or_path: https://api.github.com/repos/huggingface/sentence-transformers/releases/latest
+    retrieved: "2026-12-19"
+    evidence: "v6.3.0 published 2026-11-11"
+  - url_or_path: https://api.github.com/repos/MaartenGr/BERTopic
+    retrieved: "2026-12-19"
+    evidence: "Canonical repo, MIT, pushed_at 2026-12-18, open_issues_count 485"
+  - url_or_path: https://raw.githubusercontent.com/MaartenGr/BERTopic/master/README.md
+    retrieved: "2026-12-19"
+    evidence: "Topic modeling API; default sentence-transformers/UMAP/HDBSCAN/c-TF-IDF"
+  - url_or_path: https://api.github.com/repos/MaartenGr/BERTopic/releases/latest
+    retrieved: "2026-12-19"
+    evidence: "v0.17.4 published 2025-12-03"
+  - url_or_path: GOALS.md
+    retrieved: "2026-12-19"
+    evidence: "Open-source register and E01/E04/E05-E10 requirement text"
+changed_files:
+  - research/opensource/partials/A2-T03-perf-semantic.md
+  - research/opensource/partials/A2-T03.result.yaml
+checks:
+  - command: "WebFetch GitHub API/raw LICENSE/README/releases/source for six assigned repositories"
+    result: "All six repositories accessible; licenses, maintenance, and interfaces recorded"
+    classification: n/a
+  - command: "No production install, no clone, no untrusted script execution, no paid API"
+    result: "Observed; clones directory unused"
+    classification: n/a
+limitations:
+  - "No runtime tests, installs, model downloads, or Lighthouse executions were performed."
+  - "GitHub HTML landing pages returned incomplete metadata; API and raw files were used instead."
+  - "open_issues_count includes pull requests."
+  - "Lighthouse lab metrics were not compared with field CrUX data."
+  - "BERTopic issue backlog was not triaged."
+  - "Sibling A2 packets were not re-evaluated; gap closure by those packets is a hypothesis."
+blocked_work: []
+proposed_next_action: "Independent review of A2-T03 artifacts; parent A2 evaluation should merge this packet with crawler and GEO findings before writing evaluation.md and shortlist.yaml."

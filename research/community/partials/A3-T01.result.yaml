@@ -1,0 +1,141 @@
+task_id: A3-T01
+phase_id: A3
+goal_ids: [E02, E04, E06, E07]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "Google Search Central states there is no guarantee a site will be indexed or ranked first, and SEO changes may take hours to several months to appear."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/fundamentals/seo-starter-guide retrieved 2026-12-19; F02 in A3-T01-official-techseo.md"
+  - claim: "Official starter-guide guidance treats duplicate URLs as inefficient rather than a manual-action penalty, and rejects meta keywords, magic word count, and E-E-A-T as a ranking factor."
+    tag: verified_source_observation
+    evidence: "SEO Starter Guide 'Things we believe you shouldn't focus on' and duplicate-content section; retrieved 2026-12-19; F05 F06"
+  - claim: "Google spam policies prohibit cloaking, doorway city/region pages, scaled unoriginal content, scraping for ranking, link spam, and automated Google Search queries including rank-check scraping without permission."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/essentials/spam-policies retrieved 2026-12-19; F08 F09 F10 F11 F12"
+  - claim: "robots.txt manages crawl traffic and is not a reliable way to keep a web page out of Google; noindex or password protection are the documented alternatives."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/crawling-indexing/robots/intro retrieved 2026-12-19; F15"
+  - claim: "A sitemap helps discovery but does not guarantee crawl or index; the site: operator is not an exhaustive index inventory."
+    tag: verified_source_observation
+    evidence: "sitemaps overview and site: operator docs retrieved 2026-12-19; F16 F18"
+  - claim: "Canonical signals are hints; redirects and rel=canonical are stronger than sitemap inclusion; robots.txt and URL Removal are not canonicalization tools."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls retrieved 2026-12-19; F19"
+  - claim: "Crawl-budget guidance is scoped to large or rapidly changing sites; noindex still consumes crawl; robots blocking does not automatically reallocate budget unless capacity is already maxed."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget retrieved 2026-12-19; F20"
+  - claim: "Google documents JavaScript rendering with Chromium, crawlable links, meaningful status codes, and failure modes such as fragment routing, soft 404s, and noindex in original HTML."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics retrieved 2026-12-19; F17"
+  - claim: "Official traffic-drop and core-update docs separate algorithm, technical, security, spam, seasonality, and site-move causes, and say recovery is not guaranteed."
+    tag: verified_source_observation
+    evidence: "core-updates and debugging-search-traffic-drops docs retrieved 2026-12-19; F21 F22"
+  - claim: "Search Engine Roundtable reported that Google's December 2026 core update completed on 2026-12-18; the Search Status Dashboard was not independently fetched."
+    tag: vendor_claim
+    evidence: "https://www.seroundtable.com/ retrieved 2026-12-19; F27"
+  - claim: "A r/TechSEO front-page experiment reported ChatGPT's fetcher requested HTML 12 of 12 times and never followed a Markdown alternate link; author limited the test to one assistant, account, and day."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/TechSEO/ retrieved 2026-12-19; F23; anecdote, not independently rerun"
+  - claim: "A WebmasterWorld thread reported that sitemap submission, allowed robots, absent noindex, and URL Inspection access still left blog URLs as Crawled - currently not indexed after a subdomain move."
+    tag: community_anecdote
+    evidence: "https://www.webmasterworld.com/google/5119213.htm retrieved 2026-12-19; F28; anecdote with in-thread confounders"
+  - claim: "A r/TechSEO original post reported unresolved parameter crawl-budget worry after canonical tags and Search Console setup; comment bodies were not retrieved."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/TechSEO/comments/1w87dzd/how_do_you_handle_url_parameters_in_seo_without/ retrieved 2026-12-19; F29"
+  - claim: "No community consensus on crawl, index, or Markdown tactics is established from the retrieved sample."
+    tag: unavailable
+    evidence: "F30; Reddit comment bodies unavailable; old.reddit.com HTTP 403"
+artifact_paths:
+  - research/community/partials/A3-T01-official-techseo.md
+  - research/community/partials/A3-T01.result.yaml
+source_references:
+  - url_or_path: https://developers.google.com/search/docs
+    retrieved: "2026-12-19"
+    evidence: "Official SEO documentation hub; last updated 2025-02-04 UTC"
+  - url_or_path: https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+    retrieved: "2026-12-19"
+    evidence: "Official starter guide; indexing not guaranteed; myth rejections; last updated 2026-12-01 UTC"
+  - url_or_path: https://developers.google.com/search/docs/essentials/spam-policies
+    retrieved: "2026-12-19"
+    evidence: "Official spam policies including doorway, scaled content, link spam, and machine-generated Google queries; last updated 2026-11-23 UTC"
+  - url_or_path: https://developers.google.com/search/blog
+    retrieved: "2026-12-19"
+    evidence: "Official blog hub for core updates and crawling announcements; hub fetch listed no dated incident posts"
+  - url_or_path: https://www.reddit.com/r/TechSEO/
+    retrieved: "2026-12-19"
+    evidence: "Subreddit reachable; full Markdown-fetcher experiment post and community rules observed"
+  - url_or_path: https://www.webmasterworld.com/
+    retrieved: "2026-12-19"
+    evidence: "Public forum index reachable; crawl/robots/sitemap boards listed"
+  - url_or_path: https://www.seroundtable.com/
+    retrieved: "2026-12-19"
+    evidence: "Industry front page reported December 2026 core update completion"
+  - url_or_path: https://developers.google.com/search/docs/crawling-indexing
+    retrieved: "2026-12-19"
+    evidence: "Official crawl/index topic map"
+  - url_or_path: https://developers.google.com/search/docs/crawling-indexing/robots/intro
+    retrieved: "2026-12-19"
+    evidence: "robots.txt is not a hide-from-Search mechanism"
+  - url_or_path: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+    retrieved: "2026-12-19"
+    evidence: "Official JavaScript crawling, rendering, and indexing guidance"
+  - url_or_path: https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site
+    retrieved: "2026-12-19"
+    evidence: "site: operator is not exhaustive"
+  - url_or_path: https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview
+    retrieved: "2026-12-19"
+    evidence: "Sitemap does not guarantee crawl or index"
+  - url_or_path: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+    retrieved: "2026-12-19"
+    evidence: "Canonical methods, strength order, and robots.txt exclusion"
+  - url_or_path: https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget
+    retrieved: "2026-12-19"
+    evidence: "Crawl-budget scope and noindex crawl-waste warning"
+  - url_or_path: https://developers.google.com/search/docs/appearance/core-updates
+    retrieved: "2026-12-19"
+    evidence: "Core-update diagnosis timing and no-guarantee recovery"
+  - url_or_path: https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops
+    retrieved: "2026-12-19"
+    evidence: "Official traffic-drop diagnostic causes and Search Console method"
+  - url_or_path: https://www.webmasterworld.com/google/
+    retrieved: "2026-12-19"
+    evidence: "Google Search and SEO board listing, including December 2026 core-update thread title"
+  - url_or_path: https://www.reddit.com/r/TechSEO/comments/1w87dzd/how_do_you_handle_url_parameters_in_seo_without/
+    retrieved: "2026-12-19"
+    evidence: "Original post retrieved; comment bodies not returned"
+  - url_or_path: https://www.webmasterworld.com/google/5119213.htm
+    retrieved: "2026-12-19"
+    evidence: "Crawled-currently-not-indexed thread with follow-ups through 2025-10-14"
+  - url_or_path: https://old.reddit.com/r/TechSEO/comments/1w87dzd/how_do_you_handle_url_parameters_in_seo_without/
+    retrieved: "2026-12-19"
+    evidence: "HTTP 403 access blocker"
+changed_files:
+  - research/community/partials/A3-T01-official-techseo.md
+  - research/community/partials/A3-T01.result.yaml
+checks:
+  - command: "WebFetch required sources: Google docs hub, SEO starter guide, spam policies, Search Central blog, r/TechSEO, WebmasterWorld, Search Engine Roundtable"
+    result: "All seven required URLs reachable on 2026-12-19"
+    classification: n/a
+  - command: "WebFetch 12 extra official and community URLs listed in the partial"
+    result: "All 12 extra sources reachable; findings recorded with claim tags"
+    classification: n/a
+  - command: "WebFetch old.reddit.com parameter thread"
+    result: "HTTP 403; comment bodies unavailable"
+    classification: n/a
+  - command: "No findings.md write, no STATE.yaml edit, no tool implementation, no paid API"
+    result: "Observed"
+    classification: n/a
+limitations:
+  - "No live Search Console, crawl-stat, ranking, or URL Inspection measurements were taken."
+  - "Reddit www thread pages returned original posts without comment bodies."
+  - "old.reddit.com returned HTTP 403."
+  - "Search snippets were used only for URL discovery and were not treated as retrieved comment evidence."
+  - "December 2026 core-update completion was taken from Search Engine Roundtable, not from status.search.google.com."
+  - "One extra Reddit sitemap-index URL was fetched after the 12-source cap and excluded from findings."
+  - "Community reports remain anecdotes; no ranking outcome was independently verified."
+blocked_work:
+  - "Reddit comment-thread evidence blocked or stripped by the fetch path; old.reddit.com HTTP 403."
+  - "Independent Search Status Dashboard confirmation of the December 2026 core update was not fetched within the extra-source budget."
+proposed_next_action: "Independent review of A3-T01 artifacts. Later A3 synthesis may merge this partial into research/community/findings.md. Do not treat community anecdotes as verified ranking outcomes."

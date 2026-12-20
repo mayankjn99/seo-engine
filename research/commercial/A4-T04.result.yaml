@@ -1,0 +1,106 @@
+task_id: A4-T04
+phase_id: A4
+goal_ids: [E03, E04, E05, E06, E07, E08, E09]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS  # worker claim only; not a gate
+findings:
+  - claim: "Snezzi is covered from public homepage, pricing, features, help centre, and a free clustering-tool page. Canonical docs on 2026-12-19 were https://snezzi.com/help/. Required A4 workflows are documented, partial, or labeled unknown in the capability matrix."
+    tag: verified_source_observation
+    evidence: "A4-T01 partial records fetches of https://snezzi.com/, https://docs.snezzi.com/, https://snezzi.com/help/, and https://snezzi.com/help/llms-full.txt on 2026-12-19. Classic Google SERP-gap, in-product topic-cluster planner, internal-link recommender, classic backlink-index gap, and closed-loop learning remain unknown as A4-T01 recorded."
+  - claim: "Ahrefs, Semrush, Surfer, Clearscope, MarketMuse, BrightLocal, Otterly, Profound, and Peec are covered from A4-T02/T03 public evidence, with remaining gaps labeled unknown."
+    tag: verified_source_observation
+    evidence: "research/commercial/capability-matrix.md vendor coverage index and workflow tables. MarketMuse current price/catalog, Peec Local GEO method, Otterly Lite API/MCP inclusion, and several engine-list conflicts stay unknown or conflicting as the partials recorded."
+  - claim: "https://www.profound.com/ is not the current Profound AI-visibility vendor homepage. The official AI vendor site recorded by A4-T03 is https://www.tryprofound.com/."
+    tag: verified_source_observation
+    evidence: "A4-T03 retrieved https://www.profound.com/ as a chooser page and https://www.tryprofound.com/ as the AI marketing / AEO vendor site on 2026-12-19. GOALS register listed profound.com with a verify note."
+  - claim: "On 2026-12-19 MarketMuse public homepage and pricing URL presented a Siteimprove.ai acquisition notice rather than a standalone feature or pricing catalog."
+    tag: verified_source_observation
+    evidence: "A4-T02: https://www.marketmuse.com/ and https://www.marketmuse.com/pricing/ both returned the acquisition page. Current public pricing unavailable."
+  - claim: "BrightLocal pricing FAQ states the platform works in the USA, UK, Canada, and Australia. India is not listed."
+    tag: verified_source_observation
+    evidence: "A4-T03: https://www.brightlocal.com/pricing/ retrieved 2026-12-19. Citation building is described as offered in various other countries; platform coverage for India remains unlisted."
+  - claim: "Each claimed commercial feature in the matrix records a source URL, documented feature, evidence quality, A2-traced OSS mapping, estimated integration work/cost, defer or reject reason, and small-startup appropriateness. OSS mappings and work/cost bands are hypotheses. A2 runtime_tested is false."
+    tag: hypothesis
+    evidence: "Mappings use research/opensource/shortlist.yaml decisions: shortlist, optional_adapter, defer, reject. No clone or runtime comparison was performed in A4-T04."
+  - claim: "Public vendor pages document named features and some published formulas. They do not prove ranking, citation, lead, or score accuracy. Undocumented internals are not treated as facts. No proprietary implementation is copied."
+    tag: verified_source_observation
+    evidence: "A4 partials forbade login. Matrix limitations section. Snezzi help publishes an AI Visibility formula and content-score weights; those remain vendor documents, not independent tests."
+  - claim: "Vendor Domain Rating, keyword difficulty, Authority Score, and AI visibility scores are vendor metrics, not Google metrics. Permissionless Google SERP scraping, paid local rank, fake reviews, doorway pages, and paid ranking links remain rejected."
+    tag: verified_source_observation
+    evidence: "research/community/findings.md sections 4 and 5 only, as authorized by the A4-T04 packet."
+  - claim: "Free policy-safe Google ranking and search-volume data, a free third-party backlink index, repeatable multi-provider GEO citation observation, and local listing/map-pack monitoring remain A2/A3 gaps. Commercial products that sell those datasets are paid and were not purchased or approved."
+    tag: unavailable
+    evidence: "research/opensource/shortlist.yaml remaining_gaps; research/community/findings.md section 5."
+  - claim: "Public list prices recorded by the partials make most full commercial suites a poor default buy for a small local startup. BrightLocal is the lowest public local-SEO list price in A4 but has the India coverage limitation. This matrix does not recommend purchasing any vendor."
+    tag: hypothesis
+    evidence: "Fit notes in capability-matrix.md based on public prices and documented limits from A4-T01/T02/T03, not product trials. A5 owns buy/reuse/build decisions."
+artifact_paths:
+  - research/commercial/capability-matrix.md
+  - research/commercial/A4-T04.result.yaml
+source_references:
+  - url_or_path: research/commercial/partials/A4-T01-snezzi.md
+    retrieved: "2026-12-19"
+    evidence: "Snezzi public workflow evidence, discrepancies, and unknown labels. status_claimed ignored."
+  - url_or_path: research/commercial/partials/A4-T01.result.yaml
+    retrieved: "2026-12-19"
+    evidence: "Snezzi tagged findings and source list. status_claimed ignored."
+  - url_or_path: research/commercial/partials/A4-T02-seo-platforms.md
+    retrieved: "2026-12-19"
+    evidence: "Ahrefs, Semrush, Surfer, Clearscope, MarketMuse public features, prices, and MarketMuse/Siteimprove acquisition note."
+  - url_or_path: research/commercial/partials/A4-T02.result.yaml
+    retrieved: "2026-12-19"
+    evidence: "A4-T02 tagged findings. status_claimed ignored."
+  - url_or_path: research/commercial/partials/A4-T03-local-geo.md
+    retrieved: "2026-12-19"
+    evidence: "BrightLocal, Otterly, Profound, Peec public features; Profound URL correction; BrightLocal country FAQ."
+  - url_or_path: research/commercial/partials/A4-T03.result.yaml
+    retrieved: "2026-12-19"
+    evidence: "A4-T03 tagged findings. status_claimed ignored."
+  - url_or_path: research/opensource/shortlist.yaml
+    retrieved: "2026-12-19"
+    evidence: "A2 shortlist, optional adapters, deferred and rejected projects, remaining gaps. runtime_tested false."
+  - url_or_path: research/community/findings.md
+    retrieved: "2026-12-19"
+    evidence: "Sections 4 and 5 only: rejected tactics and missing evidence."
+  - url_or_path: https://snezzi.com/
+    retrieved: "2026-12-19"
+    evidence: "Cited via A4-T01; not re-fetched in A4-T04."
+  - url_or_path: https://docs.snezzi.com/
+    retrieved: "2026-12-19"
+    evidence: "Cited via A4-T01; served public help centre."
+  - url_or_path: https://www.tryprofound.com/
+    retrieved: "2026-12-19"
+    evidence: "Cited via A4-T03 as official Profound AI vendor site."
+  - url_or_path: https://www.profound.com/
+    retrieved: "2026-12-19"
+    evidence: "Cited via A4-T03 as chooser page, not the AI-vendor homepage."
+  - url_or_path: https://www.marketmuse.com/
+    retrieved: "2026-12-19"
+    evidence: "Cited via A4-T02 Siteimprove acquisition notice."
+  - url_or_path: https://www.brightlocal.com/pricing/
+    retrieved: "2026-12-19"
+    evidence: "Cited via A4-T03 country FAQ and local-plan prices."
+changed_files:
+  - research/commercial/capability-matrix.md
+  - research/commercial/A4-T04.result.yaml
+checks:
+  - command: "Read A4 packet inputs, ignore partial status_claimed, consolidate into capability-matrix.md"
+    result: "Snezzi and nine comparison vendors covered from partial evidence or labeled unknown. Profound URL correction, MarketMuse acquisition note, and BrightLocal country limitation recorded. No vendor re-fetch, login, or trial."
+    classification: n/a
+  - command: "Trace OSS mappings to research/opensource/shortlist.yaml"
+    result: "Mappings use A2 shortlist, optional_adapter, defer, and reject decisions. Runtime remains untested. Paid OpenSEO/DataForSEO kept as optional adapter."
+    classification: n/a
+  - command: "Login, product trial, paid API, tool implementation, or workflow-state edit"
+    result: "Not performed, per packet."
+    classification: n/a
+limitations:
+  - "This consolidation did not re-fetch vendor pages; evidence dates remain the partial retrieval date 2026-12-19."
+  - "No logged-in product observation; scoring, rank, volume, backlink, and citation accuracy remain unverified."
+  - "OSS mappings and integration work/cost bands are untested hypotheses."
+  - "MarketMuse current pricing and standalone catalog remain unavailable."
+  - "Peec Local GEO behavior, Otterly Lite integration access, and several vendor engine-list conflicts remain unresolved."
+  - "BrightLocal platform country list on the retrieved FAQ excludes India."
+  - "A5 still owns buy/reuse/build prioritization. This matrix does not recommend purchases."
+blocked_work: []
+proposed_next_action: "Independent review of research/commercial/capability-matrix.md and A4-T04.result.yaml against the A4 gate. Do not treat this worker status_claimed value as a gate. A5 may later prioritize reuse/build/defer using this matrix."

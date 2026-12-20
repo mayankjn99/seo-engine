@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://bench.example.test/</loc></url>
+  <url><loc>https://bench.example.test/missing-canonical</loc></url>
+  <url><loc>https://bench.example.test/duplicate-canonical</loc></url>
+  <url><loc>https://bench.example.test/slash-canonical</loc></url>
+  <url><loc>https://bench.example.test/gone</loc></url>
+  <url><loc>https://bench.example.test/old-home</loc></url>
+  <url><loc>https://bench.example.test/malformed</loc></url>
+</urlset>

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/fetch-record.schema.json",
+  "title": "FetchRecord",
+  "description": "One public-page fetch. HTML body is a local cache pointer, not a committed artifact.",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "type": "object",
+      "required": ["artifact_type", "fetches"],
+      "properties": {
+        "artifact_type": { "const": "fetch_record" },
+        "fetches": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fetch" }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "fetch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "final_url",
+        "retrieved_at",
+        "robots_status",
+        "http_status",
+        "render_mode",
+        "cache_hit"
+      ],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "final_url": { "type": ["string", "null"] },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "robots_status": {
+          "type": "string",
+          "enum": ["allowed", "disallowed", "robots_unavailable", "fixture"]
+        },
+        "http_status": { "type": ["integer", "null"] },
+        "redirect_chain": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "content_type": { "type": ["string", "null"] },
+        "render_mode": {
+          "type": "string",
+          "enum": ["raw_html", "js_rendered", "fixture"]
+        },
+        "html_cache_path": { "type": ["string", "null"] },
+        "error": { "type": ["string", "null"] },
+        "cache_hit": { "type": "boolean" },
+        "bytes": { "type": ["integer", "null"] }
+      }
+    }
+  }
+}

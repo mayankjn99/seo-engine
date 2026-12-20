@@ -1,0 +1,111 @@
+task_id: A4-T01
+phase_id: A4
+goal_ids: [E03, E04]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "https://docs.snezzi.com/ served the same public help-centre index as https://snezzi.com/help/ on 2026-12-19. Canonical help text is published at https://snezzi.com/help/llms-full.txt."
+    tag: verified_source_observation
+    evidence: "Fetched https://docs.snezzi.com/, https://snezzi.com/help/, https://snezzi.com/help/index.json (updated 2026-12-16), and https://snezzi.com/help/llms-full.txt. docs.snezzi.com/sitemap.xml and robots.txt also returned the help HTML index."
+  - claim: "Snezzi publicly positions itself as an AI visibility platform that tracks ChatGPT, Claude, Perplexity, Google AI Overviews and AI Mode, then drafts content, site fixes and mentions for human approval. Public Growth price is $500/month or $5,000/year."
+    tag: vendor_claim
+    evidence: "https://snezzi.com/ and https://snezzi.com/pricing/ retrieved 2026-12-19. Prices and engine coverage were not independently purchased or tested."
+  - claim: "Brand knowledge is publicly documented as an approved brand policy generated from the website, guideline links, files, or free-text rules, then applied to articles. A feature page additionally describes markdown policy/reference/memory files and claim checks."
+    tag: verified_source_observation
+    evidence: "Help: https://snezzi.com/help/approve-your-brand-policy/, https://snezzi.com/help/get-started/, https://snezzi.com/help/fix-brand-policy-needed/. Feature page vendor_claim: https://snezzi.com/features/brand-context/."
+  - claim: "Competitor gaps are documented for AI answers: competitor list, share of voice, Sources citation gaps, and listicles that name a competitor but not the brand. A classic Google SERP occupant or keyword-gap product workflow is not documented in the help centre."
+    tag: verified_source_observation
+    evidence: "https://snezzi.com/help/manage-competitors/, https://snezzi.com/help/read-ai-sources/, https://snezzi.com/help/read-traffic/. SERP-gap absence: no matching help guide in llms-full.txt. Feature-page gap tiers at https://snezzi.com/features/ai-competitor-analysis/ are vendor_claim."
+  - claim: "Content briefs and a 17-check, 100-point content score are documented. Help says the score estimates citation likelihood and does not use rankings or traffic; a higher score does not guarantee citation."
+    tag: verified_source_observation
+    evidence: "https://snezzi.com/help/create-articles/, https://snezzi.com/help/review-briefs/, https://snezzi.com/help/understand-content-score/. Citation-likelihood wording is vendor_claim. Score enablement is account-gated per help."
+  - claim: "An in-product topic-cluster planner is not documented in the help centre. A separate free public keyword-clustering tool groups pasted keywords by shared terms in the browser."
+    tag: unavailable
+    evidence: "No cluster/pillar guide in https://snezzi.com/help/ or llms-full.txt. Tool page observed but not run: https://snezzi.com/tools/keyword-clustering-tool/. In-product cluster use remains unknown."
+  - claim: "Internal links are documented only as a 6-point content-score check for up to four own-site links. No internal-link recommendation workflow is documented in help."
+    tag: verified_source_observation
+    evidence: "https://snezzi.com/help/understand-content-score/. Pages-audit help at https://snezzi.com/help/check-site-pages-and-indexing/ does not name an internal-link check in the retrieved text. Recommendation workflow: unavailable."
+  - claim: "Backlink work is documented as Off-Page placements, guest-post and listicle prospects, directory listings, and optional outreach. Sources Gaps are citation/mention gaps, not a documented classic backlink-index gap matrix."
+    tag: verified_source_observation
+    evidence: "https://snezzi.com/help/build-backlinks/ and https://snezzi.com/help/read-ai-sources/. DR/Ahrefs Domain Rating source details on the competitor feature page are vendor_claim. Full backlink-index internals: unavailable."
+  - claim: "Content decay is documented as a Refresh queue using 90-day windows, Search Console ranking/traffic when connected, lost AI citations, and staleness, with published score thresholds. A feature page publishes different watch/Monday details."
+    tag: verified_source_observation
+    evidence: "https://snezzi.com/help/refresh-decaying-articles/. Conflicting feature-page details: https://snezzi.com/features/content-decay-monitoring/ (vendor_claim). Neither workflow was run."
+  - claim: "AI prompt benchmarks are documented: daily prompt runs on five named assistants, country per prompt, and AI Visibility = mentioning prompts / answered prompts × 100 on the latest completed daily run. Marketing pages say daily or weekly."
+    tag: verified_source_observation
+    evidence: "https://snezzi.com/help/how-ai-visibility-is-calculated/, https://snezzi.com/help/write-good-prompts/, https://snezzi.com/help/add-prompts/. Schedule discrepancy vs https://snezzi.com/ and https://snezzi.com/pricing/. Collection method on homepage/pricing is vendor_claim."
+  - claim: "Local search is documented via prompt country, Google Maps listings inside AI Mode/AI Overviews, and Google Business Profile locations, reviews, search terms, nearby competitors, and suggested local AI questions."
+    tag: verified_source_observation
+    evidence: "https://snezzi.com/help/how-ai-visibility-is-calculated/, https://snezzi.com/help/connect-google-business-profile/, https://snezzi.com/help/add-prompts/. Homepage '6 X AI mentions on local questions' is vendor_claim."
+  - claim: "Lead attribution is documented from GA4 key events plus form webhook/CSV, with Exact/Probable/Ambiguous/No match labels and first-touch only. Closed-loop model learning from brief rejects or comments is not documented."
+    tag: verified_source_observation
+    evidence: "https://snezzi.com/help/track-conversions-and-leads/. Feedback surfaces: brief reject reason, article/report comments, Plays Verified citations. Retraining or automatic brief improvement internals: unavailable."
+  - claim: "Candidate OSS mappings to A2 shortlist names are hypotheses only: trafilatura/crawl4ai for public pages, seonaut for own-site crawl, KeyBERT and sentence-transformers for term grouping, optional paid OpenSEO adapter for third-party SERP/backlink data. BERTopic and geo-seo-claude remain A2-deferred."
+    tag: hypothesis
+    evidence: "A2 shortlist names from research/opensource/shortlist.yaml. No clone or runtime comparison was performed in A4-T01."
+artifact_paths:
+  - research/commercial/partials/A4-T01-snezzi.md
+  - research/commercial/partials/A4-T01.result.yaml
+source_references:
+  - url_or_path: https://snezzi.com/
+    retrieved: "2026-12-19"
+    evidence: "Required marketing homepage; sample-brand UI; public pricing and engine list."
+  - url_or_path: https://docs.snezzi.com/
+    retrieved: "2026-12-19"
+    evidence: "Required docs URL; returned public help-centre index matching snezzi.com/help/."
+  - url_or_path: https://snezzi.com/help/llms-full.txt
+    retrieved: "2026-12-19"
+    evidence: "Vendor full help text used for workflow documentation."
+  - url_or_path: https://snezzi.com/help/index.json
+    retrieved: "2026-12-19"
+    evidence: "Guide index; updated 2026-12-16."
+  - url_or_path: https://snezzi.com/help/
+    retrieved: "2026-12-19"
+    evidence: "Canonical help index, 54 guides."
+  - url_or_path: https://snezzi.com/pricing/
+    retrieved: "2026-12-19"
+    evidence: "Public plan prices, prompt/article caps, daily-or-weekly tracking claim."
+  - url_or_path: https://snezzi.com/features/
+    retrieved: "2026-12-19"
+    evidence: "Public feature grouping; 21 named features."
+  - url_or_path: https://snezzi.com/features/brand-context/
+    retrieved: "2026-12-19"
+    evidence: "Brand-policy feature marketing page."
+  - url_or_path: https://snezzi.com/features/ai-competitor-analysis/
+    retrieved: "2026-12-19"
+    evidence: "AI competitor-gap feature marketing page."
+  - url_or_path: https://snezzi.com/features/content-decay-monitoring/
+    retrieved: "2026-12-19"
+    evidence: "Decay-monitoring feature marketing page; thresholds differ from help."
+  - url_or_path: https://snezzi.com/tools/keyword-clustering-tool/
+    retrieved: "2026-12-19"
+    evidence: "Free public term-clustering tool page; tool not executed."
+  - url_or_path: https://snezzi.com/sitemap-0.xml
+    retrieved: "2026-12-19"
+    evidence: "Public URL inventory used to choose extra feature/tool pages."
+  - url_or_path: research/opensource/shortlist.yaml
+    retrieved: "2026-12-19"
+    evidence: "A2 shortlist names used only for OSS-mapping hypotheses."
+changed_files:
+  - research/commercial/partials/A4-T01-snezzi.md
+  - research/commercial/partials/A4-T01.result.yaml
+checks:
+  - command: "WebFetch https://snezzi.com/ and https://docs.snezzi.com/"
+    result: "Both required URLs reachable on 2026-12-19. docs.snezzi.com returned the public help index."
+    classification: n/a
+  - command: "Fetch extra public Snezzi URLs within budget of 15"
+    result: "14 extra public Snezzi URLs fetched. No login, trial, or clustering-tool run."
+    classification: n/a
+  - command: "Search help dump for cluster, internal link, SERP, decay, backlink, local, lead, feedback"
+    result: "Topic-cluster product workflow absent from help. Internal links present only as a content-score check. Other required workflows had help pages or were marked partial/unknown."
+    classification: n/a
+limitations:
+  - "No logged-in product verification; sample screens and case studies are not live measurements."
+  - "Help evidence is mainly the vendor llms-full.txt dump, cross-checked against the help index."
+  - "Marketing feature/pricing pages sometimes disagree with help; both texts recorded, neither treated as tested behavior."
+  - "Search-volume source, DR source, model internals, and case-study outcomes unverified."
+  - "OSS mappings are untested hypotheses using A2 shortlist names only."
+  - "Other commercial vendors named in the A4 prompt were out of scope for this packet."
+blocked_work: []
+proposed_next_action: "Independent review of A4-T01 artifacts. Later A4 packets should cover remaining commercial vendors. A4 consolidation can then write capability-matrix.md. Do not treat this partial as the phase matrix."

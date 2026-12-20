@@ -1,0 +1,142 @@
+task_id: A9-T01
+phase_id: A9
+goal_ids: [E10, E11, E12, E05, E06, E07, E08, E09]
+role: seo-implementation-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "Fresh Python 3.15.2 venv installed requirements.txt and pip install -e ., then seo-engine --help and fixture run succeeded."
+    tag: verified_source_observation
+    evidence: "tmp/a9-install-check; artifacts/runs/a9-fresh-run/validation-record.json; contract checks pass; live-smoke untested."
+  - claim: "Documented fixture CLI commands ran on 2026-12-19 and exited 0, including fetch, extract, audit, access, geo, gap, opportunities, run, and validate."
+    tag: verified_source_observation
+    evidence: "artifacts/runs/a9-demo-*; run wrote validation-record.json; GEO facts_in_text matched weekday hours and accepted items."
+  - claim: "35 fixture tests passed."
+    tag: verified_source_observation
+    evidence: "PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v -> Ran 35 tests in 21.736s OK."
+  - claim: "Policy refusals matched documented exit codes: live fetch without approval, paid flag, authorized GEO provider, malformed config, bad URL, and loopback."
+    tag: verified_source_observation
+    evidence: "A9 refusal commands exited 3 or 2 with the messages recorded in reports/engine-final.md."
+  - claim: "Example config stores credential environment variable names only. A9 docs contain no secret values."
+    tag: verified_source_observation
+    evidence: "config/seo-engine.example.json providers.gsc.credential_env=GSC_CREDENTIALS_JSON; approvals false."
+  - claim: "Gudswap repository path is unknown in this workspace and is recorded as to-be-supplied by the later Gudswap session."
+    tag: unavailable
+    evidence: "Packet instruction: do not invent a path. Handoff records engine path /Users/mayankjain/seo-engine only."
+  - claim: "Live public fetch, live Lighthouse, live KeyBERT, Playwright, paid APIs, and Phase B were not run."
+    tag: unavailable
+    evidence: "A9 packet forbids deploy and Phase B. validation live-smoke remains untested."
+  - claim: "Extracted terms stayed extracted_page_term. Gap rank, volume, and difficulty stayed null. No SEO improvement is claimed."
+    tag: verified_source_observation
+    evidence: "artifacts/runs/a9-demo-run extract and gap artifacts; provider_rank_or_volume present false."
+artifact_paths:
+  - README.md
+  - docs/usage.md
+  - docs/integration/GUDSWAP-HANDOFF.md
+  - docs/integration/operator-runbook.md
+  - reports/engine-final.md
+  - skills/seo-engine/SKILL.md
+  - docs/design/A9.result.yaml
+  - artifacts/runs/a9-demo-run/
+  - artifacts/runs/a9-demo-validate/
+  - artifacts/runs/a9-fresh-run/
+source_references:
+  - url_or_path: docs/workflow/prompts/A9.md
+    retrieved: "2026-12-19"
+    evidence: "A9 packaging and handoff packet"
+  - url_or_path: docs/usage.md
+    retrieved: "2026-12-19"
+    evidence: "Prior CLI usage notes updated after A9 command reruns"
+  - url_or_path: reports/engine-validation.md
+    retrieved: "2026-12-19"
+    evidence: "A8 fixture limitations carried into A9 handoff"
+  - url_or_path: docs/design/interfaces.md
+    retrieved: "2026-12-19"
+    evidence: "CLI commands, exit codes, Phase B JSON consumption"
+  - url_or_path: docs/design/scope-decision.md
+    retrieved: "2026-12-19"
+    evidence: "MVP vs deferred collectors; approval boundaries"
+  - url_or_path: NOTICE
+    retrieved: "2026-12-19"
+    evidence: "Dependency licenses recorded 2026-12-19"
+  - url_or_path: config/seo-engine.example.json
+    retrieved: "2026-12-19"
+    evidence: "Secret-free example configuration"
+changed_files:
+  - README.md
+  - docs/usage.md
+  - docs/integration/GUDSWAP-HANDOFF.md
+  - docs/integration/operator-runbook.md
+  - reports/engine-final.md
+  - skills/seo-engine/SKILL.md
+  - docs/design/A9.result.yaml
+checks:
+  - command: "/opt/homebrew/bin/python3.15 -m venv tmp/a9-install-check && tmp/a9-install-check/bin/pip install -r requirements.txt && tmp/a9-install-check/bin/pip install -e ."
+    result: "Fresh venv created. Requirements installed. Editable install succeeded. Console script seo-engine present."
+    classification: tested
+  - command: "tmp/a9-install-check/bin/seo-engine --help"
+    result: "Exit 0. Listed fetch, extract, audit, gap, opportunities, access, geo, validate, run."
+    classification: tested
+  - command: "tmp/a9-install-check/bin/seo-engine run --mode fixture --fixture-dir fixtures --out artifacts/runs/a9-fresh-run"
+    result: "Exit 0. Wrote validation-record.json. Contract checks pass. Live smoke untested."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine --help"
+    result: "Exit 0. Same nine commands. Existing .venv console script was initially absent."
+    classification: tested
+  - command: ".venv/bin/pip install -e ."
+    result: "Sandbox attempt failed with Operation not permitted writing the editable finder. Unsandboxed retry succeeded and installed .venv/bin/seo-engine."
+    classification: tested
+  - command: ".venv/bin/seo-engine fetch/extract/audit/access/geo/gap/opportunities/run/validate using the docs/usage.md fixture arguments and artifacts/runs/demo-* outputs"
+    result: "All exited 0 after the console script install. demo-run and demo-validate contract checks 1-8 pass. Live smoke untested."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v"
+    result: "Ran 35 tests in 21.736s OK."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine fetch --mode fixture --fixture-dir fixtures/own-site --out artifacts/runs/a9-demo-fetch"
+    result: "Exit 0. fetch-record.json; 5 requested, 4 fetched, 1 robots skip."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine extract --mode fixture --fixture-dir fixtures/competitors --urls fixtures/competitors/urls.txt --out artifacts/runs/a9-demo-extract"
+    result: "Exit 0. Competitor titles Clothes donation guide and Textile recycling notes. Terms extracted_page_term."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine audit --mode fixture --fixture-dir fixtures/own-site --out artifacts/runs/a9-demo-audit"
+    result: "Exit 0. Unavailable field_cwv, schema_validation, url_inspection, index_census. Lab LCP 2140 ms, INP 168 ms, CLS 0.03 from fixture JSON."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine access --mode fixture --gsc-export fixtures/gsc-export.json --out artifacts/runs/a9-demo-access"
+    result: "Exit 0. Fixture GSC rows labeled fixture true."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine geo --mode fixture --geo-mode fixture --prompts fixtures/geo/prompts.json --observations fixtures/geo/observations.json --audit artifacts/runs/a9-demo-audit/audit-report.json --out artifacts/runs/a9-demo-geo"
+    result: "Exit 0. facts_in_text pass: weekday hours, accepted items."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine gap ... && opportunities ..."
+    result: "Exit 0. Gap rank/volume/difficulty null. Opportunities cite audit issue IDs or gap row IDs."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine run --mode fixture --fixture-dir fixtures --out artifacts/runs/a9-demo-run"
+    result: "Exit 0. Wrote pipeline artifacts and validation-record.json. Contract checks 1-8 pass. Live smoke untested."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine validate --fixture-dir fixtures --out artifacts/runs/a9-demo-validate"
+    result: "Exit 0. Same contract results. Live smoke untested."
+    classification: mocked
+  - command: "audit --mode live_public; access --approve-paid; geo --geo-mode authorized_provider; malformed config; not-a-url; http://127.0.0.1/"
+    result: "Exits 3, 3, 3, 2, 3, 3 with the documented refusal messages."
+    classification: mocked
+  - command: "PYTHONPATH=. /usr/bin/python3 -m seo_engine --help"
+    result: "Failed on Python 3.9.6 with TypeError for int | None. Documents the 3.11+ requirement."
+    classification: tested
+  - command: "live_public fetch of gudswap.com / live Lighthouse / live KeyBERT / Playwright / paid APIs / Phase B"
+    result: "Not run. A9 did not authorize live fetches, paid calls, deploy, or Phase B."
+    classification: untested
+limitations:
+  - "Fixture-only packaging. Live extraction quality is untested."
+  - "Gudswap repository path is to-be-supplied by the later session."
+  - "Duplicate canonical tags are not flagged."
+  - "Malformed HTML can pollute title extraction and leave main_text empty."
+  - "Term clusters are first-word buckets."
+  - "Facts-in-text is a substring match, not human claim review."
+  - "Editable install into .venv failed in the sandbox and succeeded only outside it. PYTHONPATH module invocation remains the fallback."
+  - "No ranking, citation, traffic, or lead outcome is claimed."
+  - "Phase B was not started. Gudswap was not modified."
+blocked_work:
+  - "Live public-page checks were not authorized."
+  - "Phase B is not authorized."
+  - "Gudswap repository path was not available to verify."
+proposed_next_action: "Independent review of A9 artifacts and actual fixture outputs. Then STOP ENGINE RUN. Do not start Phase B."

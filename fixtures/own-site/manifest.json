@@ -1,0 +1,49 @@
+{
+  "pack_id": "own-site",
+  "origin": "https://own.example.test/",
+  "pages": [
+    {
+      "url": "https://own.example.test/",
+      "file": "pages/index.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/about",
+      "file": "pages/about.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/about",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/copy",
+      "file": "pages/copy.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/copy",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/old-about",
+      "file": "pages/about.html",
+      "http_status": 301,
+      "final_url": "https://own.example.test/about",
+      "redirect_chain": [
+        "https://own.example.test/old-about",
+        "https://own.example.test/about"
+      ],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/private",
+      "file": "pages/private.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/private",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    }
+  ]
+}

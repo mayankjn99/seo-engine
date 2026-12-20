@@ -1,0 +1,108 @@
+task_id: A6-T01
+phase_id: A6
+goal_ids: [E04, E05, E06, E07, E08, E09, E10, E11, E12]
+role: seo-implementation-worker
+attempt: 2
+status_claimed: PASS  # worker claim only; not a gate
+findings:
+  - claim: "Artifact schemas can compose with the envelope because envelope.schema.json no longer sets unevaluatedProperties. Each fetch, extraction, audit, gap, opportunity, access, GEO, and validation schema still allOf-refs the envelope and closes the composed object."
+    tag: verified_source_observation
+    evidence: "docs/design/schemas/envelope.schema.json has no unevaluatedProperties. Stdlib composition check listed artifact-only fields for all eight artifact schemas and confirmed envelope_closed=False."
+  - claim: "Each extraction page must include main_text as a string or extract_pointer as a non-empty string, matching docs/design/scope-decision.md."
+    tag: verified_source_observation
+    evidence: "docs/design/schemas/extraction-record.schema.json page anyOf required branches. Stdlib check confirmed both alternatives."
+  - claim: "Audit reports must list field_cwv, schema_validation, url_inspection, and index_census in unavailable when those sources were not used. The MVP default path does not use those sources."
+    tag: verified_source_observation
+    evidence: "docs/design/schemas/audit-report.schema.json unavailable contains constraints for the four A5 names. docs/design/interfaces.md schema notes record the same obligation."
+  - claim: "Primary engine runtime remains Python 3.11+ CLI and callable modules. Node 22 is a subprocess host for Lighthouse only. Go/SEOnaut app is not adopted."
+    tag: hypothesis
+    evidence: "docs/design/architecture.md decision summary and stack justification. Fit is based on A2/A5 tool interfaces. Shortlisted tools were not runtime-tested in A6."
+  - claim: "CLI plus JSON files remain the interface. REST, MCP, database, dashboard, and generic agent runtime are excluded."
+    tag: verified_source_observation
+    evidence: "docs/design/architecture.md storage and CLI sections; docs/design/interfaces.md CLI surface and 'What is not an interface'."
+  - claim: "No engine tools were implemented. No production dependency was installed. jsonschema is still absent, so Draft 2020-12 instance validation did not run."
+    tag: verified_source_observation
+    evidence: "ls tools tests seo_engine pyproject.toml package.json all missing. python3 -c 'import jsonschema' raised ModuleNotFoundError. A6 did not install jsonschema or ajv."
+  - claim: "Free policy-safe Google ranks/volumes, field CWV, full schema validation, third-party backlink indexes, map-pack monitoring, and multi-provider GEO collection remain unavailable on the default path."
+    tag: unavailable
+    evidence: "research/opensource/shortlist.yaml remaining_gaps; A5 capability matrix. Not re-measured in A6."
+artifact_paths:
+  - docs/design/architecture.md
+  - docs/design/interfaces.md
+  - docs/design/implementation-plan.md
+  - docs/design/schemas/envelope.schema.json
+  - docs/design/schemas/run-config.schema.json
+  - docs/design/schemas/provider-result.schema.json
+  - docs/design/schemas/fetch-record.schema.json
+  - docs/design/schemas/extraction-record.schema.json
+  - docs/design/schemas/audit-report.schema.json
+  - docs/design/schemas/gap-report.schema.json
+  - docs/design/schemas/opportunity-report.schema.json
+  - docs/design/schemas/access-register.schema.json
+  - docs/design/schemas/geo-prompt-log.schema.json
+  - docs/design/schemas/validation-record.schema.json
+  - docs/design/A6-T01.result.yaml
+source_references:
+  - url_or_path: docs/workflow/reviews/A6.review-attempt1.yaml
+    retrieved: "2026-12-19"
+    evidence: "Independent review FAIL. Requested schema composition, extraction page, and audit unavailable-name fixes."
+  - url_or_path: docs/design/scope-decision.md
+    retrieved: "2026-12-19"
+    evidence: "A5 output contracts: extraction main text or stored extract pointer; audit missing metrics field_cwv, schema_validation, url_inspection, index_census."
+  - url_or_path: GOALS.md
+    retrieved: "2026-12-19"
+    evidence: "E04–E12 engine requirements, non-goals, A6 gate."
+  - url_or_path: docs/CODING_GUIDELINES.md
+    retrieved: "2026-12-19"
+    evidence: "Smallest useful capability; provenance; missing-not-zero; CLI only where justified; no speculative platform."
+  - url_or_path: docs/design/architecture.md
+    retrieved: "2026-12-19"
+    evidence: "A6 stack, capability design, and always-unavailable audit metric names. Schema notes did not need an architecture edit."
+  - url_or_path: docs/design/interfaces.md
+    retrieved: "2026-12-19"
+    evidence: "CLI surface, schema index, and attempt-2 composition notes."
+changed_files:
+  - docs/design/schemas/envelope.schema.json
+  - docs/design/schemas/extraction-record.schema.json
+  - docs/design/schemas/audit-report.schema.json
+  - docs/design/interfaces.md
+  - docs/design/A6-T01.result.yaml
+checks:
+  - command: "ls -la docs/design docs/design/schemas"
+    result: "architecture.md, interfaces.md, implementation-plan.md, and 11 schema JSON files present"
+    classification: tested
+  - command: "python3 -c \"import json, pathlib; files=sorted(pathlib.Path('docs/design/schemas').glob('*.json')); [json.loads(f.read_text()) for f in files]; print('parsed', len(files), 'schema files')\""
+    result: "parsed 11 schema files"
+    classification: tested
+  - command: "for id in E04 E05 E06 E07 E08 E09 E10 E11 E12; do grep -q \"$id\" docs/design/architecture.md && echo \"$id present\" || echo \"$id MISSING\"; done"
+    result: "E04 present through E12 present; no MISSING"
+    classification: tested
+  - command: "grep -n '## A7-T' docs/design/implementation-plan.md && grep -c '\\*\\*Acceptance test\\.\\*\\*' docs/design/implementation-plan.md"
+    result: "A7-T01 through A7-T11 headers present; 11 Acceptance test blocks"
+    classification: tested
+  - command: "grep -n 'seo-engine fetch|extract|audit|gap|opportunities|access|geo|validate|run' docs/design/interfaces.md"
+    result: "all nine CLI commands documented with sample invocations"
+    classification: tested
+  - command: "ls tools tests seo_engine pyproject.toml package.json"
+    result: "all missing; no tools implemented and no production manifests created"
+    classification: tested
+  - command: "python3 stdlib composition and fixture-key check against docs/design/schemas/"
+    result: "PASS. Envelope has no unevaluatedProperties. Eight artifact schemas allOf-ref the envelope, keep artifact-only fields, and close the composed object. Extraction page anyOf requires main_text or extract_pointer. Audit unavailable requires field_cwv, schema_validation, url_inspection, and index_census. Minimal sample objects for all eight artifact types contained envelope and artifact required keys and no keys outside the composed property set."
+    classification: tested
+  - command: "python3 -c \"import jsonschema\""
+    result: "ModuleNotFoundError: No module named 'jsonschema'. Draft 2020-12 instance validation was not run. A6 did not install jsonschema, ajv, or other validators."
+    classification: untested
+  - command: "SEO tool runtime, live crawl, Lighthouse, GSC login, paid API"
+    result: "Not run. Out of packet scope. Shortlisted tools remain untested."
+    classification: untested
+limitations:
+  - A2–A5 sources were not re-fetched; retrieval dates remain 2026-12-19 as those artifacts record
+  - No shortlisted tool was installed or executed
+  - JSON Schema files parse as JSON and passed a Python stdlib key/composition check; they were not validated with a JSON Schema library because jsonschema is not installed and A6 must not install production dependencies
+  - The stdlib check does not execute Draft 2020-12 annotation collection for unevaluatedProperties; it verifies that the envelope no longer closes artifact properties and that required keys are present
+  - Embedding model revision is left for an A7 runtime pin
+  - Stack fit is a design judgment from A2/A5 interfaces, not a runtime measurement
+  - docs/REQUIREMENTS.md, docs/STATUS.md, docs/DECISIONS.md, and docs/workflow/STATE.yaml were not edited
+  - Independent review of attempt 2 has not run; status_claimed is not a gate
+blocked_work: []
+proposed_next_action: "Independent review of the repaired schemas, interfaces.md schema notes, and A6-T01.result.yaml against the A6 gate and A6.review-attempt1.yaml requested fixes. Do not start A7 until review PASS."

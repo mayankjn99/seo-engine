@@ -1,0 +1,2 @@
+A1 synthetic fixture
+token=A1-DRY-PASS-OK

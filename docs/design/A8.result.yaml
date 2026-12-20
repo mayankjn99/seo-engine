@@ -1,0 +1,95 @@
+task_id: A8
+phase_id: A8
+goal_ids: [E05, E06, E07, E08, E09, E10, E11, E12]
+role: seo-implementation-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "Baseline fixture tests passed before repairs: 24 tests OK."
+    tag: verified_source_observation
+    evidence: "PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v -> Ran 24 tests in 11.411s OK."
+  - claim: "Baseline fixture run exited 0 and did not write validation-record.json."
+    tag: verified_source_observation
+    evidence: "artifacts/runs/a8-baseline-run contained access, audit, extract, gap, opportunities, and geo only."
+  - claim: "A6 requires run to include validate. Fixture run now writes validation-record.json and contract checks pass."
+    tag: verified_source_observation
+    evidence: "artifacts/runs/a8-final-run/validation-record.json; contract-1 through contract-8 pass; fixture-rerun-stable pass; live-smoke untested."
+  - claim: "GEO facts_in_text now matches fact text in own-site page text. File presence alone is no longer a pass."
+    tag: verified_source_observation
+    evidence: "a8-final-run GEO detail: Fact text matched in own-site page text: weekday hours, accepted items. facts-mismatch.json produced fail for solar panel recycling."
+  - claim: "Robots-skipped private extract keeps empty main_text and no extract_pointer, and does not invent private-page text."
+    tag: verified_source_observation
+    evidence: "extraction-own.json private page fetch_status skipped_robots, main_text empty, extract_pointer absent. Schema accepts main_text as a string."
+  - claim: "Extracted keywords remained extracted_page_term. Gap rank, volume, and difficulty stayed null. No verified rankings were measured."
+    tag: verified_source_observation
+    evidence: "a8-final-run extract and gap artifacts; provider_rank_or_volume present false; fixture GSC rows labeled fixture."
+  - claim: "Benchmark scenarios for metadata, links, canonicals, redirects, errors, competitor overlap, absent providers, malformed inputs, repeatability, and failure handling ran on fixtures."
+    tag: verified_source_observation
+    evidence: "tests/test_a8_benchmarks.py OK; reports/benchmark-results/*.json."
+  - claim: "Live public-page checks were not authorized and were not run."
+    tag: unavailable
+    evidence: "A8 packet: live public-page checks are not authorized. validation live-smoke classification untested."
+artifact_paths:
+  - reports/engine-validation.md
+  - reports/benchmark-results/
+  - tests/test_a8_repairs.py
+  - tests/test_a8_benchmarks.py
+  - fixtures/benchmark/
+  - fixtures/facts-mismatch.json
+  - docs/implementation-log.md
+  - docs/design/A8.result.yaml
+source_references:
+  - url_or_path: docs/workflow/prompts/A8.md
+    retrieved: "2026-12-19"
+    evidence: "A8 evaluation packet"
+  - url_or_path: docs/design/acceptance-measurement-plan.md
+    retrieved: "2026-12-19"
+    evidence: "Contract assertions 1-10 and fixture vs live labels"
+  - url_or_path: docs/design/interfaces.md
+    retrieved: "2026-12-19"
+    evidence: "run pipeline includes validate; extraction main_text or extract_pointer"
+  - url_or_path: docs/workflow/reviews/A7.review.yaml
+    retrieved: "2026-12-19"
+    evidence: "Three A7 limitation notes evaluated for repair"
+changed_files:
+  - seo_engine/cli.py
+  - seo_engine/pipeline.py
+  - seo_engine/geo.py
+  - tests/test_a8_repairs.py
+  - tests/test_a8_benchmarks.py
+  - fixtures/benchmark/
+  - fixtures/facts-mismatch.json
+  - reports/engine-validation.md
+  - reports/benchmark-results/
+  - docs/implementation-log.md
+  - docs/design/A8.result.yaml
+checks:
+  - command: "PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v"
+    result: "Baseline: Ran 24 tests in 11.411s OK. After repairs and new tests: Ran 35 tests in 21.809s OK."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine run --mode fixture --fixture-dir fixtures --out artifacts/runs/a8-baseline-run"
+    result: "Exit 0. No validation-record.json."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine validate --fixture-dir fixtures --out artifacts/runs/a8-baseline-validate"
+    result: "Exit 0. Contract checks pass. Live smoke untested."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine run --mode fixture --fixture-dir fixtures --out artifacts/runs/a8-final-run"
+    result: "Exit 0. Wrote validation-record.json. GEO facts_in_text matched weekday hours and accepted items."
+    classification: mocked
+  - command: "PYTHONPATH=. .venv/bin/python -m seo_engine validate --fixture-dir fixtures --out artifacts/runs/a8-final-validate"
+    result: "Exit 0. Contract checks pass. Live smoke untested."
+    classification: mocked
+  - command: "live_public fetch / live Lighthouse / live KeyBERT / Playwright"
+    result: "Not run. Live public-page checks unauthorized in A8. Optional packages and Lighthouse binary unused."
+    classification: untested
+limitations:
+  - "Fixture-only evaluation. Live extraction quality is untested."
+  - "Duplicate canonical tags are not flagged."
+  - "Malformed HTML can pollute title extraction and leave main_text empty."
+  - "Term clusters are first-word buckets, not semantic clusters."
+  - "Robots-skipped pages keep empty main_text and no extract_pointer."
+  - "Facts-in-text is a substring match, not human claim review."
+  - "No ranking, citation, traffic, or lead outcome is claimed."
+blocked_work:
+  - "Live public-page checks were not authorized."
+proposed_next_action: "Independent review of A8 artifacts and actual fixture outputs before any A9 documentation work."

@@ -1,0 +1,59 @@
+{
+  "classification": "mocked",
+  "live_public_checks": "fixture-only; live public-page checks were not authorized",
+  "commands": {
+    "baseline_unittest": "PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v",
+    "baseline_unittest_result": "Ran 24 tests in 11.411s OK",
+    "final_unittest": "PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -v",
+    "final_unittest_result": "Ran 35 tests in 21.809s OK",
+    "run": "PYTHONPATH=. .venv/bin/python -m seo_engine run --mode fixture --fixture-dir fixtures --out artifacts/runs/a8-final-run",
+    "run_exit": 0,
+    "validate": "PYTHONPATH=. .venv/bin/python -m seo_engine validate --fixture-dir fixtures --out artifacts/runs/a8-final-validate",
+    "validate_exit": 0
+  },
+  "run_wrote_validation_record": true,
+  "geo_facts_in_text": {
+    "result": "pass",
+    "detail": "Fact text matched in own-site page text: weekday hours, accepted items"
+  },
+  "audit_issue_ids": [
+    "html.canonical.mismatch",
+    "html.description.missing",
+    "html.duplicate.content",
+    "html.redirect.chain",
+    "html.robots.disallow",
+    "html.sitemap.missing_url",
+    "html.title.duplicate"
+  ],
+  "audit_unavailable": [
+    "field_cwv",
+    "schema_validation",
+    "url_inspection",
+    "index_census"
+  ],
+  "lab_metrics": {
+    "data_class": "lab_metric",
+    "lcp_ms": 2140.0,
+    "inp_ms": 168.0,
+    "cls": 0.03
+  },
+  "extracted_keywords_not_rankings": {
+    "term_data_class": "extracted_page_term",
+    "gap_rank_volume_difficulty": null,
+    "provider_rank_or_volume_present": false,
+    "fixture_gsc_rows_are_not_live_ranks": true
+  },
+  "default_fixture_gap_kinds": {
+    "competitor_only_term": 18,
+    "own_only_term": 21,
+    "seed_without_page": 4,
+    "sitemap_topic_without_page": 2,
+    "shared_term": 0
+  },
+  "robots_skipped_private": {
+    "fetch_status": "skipped_robots",
+    "main_text": "",
+    "extract_pointer": null,
+    "invented_private_text": false
+  }
+}

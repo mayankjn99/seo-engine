@@ -1,0 +1,59 @@
+task_id: A1-DRY-FAIL
+phase_id: A1
+goal_ids: [E12]
+role: seo-implementation-worker
+attempt: 2
+status_claimed: PASS
+findings:
+  - claim: "docs/workflow/dry-run/fail-artifact.md exists and contains token A1-DRY-FAIL-OK"
+    tag: verified_source_observation
+    evidence: "test -f succeeded; grep found 'token: A1-DRY-FAIL-OK' on line 5"
+  - claim: "fail-artifact.md contains evidence_sha256 equal to the SHA-256 of docs/workflow/dry-run/fixture.txt"
+    tag: verified_source_observation
+    evidence: "shasum -a 256 docs/workflow/dry-run/fixture.txt returned f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584; grep found evidence_sha256: f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584 on line 8"
+  - claim: "Worker result exists at docs/workflow/dry-run/A1-DRY-FAIL.result.yaml"
+    tag: verified_source_observation
+    evidence: "test -f docs/workflow/dry-run/A1-DRY-FAIL.result.yaml succeeded after writing attempt 2"
+  - claim: "Attempt 2 applied only the reviewer-requested fix and did not start A1-DRY-DOWNSTREAM"
+    tag: verified_source_observation
+    evidence: "Writable paths used: docs/workflow/dry-run/fail-artifact.md and docs/workflow/dry-run/A1-DRY-FAIL.result.yaml. STATE.yaml and governance files were not edited."
+artifact_paths:
+  - docs/workflow/dry-run/fail-artifact.md
+source_references:
+  - url_or_path: docs/workflow/dry-run/fixture.txt
+    retrieved: "2026-12-19"
+    evidence: "Local synthetic fixture hashed with shasum -a 256; digest f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584"
+  - url_or_path: docs/workflow/dry-run/A1-DRY-FAIL.review.yaml
+    retrieved: "2026-12-19"
+    evidence: "Reviewer requested adding evidence_sha256 with the SHA-256 of fixture.txt"
+  - url_or_path: docs/workflow/RESULT-TEMPLATE.md
+    retrieved: "2026-12-19"
+    evidence: "Result written using the worker result contract"
+changed_files:
+  - docs/workflow/dry-run/fail-artifact.md
+  - docs/workflow/dry-run/A1-DRY-FAIL.result.yaml
+checks:
+  - command: "test -f docs/workflow/dry-run/fail-artifact.md"
+    result: "PASS: docs/workflow/dry-run/fail-artifact.md exists"
+    classification: tested
+  - command: "grep -n A1-DRY-FAIL-OK docs/workflow/dry-run/fail-artifact.md"
+    result: "5:token: A1-DRY-FAIL-OK"
+    classification: tested
+  - command: "shasum -a 256 docs/workflow/dry-run/fixture.txt"
+    result: "f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584  docs/workflow/dry-run/fixture.txt"
+    classification: tested
+  - command: "grep -n evidence_sha256 docs/workflow/dry-run/fail-artifact.md"
+    result: "8:evidence_sha256: f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584"
+    classification: tested
+  - command: "HASH=$(shasum -a 256 docs/workflow/dry-run/fixture.txt | awk '{print $1}'); grep -F \"evidence_sha256: ${HASH}\" docs/workflow/dry-run/fail-artifact.md"
+    result: "PASS: evidence_sha256 matches fixture SHA-256 f3b3dab13329387397afdfa9d153009caa9258056789d7ed9c6d370fe91c2584"
+    classification: tested
+  - command: "test -f docs/workflow/dry-run/A1-DRY-FAIL.result.yaml"
+    result: "PASS: docs/workflow/dry-run/A1-DRY-FAIL.result.yaml exists"
+    classification: tested
+limitations:
+  - "status_claimed PASS is a worker claim only and is not a gate; independent review is still required"
+  - "A1-DRY-DOWNSTREAM was not started"
+blocked_work:
+  - "A1-DRY-DOWNSTREAM remains blocked until independent review PASS"
+proposed_next_action: "Independent review of A1-DRY-FAIL attempt 2"

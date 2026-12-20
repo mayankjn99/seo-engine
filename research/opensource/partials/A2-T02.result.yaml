@@ -1,0 +1,136 @@
+task_id: A2-T02
+phase_id: A2
+goal_ids: [E01, E04, E05, E06, E08, E10]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "All six assigned repositories were publicly accessible on 2026-12-19; none required an access blocker."
+    tag: verified_source_observation
+    evidence: "GitHub API repo metadata returned for octopusOn/seo-keyword-research, towfiqi/serpbear, StJudeWasHere/seonaut, unclecode/crawl4ai, mendableai/firecrawl (canonical firecrawl/firecrawl), and adbar/trafilatura."
+  - claim: "octopusOn/seo-keyword-research is a documentation stub (README, screenshot, LICENSE-MIT, LICENSE-APACHE) with no application source and no GitHub releases; README says source lives in octopusOn/octopusOnPageSEO."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/octopusOn/seo-keyword-research contents; releases page; README.md"
+  - claim: "OctopusOn keyword research README claims free local use and optional paid/account APIs (DataForSEO, Serper, SerpApi, Google Ads, Search Console) for ideas, volumes, and SERP clustering."
+    tag: vendor_claim
+    evidence: "https://raw.githubusercontent.com/octopusOn/seo-keyword-research/main/README.md ; sibling https://raw.githubusercontent.com/octopusOn/octopusOnPageSEO/main/README.md"
+  - claim: "towfiqi/serpbear v3.1.2 is an MIT Next.js rank tracker whose ranking data comes from third-party SERP scrapers or user proxies; Google Ads is required for volume/ideas and Search Console is optional first-party performance data."
+    tag: verified_source_observation
+    evidence: "README.md ; LICENSE ; scrapers/index.ts ; pages/api listing ; releases/latest v3.1.2"
+  - claim: "SerpBear README marks spaceserp, scrapingant, and scrapingrobot as no longer working and lists paid prices for remaining SERP APIs; those prices were not re-checked on vendor sites."
+    tag: vendor_claim
+    evidence: "https://raw.githubusercontent.com/towfiqi/serpbear/main/README.md cost table"
+  - claim: "StJudeWasHere/seonaut is an MIT Go HTML SEO auditor with robots.txt and sitemap handling; errors.go covers status, redirects, canonicals, hreflang, metadata, headings, links, and duplication, and does not list LCP/INP/CLS or JSON-LD checks."
+    tag: verified_source_observation
+    evidence: "LICENSE ; go.mod ; internal/issues/errors/errors.go ; internal/crawler/crawler.go ; internal/services/html_parser.go ; internal/issues/page listing"
+  - claim: "unclecode/crawl4ai v0.9.6 is Apache-2.0 with Python/CLI/Docker/MCP interfaces; CrawlerRunConfig.check_robots_txt defaults to False; source includes GoogleSearchCrawler that requests google.com/search."
+    tag: verified_source_observation
+    evidence: "pyproject.toml ; async_configs.py line check_robots_txt: bool = False ; crawl4ai/crawlers/google_search/crawler.py ; releases/latest v0.9.6 ; SECURITY.md"
+  - claim: "Crawl4AI Cloud README claims /search, /serp, and /answer as hosted paid/credit features distinct from the self-hosted Apache-2.0 library."
+    tag: vendor_claim
+    evidence: "https://raw.githubusercontent.com/unclecode/crawl4ai/main/README.md"
+  - claim: "Assigned URL mendableai/firecrawl resolves to canonical firecrawl/firecrawl; core LICENSE is AGPL-3.0; JS SDK package.json is MIT; latest GitHub release v2.11.0 is 2026-06-19 while main commits continued through 2026-12-18."
+    tag: verified_source_observation
+    evidence: "https://api.github.com/repos/mendableai/firecrawl ; LICENSE ; apps/js-sdk/firecrawl/package.json ; releases/latest"
+  - claim: "Firecrawl README claims default robots.txt respect, 1,000 free Cloud credits, Local scrape/crawl/map, and Cloud-only search; SELF_HOST.md states the default self-hosted API is unauthenticated."
+    tag: vendor_claim
+    evidence: "README.md ; SELF_HOST.md (unauthenticated default is also a verified observation from that file)"
+  - claim: "adbar/trafilatura v2.4.0 is Apache-2.0 Python/CLI extraction of main text and metadata, with sitemap/feed/crawl modes; spider.py fetches robots.txt and honors crawl-delay; settings.cfg enables SSRF_PROTECTION and INSECURE_SSL_FALLBACK by default."
+    tag: verified_source_observation
+    evidence: "LICENSE ; pyproject.toml ; cli.py ; spider.py ; settings.cfg ; releases/latest v2.4.0"
+  - claim: "Extracted page terms from Trafilatura, Crawl4AI, Firecrawl, and SEOnaut are content observations, not rankings or search volume."
+    tag: verified_source_observation
+    evidence: "Per-project interface and data_and_cost sections in A2-T02-keyword-crawl.md"
+  - claim: "Packet-level recommendation: shortlist SEOnaut, Crawl4AI, and Trafilatura; defer OctopusOn keyword research, SerpBear, and Firecrawl; add no extra candidates."
+    tag: hypothesis
+    evidence: "Per-project fit, license, data-cost, and policy notes in A2-T02-keyword-crawl.md"
+  - claim: "No runtime crawls, installs, SERP lookups, or paid API calls were performed, so live extraction or rank-tracking quality is unavailable."
+    tag: unavailable
+    evidence: "Packet forbade production installs, untrusted scripts, paid APIs, and search-engine crawling"
+artifact_paths:
+  - research/opensource/partials/A2-T02-keyword-crawl.md
+  - research/opensource/partials/A2-T02.result.yaml
+source_references:
+  - url_or_path: https://api.github.com/repos/octopusOn/seo-keyword-research
+    retrieved: "2026-12-19"
+    evidence: "Public stub repo, Apache-2.0 API license, pushed_at 2026-10-18, no language"
+  - url_or_path: https://raw.githubusercontent.com/octopusOn/seo-keyword-research/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "Vendor feature/cost claims; source pointed to octopusOnPageSEO; no GitHub releases"
+  - url_or_path: https://raw.githubusercontent.com/octopusOn/seo-keyword-research/main/LICENSE-MIT
+    retrieved: "2026-12-19"
+    evidence: "MIT license text"
+  - url_or_path: https://raw.githubusercontent.com/octopusOn/octopusOnPageSEO/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "Sibling source README; keyword CLI; SERP rankings from APIs only"
+  - url_or_path: https://api.github.com/repos/towfiqi/serpbear
+    retrieved: "2026-12-19"
+    evidence: "MIT, pushed_at 2026-10-30, release v3.1.2"
+  - url_or_path: https://raw.githubusercontent.com/towfiqi/serpbear/main/README.md
+    retrieved: "2026-12-19"
+    evidence: "SERP scrapers/proxies, Ads, GSC, vendor price table"
+  - url_or_path: https://raw.githubusercontent.com/towfiqi/serpbear/main/scrapers/index.ts
+    retrieved: "2026-12-19"
+    evidence: "Registered scraper services including proxy"
+  - url_or_path: https://api.github.com/repos/StJudeWasHere/seonaut
+    retrieved: "2026-12-19"
+    evidence: "MIT, default branch main, pushed_at 2026-10-08, no latest release"
+  - url_or_path: https://raw.githubusercontent.com/StJudeWasHere/seonaut/main/internal/issues/errors/errors.go
+    retrieved: "2026-12-19"
+    evidence: "Audit issue constants; no LCP/INP/CLS"
+  - url_or_path: https://raw.githubusercontent.com/StJudeWasHere/seonaut/main/internal/crawler/crawler.go
+    retrieved: "2026-12-19"
+    evidence: "robots.txt default respect; sitemap discovery"
+  - url_or_path: https://api.github.com/repos/unclecode/crawl4ai
+    retrieved: "2026-12-19"
+    evidence: "Apache-2.0, release v0.9.6, pushed_at 2026-12-18"
+  - url_or_path: https://raw.githubusercontent.com/unclecode/crawl4ai/main/crawl4ai/async_configs.py
+    retrieved: "2026-12-19"
+    evidence: "check_robots_txt default False"
+  - url_or_path: https://raw.githubusercontent.com/unclecode/crawl4ai/main/crawl4ai/crawlers/google_search/crawler.py
+    retrieved: "2026-12-19"
+    evidence: "GoogleSearchCrawler builds google.com/search URLs"
+  - url_or_path: https://raw.githubusercontent.com/unclecode/crawl4ai/main/SECURITY.md
+    retrieved: "2026-12-19"
+    evidence: "Supported 0.9.x; advisories fixed through v0.9.6"
+  - url_or_path: https://api.github.com/repos/mendableai/firecrawl
+    retrieved: "2026-12-19"
+    evidence: "Canonical full_name firecrawl/firecrawl; AGPL-3.0"
+  - url_or_path: https://raw.githubusercontent.com/firecrawl/firecrawl/main/LICENSE
+    retrieved: "2026-12-19"
+    evidence: "GNU Affero General Public License v3"
+  - url_or_path: https://raw.githubusercontent.com/firecrawl/firecrawl/main/SELF_HOST.md
+    retrieved: "2026-12-19"
+    evidence: "Default API unauthenticated; SSRF/proxy operator duties"
+  - url_or_path: https://api.github.com/repos/adbar/trafilatura
+    retrieved: "2026-12-19"
+    evidence: "Apache-2.0, release v2.4.0, pushed_at 2026-12-15"
+  - url_or_path: https://raw.githubusercontent.com/adbar/trafilatura/master/trafilatura/spider.py
+    retrieved: "2026-12-19"
+    evidence: "robots.txt fetch, can_fetch, crawl-delay"
+  - url_or_path: https://raw.githubusercontent.com/adbar/trafilatura/master/trafilatura/settings.cfg
+    retrieved: "2026-12-19"
+    evidence: "SSRF_PROTECTION on; INSECURE_SSL_FALLBACK on; SLEEP_TIME 5"
+  - url_or_path: GOALS.md
+    retrieved: "2026-12-19"
+    evidence: "Open-source register and E01/E04/E05-E10 requirement text"
+changed_files:
+  - research/opensource/partials/A2-T02-keyword-crawl.md
+  - research/opensource/partials/A2-T02.result.yaml
+checks:
+  - command: "GitHub API/raw LICENSE/README/releases/issues/source for six assigned repositories"
+    result: "All six repositories accessible; licenses, maintenance, interfaces, and data-cost notes recorded"
+    classification: n/a
+  - command: "No production install, no clone, no untrusted script execution, no paid API, no search-engine crawl"
+    result: "Observed; .research-clones/A2-T02 unused"
+    classification: n/a
+limitations:
+  - "No runtime tests, installs, crawls, SERP lookups, or paid API calls were performed."
+  - "GitHub HTML landing pages returned incomplete metadata; API and raw files were used instead."
+  - "open_issues_count includes pull requests."
+  - "OctopusOn assigned repository has no application source; sibling repo was used only to confirm source location and vendor data-source claims."
+  - "Firecrawl Cloud pricing pages and SerpBear vendor price pages were not independently re-checked."
+  - "SEOnaut export/API surface was not fully mapped."
+  - "Issue backlogs were sampled, not triaged."
+blocked_work: []
+proposed_next_action: "Independent review of A2-T02 artifacts; parent A2 evaluation should merge this packet with A2-T01 and A2-T03 before writing evaluation.md and shortlist.yaml."

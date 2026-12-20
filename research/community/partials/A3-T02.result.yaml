@@ -1,0 +1,136 @@
+task_id: A3-T02
+phase_id: A3
+goal_ids: [E02, E04, G04, G05, G06, G07]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS  # worker claim only; not a gate
+findings:
+  - claim: "Google documents local ranking as relevance, distance, and prominence, and states there is no way to request or pay for a better local ranking."
+    tag: verified_source_observation
+    evidence: "https://support.google.com/business/answer/7091 retrieved 2026-12-19. Official help text; not a ranking experiment."
+  - claim: "Business Profile guidelines require a real-world name, accurate address or service area, one profile per business, and categories that describe what the business is."
+    tag: verified_source_observation
+    evidence: "https://support.google.com/business/answer/3038177 retrieved 2026-12-19. Virtual offices and keyword-stuffed names are disallowed."
+  - claim: "Google Maps policy prohibits fake, paid, incentivized, or selectively solicited reviews, while allowing solicitation of genuine reviews without incentives."
+    tag: verified_source_observation
+    evidence: "https://support.google.com/contributionpolicy/answer/7400114 retrieved 2026-12-19."
+  - claim: "LocalBusiness structured data requires name and address for eligibility discussion on Google's page, and Google does not guarantee rich results."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/appearance/structured-data/local-business retrieved 2026-12-19; last updated 2026-09-08 UTC."
+  - claim: "Google spam policy treats doorway city/region pages, scaled unoriginal pages, and city-list keyword stuffing as spam."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/essentials/spam-policies retrieved 2026-12-19; last updated 2026-11-23 UTC."
+  - claim: "r/localseo, r/bangalore, r/ZeroWaste, and r/digital_marketing rules restrict self-promotion, and r/ZeroWaste moderators separately banned promotional or market-research posting."
+    tag: verified_source_observation
+    evidence: "Required subreddit pages plus https://www.reddit.com/r/ZeroWaste/comments/1rs9djc/attn_marketers_and_sellers_this_community_is_not/ retrieved 2026-12-19."
+  - claim: "A r/localseo thread shows fake-review buying is contested: some commenters report purges, others report unpunished competitors or reviews that stayed up. No documented case file was retrieved."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/localseo/comments/1wimhwn/buying_fake_google_reviews/ retrieved 2026-12-19. Anecdote, not a verified enforcement outcome."
+  - claim: "Current r/localseo discussion and a published Search Engine Land study do not support geotagging GBP photos as a reliable ranking tactic; the study reported mixed and mostly non-useful effects."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/localseo/comments/1yo6vpf/does_anyone_still_geotag_photos_before_uploading/ and https://searchengineland.com/geotagging-photos-google-business-profile-rank-453525 retrieved 2026-12-19. Study is a vendor/agency report, not independently replicated here."
+  - claim: "A rank-and-rent operator reported 2026 spam-update traffic loss on near-duplicate service+city pages and said recovery was unfinished."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/localseo/comments/1yokgpe/got_hit_by_the_2026_spam_update_on_my_rank_rent/ retrieved 2026-12-19. Self-report; no GSC export."
+  - claim: "A year-end r/localseo thread shows practitioner disagreement and includes the original poster's report that some months of work produced no ranking movement."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/localseo/comments/1y9y9ty/2026_is_almost_over_what_was_the_single_most/ retrieved 2026-12-19. No consensus claimed."
+  - claim: "Bengaluru Reddit users ask how to dispose of used clothes and name mixed reuse, donation, paid pickup, mall/H&M drop-off, and recycling paths. One comment mentioned Gudswap; that is an anecdote, not verified operations."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/bangalore/comments/1gmakyb/what_do_you_all_do_with_your_old_clothes/ retrieved 2026-12-19. Not a keyword-volume measurement."
+  - claim: "A May 2026 r/bangalore torn-clothes question was removed as low effort; remaining comments still described reuse and drop-off."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/bangalore/comments/1t95wx7/how_do_you_dispose_old_torn_clothes/ retrieved 2026-12-19. Moderator removal observed; disposal replies unverified."
+  - claim: "r/ZeroWaste discussion of unwearable clothes treats many take-back programs as incomplete, overseas-bound, or greenwashed, and often recommends rags or local fabric handling."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/ZeroWaste/comments/1lwf594/what_to_do_with_clothes_that_are_truly_at_their/ retrieved 2026-12-19. Not Bengaluru-specific and not an audited recycling outcome."
+  - claim: "Gudswap seed queries, English/Kannada demand, and search volumes were not measured and remain hypotheses."
+    tag: unavailable
+    evidence: "GOALS.md seed-query note plus retrieved r/bangalore English threads only. No Trends, Search Console, or keyword tool used."
+  - claim: "Community consensus on local SEO tactics, Bengaluru clothes-donation demand, or circular-economy marketing is not established from this sample."
+    tag: unavailable
+    evidence: "Four required community front pages and a bounded extra-thread sample; disagreement recorded rather than voted into consensus."
+artifact_paths:
+  - research/community/partials/A3-T02-local-circular.md
+  - research/community/partials/A3-T02.result.yaml
+source_references:
+  - url_or_path: https://www.reddit.com/r/localseo/
+    retrieved: "2026-12-19"
+    evidence: "Front page, rules including no self-promotion and no GEO, and links to current local-SEO threads."
+  - url_or_path: https://www.reddit.com/r/bangalore/
+    retrieved: "2026-12-19"
+    evidence: "Front page and rules banning promotional posts and outgoing social/chat links; English or Kannada submissions."
+  - url_or_path: https://www.reddit.com/r/ZeroWaste/
+    retrieved: "2026-12-19"
+    evidence: "Front page, no-greenwashing and no-survey rules, and marketer sticky."
+  - url_or_path: https://www.reddit.com/r/digital_marketing/
+    retrieved: "2026-12-19"
+    evidence: "Front page was generic marketing; rules ban link posts, advertising, surveys, and AI posts."
+  - url_or_path: https://support.google.com/business/answer/7091
+    retrieved: "2026-12-19"
+    evidence: "Official local ranking factors and no-paid-rank statement."
+  - url_or_path: https://developers.google.com/search/docs/appearance/structured-data/local-business
+    retrieved: "2026-12-19"
+    evidence: "Official LocalBusiness markup guidance; last updated 2026-09-08 UTC."
+  - url_or_path: https://support.google.com/business/answer/3038177
+    retrieved: "2026-12-19"
+    evidence: "Official Business Profile representation guidelines."
+  - url_or_path: https://support.google.com/contributionpolicy/answer/7400114
+    retrieved: "2026-12-19"
+    evidence: "Official Maps fake-engagement and rating-manipulation policy."
+  - url_or_path: https://developers.google.com/search/docs/essentials/spam-policies
+    retrieved: "2026-12-19"
+    evidence: "Official doorway, scaled-content, and keyword-stuffing policy; last updated 2026-11-23 UTC."
+  - url_or_path: https://searchengineland.com/geotagging-photos-google-business-profile-rank-453525
+    retrieved: "2026-12-19"
+    evidence: "Published geotag study with mixed metrics; agency-authored."
+  - url_or_path: https://www.reddit.com/r/localseo/comments/1wimhwn/buying_fake_google_reviews/
+    retrieved: "2026-12-19"
+    evidence: "Fake-review discussion with contested enforcement anecdotes."
+  - url_or_path: https://www.reddit.com/r/localseo/comments/1yo6vpf/does_anyone_still_geotag_photos_before_uploading/
+    retrieved: "2026-12-19"
+    evidence: "Current geotag myth thread."
+  - url_or_path: https://www.reddit.com/r/localseo/comments/1yokgpe/got_hit_by_the_2026_spam_update_on_my_rank_rent/
+    retrieved: "2026-12-19"
+    evidence: "Self-reported spam-update loss on swapped city pages; recovery unfinished."
+  - url_or_path: https://www.reddit.com/r/localseo/comments/1y9y9ty/2026_is_almost_over_what_was_the_single_most/
+    retrieved: "2026-12-19"
+    evidence: "Year-end tactic disagreement and reported no-movement months."
+  - url_or_path: https://www.reddit.com/r/bangalore/comments/1gmakyb/what_do_you_all_do_with_your_old_clothes/
+    retrieved: "2026-12-19"
+    evidence: "Bengaluru clothes-disposal anecdotes, including one Gudswap mention."
+  - url_or_path: https://www.reddit.com/r/ZeroWaste/comments/1rs9djc/attn_marketers_and_sellers_this_community_is_not/
+    retrieved: "2026-12-19"
+    evidence: "Moderator ban on promotional and market-research posting."
+  - url_or_path: https://www.reddit.com/r/ZeroWaste/comments/1lwf594/what_to_do_with_clothes_that_are_truly_at_their/
+    retrieved: "2026-12-19"
+    evidence: "End-of-life clothing discussion and greenwashing anecdotes."
+  - url_or_path: https://www.reddit.com/r/bangalore/comments/1t95wx7/how_do_you_dispose_old_torn_clothes/
+    retrieved: "2026-12-19"
+    evidence: "Removed low-effort torn-clothes post; remaining disposal comments."
+changed_files:
+  - research/community/partials/A3-T02-local-circular.md
+  - research/community/partials/A3-T02.result.yaml
+checks:
+  - command: "Fetch six required URLs and 12 extra sources on 2026-12-19"
+    result: "All required sources reachable. old.reddit.com returned HTTP 403. Some Reddit HTML fetches omitted comments until JSON or a logged-out browser session was used."
+    classification: tested
+  - command: "Read community rules on r/localseo, r/bangalore, r/ZeroWaste, and r/digital_marketing"
+    result: "Rules retrieved and recorded in the partial."
+    classification: tested
+  - command: "Write only assigned artifact paths; do not write findings.md or edit STATE.yaml"
+    result: "Only the two assigned partials were written."
+    classification: tested
+limitations:
+  - "Retrieval date 2026-12-19. Live rankings, GBP dashboards, Search Console, Trends, and keyword volumes were not accessed."
+  - "old.reddit.com blocked with HTTP 403. Some www.reddit.com HTML fetches omitted comments."
+  - "Named Bengaluru organizations, fees, hours, and acceptance rules were not independently verified."
+  - "Gudswap seed queries remain hypotheses. Kannada-language demand was not measured."
+  - "Extra-source cap excluded discovered threads such as ChatGPT Business Hub, city-page drop reports, and Wall of Kindness from findings."
+  - "No community anecdote was treated as a verified ranking, enforcement, or demand outcome."
+  - "This is a packet partial, not research/community/findings.md."
+blocked_work:
+  - "old.reddit.com thread mirrors returned HTTP 403."
+  - "English/Kannada demand and seed-query volumes were not measured; keyword tools and Trends were outside this packet."
+  - "Independent verification of the single Reddit Gudswap mention is out of scope and unverified."
+proposed_next_action: "Independent review of A3-T02 artifacts against the packet acceptance criteria. Later A3 synthesis may merge this partial into findings.md. Phase B local SEO should measure demand separately and must not treat these community anecdotes as verified keywords, volumes, or Gudswap facts."

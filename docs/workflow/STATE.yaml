@@ -1,0 +1,40 @@
+project: seo-engine
+workspace: /Users/mayankjain/seo-engine
+updated: "2026-12-19"
+invocation_mode: authorized_sequence
+authorized_phases: [A0, A1, A2, A3, A4, A5, A6, A7, A8, A9]
+current_phase: A9
+native_spawn: available_builtin_and_custom_task_types
+git_repository: false
+next_action: STOP ENGINE RUN. A9 PASS. Do not start Phase B without separate authorization. Handoff is docs/integration/GUDSWAP-HANDOFF.md.
+approvals:
+  - "User authorized A0-A9 sequentially on 2026-12-19. Phase B is not authorized."
+blockers: []
+prompt:
+  phase_id: A9
+  path: docs/workflow/prompts/A9.md
+  sha256: dc0f224b715a4892aa88df4b73b94b1f772524277ee344bdff2b5f9f686957bd
+goals_sha256: 54d7ae5029cfd4e6b09f8383f5e034b7f005eadcc710e6f771198e13b3eb3ff3
+handoff: docs/integration/GUDSWAP-HANDOFF.md
+phases:
+  A0: {status: PASS, verified: true, reuse_review: docs/workflow/reviews/A0-REUSE.review.yaml}
+  A1: {status: PASS, verified: true, reuse_review: docs/workflow/reviews/A1-REUSE.review.yaml}
+  A2: {status: PASS, review: docs/workflow/reviews/A2.review.yaml}
+  A3: {status: PASS, review: docs/workflow/reviews/A3.review.yaml}
+  A4: {status: PASS, review: docs/workflow/reviews/A4.review.yaml}
+  A5: {status: PASS, review: docs/workflow/reviews/A5.review.yaml}
+  A6: {status: PASS, review: docs/workflow/reviews/A6.review.yaml, attempt: 2}
+  A7: {status: PASS, review: docs/workflow/reviews/A7.review.yaml}
+  A8: {status: PASS, review: docs/workflow/reviews/A8.review.yaml}
+  A9: {status: PASS, review: docs/workflow/reviews/A9.review.yaml}
+  B0: {status: NOT_STARTED, prompt_supplied: false}
+  B1: {status: NOT_STARTED, prompt_supplied: false}
+  B2: {status: NOT_STARTED, prompt_supplied: false}
+  B3: {status: NOT_STARTED, prompt_supplied: false}
+  B4: {status: NOT_STARTED, prompt_supplied: false}
+  B5: {status: NOT_STARTED, prompt_supplied: false}
+  B6: {status: NOT_STARTED, prompt_supplied: false}
+  B7: {status: NOT_STARTED, prompt_supplied: false}
+  B8: {status: NOT_STARTED, prompt_supplied: false}
+  B9: {status: NOT_STARTED, prompt_supplied: false}
+  B10: {status: NOT_STARTED, prompt_supplied: false}

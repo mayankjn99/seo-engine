@@ -1,0 +1,27 @@
+SEO Engine third-party notices (A7)
+
+This file records licenses for packages installed for the A7 fixture MVP.
+License strings were read from PyPI metadata on 2026-12-19. This is not a
+new legal review.
+
+Direct dependencies
+- jsonschema 4.26.0 — MIT
+- trafilatura 2.4.0 — Apache-2.0
+- extruct 0.18.0 — BSD License (classifier)
+
+jsonschema format extras
+- fqdn, idna, isoduration, jsonpointer, rfc3339-validator, rfc3986-validator,
+  rfc3987-syntax, uri-template, webcolors — used only for Draft 2020-12
+  format checks.
+
+Transitive packages installed with the direct pins are listed in
+requirements.txt.
+
+Not installed in the A7 fixture path
+- keybert 0.9.0 — MIT (optional extra `terms`)
+- sentence-transformers 6.3.0 — Apache-2.0 (optional extra `terms`)
+- playwright 1.66.1 — Apache-2.0 (optional extra `render`)
+- lighthouse 13.9.1 — Apache-2.0 (Node subprocess; binary absent on this host)
+
+Fixture term extraction stubs embeddings. Live KeyBERT, Playwright render,
+and live Lighthouse remain untested.

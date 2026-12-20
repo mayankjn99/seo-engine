@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/audit-report.schema.json",
+  "title": "AuditReport",
+  "description": "Own-site baseline audit. Lab metrics are lab_metric. When field CWV, hosted schema validation, URL Inspection, or an index census were not used, those names must appear in unavailable.",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "type": "object",
+      "required": [
+        "artifact_type",
+        "crawled_urls",
+        "issues",
+        "pages",
+        "lab_metrics",
+        "structured_data",
+        "rendered_vs_raw"
+      ],
+      "properties": {
+        "artifact_type": { "const": "audit_report" },
+        "unavailable": {
+          "description": "MVP default path does not use field CWV, hosted schema validation, URL Inspection, or an index census. Those unused sources must be listed by name.",
+          "allOf": [
+            {
+              "contains": {
+                "type": "object",
+                "required": ["field"],
+                "properties": { "field": { "const": "field_cwv" } }
+              }
+            },
+            {
+              "contains": {
+                "type": "object",
+                "required": ["field"],
+                "properties": { "field": { "const": "schema_validation" } }
+              }
+            },
+            {
+              "contains": {
+                "type": "object",
+                "required": ["field"],
+                "properties": { "field": { "const": "url_inspection" } }
+              }
+            },
+            {
+              "contains": {
+                "type": "object",
+                "required": ["field"],
+                "properties": { "field": { "const": "index_census" } }
+              }
+            }
+          ]
+        },
+        "crawled_urls": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "issues": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/issue" }
+        },
+        "pages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/page_audit" }
+        },
+        "lab_metrics": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lab_metric" }
+        },
+        "structured_data": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/structured_extract" }
+        },
+        "rendered_vs_raw": {
+          "type": "string",
+          "enum": ["raw_only", "rendered_used", "mixed", "fixture"]
+        },
+        "link_inventory": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link_row" }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issue_id", "url", "severity", "message", "collected_at"],
+      "properties": {
+        "issue_id": { "type": "string" },
+        "url": { "type": "string" },
+        "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+        "message": { "type": "string" },
+        "collected_at": { "type": "string", "format": "date-time" },
+        "source_tool": { "type": "string" }
+      }
+    },
+    "page_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "http_status"],
+      "properties": {
+        "url": { "type": "string" },
+        "http_status": { "type": ["integer", "null"] },
+        "redirect_chain": { "type": "array", "items": { "type": "string" } },
+        "canonical": { "type": ["string", "null"] },
+        "robots_meta": { "type": ["string", "null"] },
+        "title": { "type": ["string", "null"] },
+        "meta_description": { "type": ["string", "null"] },
+        "h1": { "type": "array", "items": { "type": "string" } },
+        "duplication_hash": { "type": ["string", "null"] },
+        "in_sitemap": { "type": ["boolean", "null"] }
+      }
+    },
+    "lab_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "data_class", "form_factor", "lighthouse_version", "collected_at"],
+      "properties": {
+        "url": { "type": "string" },
+        "data_class": { "const": "lab_metric" },
+        "form_factor": { "type": "string", "enum": ["mobile", "desktop"] },
+        "lighthouse_version": { "type": "string" },
+        "collected_at": { "type": "string", "format": "date-time" },
+        "lcp_ms": { "type": ["number", "null"] },
+        "inp_ms": { "type": ["number", "null"] },
+        "cls": { "type": ["number", "null"] },
+        "accessibility_score": { "type": ["number", "null"] },
+        "seo_score": {
+          "description": "Lighthouse SEO category score. Not ranking evidence.",
+          "type": ["number", "null"]
+        },
+        "json_pointer": { "type": ["string", "null"] }
+      }
+    },
+    "structured_extract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "data_class", "syntaxes"],
+      "properties": {
+        "url": { "type": "string" },
+        "data_class": { "const": "extracted_structured_data" },
+        "syntaxes": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": ["not_validated", "unavailable"]
+        }
+      }
+    },
+    "link_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from_url", "to_url", "kind"],
+      "properties": {
+        "from_url": { "type": "string" },
+        "to_url": { "type": "string" },
+        "kind": { "type": "string", "enum": ["internal", "external"] },
+        "status": { "type": ["integer", "null"] },
+        "broken": { "type": ["boolean", "null"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "classification": "mocked",
+  "malformed_config_exit": 2,
+  "malformed_url_exit": 3,
+  "missing_gap_input_exit": 2,
+  "live_without_approval_exit": 3
+}

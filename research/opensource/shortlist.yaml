@@ -1,0 +1,866 @@
+# A2 consolidated shortlist. Machine-readable.
+# Retrieval date: 2026-12-19
+# Runtime tested: false. Production ready: false.
+# Decisions: shortlist | optional_adapter | defer | reject
+# Missing numeric fields are unknown, not zero.
+
+schema_version: 1
+phase_id: A2
+task_id: A2-T04
+retrieved: "2026-12-19"
+runtime_tested: false
+production_ready_claimed: false
+selection_rules:
+  - Prefer thin reusable libraries/CLIs over full platforms when both cover a need.
+  - Keep paid-data platforms as optional adapters, not free defaults.
+  - Distinguish extracted page terms, search-demand data, first-party GSC rows, and measured rankings.
+  - At most two extra OSS candidates, only for uncovered sitemap XML audit or structured-data validation.
+
+defaults:
+  free_path:
+    - adbar/trafilatura
+    - unclecode/crawl4ai
+    - microsoft/playwright
+    - StJudeWasHere/seonaut
+    - GoogleChrome/lighthouse
+    - GoogleChrome/lighthouse-ci
+    - MaartenGr/KeyBERT
+    - huggingface/sentence-transformers
+    - ZensInk/zens-ink-seo-package
+    - AgriciDaniel/claude-seo
+    - scrapinghub/extruct
+  optional_adapters:
+    - every-app/open-seo
+    - every-app/open-seo competitor-analysis skill
+  deferred:
+    - upgrade-ventures/upgradeseo
+    - zubair-trabzada/geo-seo-claude
+    - RankSpotAI/awesome-seo-agent-skills
+    - octopusOn/seo-keyword-research
+    - towfiqi/serpbear
+    - firecrawl/firecrawl
+    - MaartenGr/BERTopic
+  rejected:
+    - foverse/seoverse
+
+projects:
+  - id: every-app/open-seo
+    name: OpenSEO
+    canonical_url: https://github.com/every-app/open-seo
+    assigned_url: https://github.com/every-app/open-seo
+    extra_candidate: false
+    decision: optional_adapter
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: 90ec204eea64ac7ee6347f01ddd50f3c8edbd246
+    latest_release: v0.1.36
+    dependencies:
+      - TypeScript/Node platform
+      - DataForSEO or treg token for SEO data
+    apis:
+      - MCP catalog including get_ranked_keywords and find_serp_competitors
+      - Agent Skills
+      - self-host Docker/Cloudflare
+      - hosted app openseo.so
+    costs:
+      software_license: free
+      data: DataForSEO pay-as-you-go required for SEO data
+      vendor_price_claims:
+        dataforseo_trial_credit_usd: 1
+        dataforseo_minimum_topup_usd: 50
+        hosted_plan_usd_per_month: 10
+        hosted_dataforseo_markup_percent: 28
+      vendor_price_claims_tag: vendor_claim
+    source_coverage:
+      e05: ranked keywords, SERP competitors, page scrape
+      e06: site audit tools named in MCP catalog
+      e07: report/setup skills; brief depth not fully inspected
+      e08: rank tracking, backlinks, GSC, local connectors named
+      e09: AI visibility tools named in MCP catalog
+      e10: MCP + skills + self-host
+    fit: optional paid ranking/backlink adapter; poor free-default fit
+    security:
+      notes: SECURITY.md present; local_noauth has no login; credentials secret-bearing
+      runtime_tested: false
+    expected_adaptation: Do not vendor the full app. Gate DataForSEO behind approved paid adapter. Keep GSC separate from third-party ranks.
+    reusable_code_paths:
+      - src/server/mcp/catalog.ts
+      - plugins/openseo/skills/
+      - docs/DATAFORSEO_API_KEY.md
+    interfaces:
+      - MCP
+      - Agent Skills
+      - web UI
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: Ranking, volume, and competitor SERP rows require a paid provider. Not a free default.
+
+  - id: every-app/open-seo/competitor-analysis-skill
+    name: OpenSEO competitor-analysis skill
+    canonical_url: https://github.com/every-app/open-seo/blob/main/plugins/openseo/skills/competitor-analysis/SKILL.md
+    assigned_url: https://github.com/every-app/open-seo/blob/main/plugins/openseo/skills/competitor-analysis/SKILL.md
+    extra_candidate: false
+    decision: optional_adapter
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: 90ec204eea64ac7ee6347f01ddd50f3c8edbd246
+    latest_release: v0.1.36
+    dependencies:
+      - OpenSEO MCP
+      - DataForSEO-backed ranking tools
+    apis:
+      - get_ranked_keywords
+      - get_domain_overview
+      - get_backlinks_overview
+      - find_serp_competitors
+      - get_serp_results
+      - scrape_page
+      - map_website
+    costs:
+      software_license: free
+      data: paid OpenSEO/DataForSEO path for ranking rows
+    source_coverage:
+      e05: named-competitor ranked keywords plus page scrape
+      e07: actionable plan, not a full brief system
+      e08: backlinks and optional local SERP tools
+      e10: reusable skill pattern
+    fit: workflow reference if ranking rows stay labeled as provider ranks
+    security:
+      notes: Instruction text can trigger paid MCP calls. Treat as untrusted.
+      runtime_tested: false
+    expected_adaptation: Reuse evidence-vs-inference guardrails. Do not copy unchanged into a free-only engine.
+    reusable_code_paths:
+      - plugins/openseo/skills/competitor-analysis/SKILL.md
+    interfaces:
+      - Agent Skill
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: Bound to OpenSEO MCP and paid rank data.
+
+  - id: upgrade-ventures/upgradeseo
+    name: UpgradeSEO
+    canonical_url: https://github.com/upgrade-ventures/upgradeseo
+    assigned_url: https://github.com/upgrade-ventures/upgradeseo
+    extra_candidate: false
+    decision: defer
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: 4bdef2e4acb14118586c91555633329a57bb3efb
+    latest_release: null
+    dependencies:
+      - TypeScript/Node platform
+      - optional free-tier keys Microsoft Ads, Google Ads, Bing Webmaster, OpenPageRank, GSC/GA4
+    apis:
+      - UpgradeSEO MCP
+      - .agents/skills
+      - self-host Docker/Cloudflare
+    costs:
+      software_license: free
+      data: documented free sources; optional Bright Data SERP is paid/scraped and off by default
+      readme_bill_zero_tag: vendor_claim
+    source_coverage:
+      e05: Common Crawl competitor footprints and targeted phrases; ranked competitor keywords unavailable
+      e06: own crawler + PageSpeed
+      e08: GSC for own site; Bing backlinks for verified sites
+      e09: prompt tools using operator model, labeled no web search
+      e10: MCP + skills
+    fit: high for honesty rules; low as a maintained platform
+    security:
+      notes: keys in settings; optional Bright Data scraping risk; telemetry heartbeat
+      runtime_tested: false
+    expected_adaptation: Reuse target-vs-rank, Common Crawl footprint, null-not-zero. Rewrite stale skill/MCP copy before any reuse.
+    reusable_code_paths:
+      - docs/DATA_SOURCES.md
+      - src/server/features/competitors/competitorService.ts
+      - src/server/lib/free-seo/competitor-footprint.ts
+      - src/server/features/domain/services/freeDomainOverview.ts
+      - src/server/mcp/server.ts
+    interfaces:
+      - MCP
+      - Agent Skills
+      - web UI
+    rejected_or_deferred_reason: Last code push 2026-08-18; leftover OpenSEO ranking language in skills and some MCP descriptions; prefer thin libraries plus the honesty contract over vendoring this platform.
+    optional_adapter_reason: null
+
+  - id: foverse/seoverse
+    name: SEOVerse
+    canonical_url: https://github.com/foverse/seoverse
+    assigned_url: https://github.com/foverse/seoverse
+    extra_candidate: false
+    decision: reject
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: 4a73237d219ab1d538c7144966e8edc447bf3442
+    latest_release: null
+    dependencies:
+      - OpenSEO-derived TypeScript app
+      - hosted OpenSEO MCP default
+    apis:
+      - .mcp.json points at https://app.openseo.so/mcp
+    costs:
+      software_license: free
+      data: DataForSEO required for live SERP and backlinks per README
+    source_coverage:
+      e05_e10: README claims only; MCP defaults to hosted OpenSEO
+    fit: low
+    security:
+      notes: AUTH_MODE=local_noauth pattern; MCP sends agent traffic to third-party hosted endpoint
+      runtime_tested: false
+    expected_adaptation: None recommended. Evaluate OpenSEO directly.
+    reusable_code_paths: []
+    interfaces:
+      - claimed local app/MCP/skills
+    rejected_or_deferred_reason: OpenSEO derivative; LICENSE copyright not updated; MCP defaults to hosted OpenSEO; not an independent data engine.
+    optional_adapter_reason: null
+
+  - id: AgriciDaniel/claude-seo
+    name: claude-seo
+    canonical_url: https://github.com/AgriciDaniel/claude-seo
+    assigned_url: https://github.com/AgriciDaniel/claude-seo
+    extra_candidate: false
+    decision: shortlist
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: f599db7b1f4dbc3208ae0991792fc4b52181290a
+    latest_release: v3.0.0
+    dependencies:
+      - Claude Code plugin runtime for full skill pack
+      - Python scripts
+      - optional Google APIs
+      - optional paid DataForSEO/Firecrawl
+    apis:
+      - slash commands
+      - Python scripts
+      - optional MCP extensions
+    costs:
+      software_license: free
+      data: core path claimed to work without paid SEO APIs; DataForSEO optional paid
+      core_free_tag: vendor_claim
+    source_coverage:
+      e05: cluster/competitor-pages/content-brief claimed
+      e06: sitemap_discovery.py protocol audit verified in source; parse_html.py JSON-LD parse verified; schema_ecommerce_validate.py Product-only
+      e07: content/brief commands claimed
+      e08: GSC/local/maps/backlinks claimed
+      e09: geo/agentic claimed; citability scores are estimates
+      e10: skills + scripts
+    fit: portable scripts and checklists; do not adopt Claude-only orchestration
+    security:
+      notes: SECURITY.md present; Codex install skips Claude guard hooks; publish can push after confirmation
+      runtime_tested: false
+    expected_adaptation: Extract scripts/checklists. Do not install plugin or run install.sh. Keep paid extensions off unless approved.
+    reusable_code_paths:
+      - scripts/sitemap_discovery.py
+      - scripts/parse_html.py
+      - scripts/schema_ecommerce_validate.py
+      - scripts/schema_generate.py
+      - skills/seo-schema/SKILL.md
+      - skills/seo-sitemap/
+    interfaces:
+      - Python scripts
+      - Agent Skills
+      - Claude Code plugin
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: zubair-trabzada/geo-seo-claude
+    name: geo-seo-claude
+    canonical_url: https://github.com/zubair-trabzada/geo-seo-claude
+    assigned_url: https://github.com/zubair-trabzada/geo-seo-claude
+    extra_candidate: false
+    decision: defer
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: 989cae01e8ebbc42a9ec798eb9e7cb423f5ec89c
+    latest_release: null
+    dependencies:
+      - Claude Code skill
+      - Python scripts
+      - optional Playwright
+    apis:
+      - /geo commands
+    costs:
+      software_license: free
+      data: README does not require a paid SEO API
+    source_coverage:
+      e09: citability scoring, AI crawler analysis, brand mentions claimed
+      e05_e08: weak relative to ranking platforms
+    fit: partial E09 reference only
+    security:
+      notes: README documents curl|bash install; prospect CRM in ~/.geo-prospects/
+      runtime_tested: false
+    expected_adaptation: If later reused, pin main SHA, ignore marketing metrics, treat citability as heuristic.
+    reusable_code_paths: []
+    interfaces:
+      - Claude Code skill
+      - Python scripts
+    rejected_or_deferred_reason: main last code commit 2026-10-05; no GitHub release; unsourced GEO market metrics; claude-seo already covers overlapping GEO ground with newer maintenance.
+    optional_adapter_reason: null
+
+  - id: RankSpotAI/awesome-seo-agent-skills
+    name: awesome-seo-agent-skills
+    canonical_url: https://github.com/RankSpotAI/awesome-seo-agent-skills
+    assigned_url: https://github.com/RankSpotAI/awesome-seo-agent-skills
+    extra_candidate: false
+    decision: defer
+    license: CC0-1.0
+    license_tag: verified_source_observation
+    pinned_sha: f1a9f62814cd78745002b7cda2769b67ddf1f6b7
+    latest_release: null
+    dependencies: []
+    apis: []
+    costs:
+      software_license: free
+      data: list itself has no SEO data cost; listed skills often need separate MCP/APIs
+    source_coverage:
+      e05_e10: catalog only; does not implement engine capabilities
+    fit: bibliography, not a dependency
+    security:
+      notes: README warns skills run with user permissions; listed packs not audited in A2
+      runtime_tested: false
+    expected_adaptation: Cite as an index only. Re-verify any listed repo before reuse.
+    reusable_code_paths: []
+    interfaces:
+      - Markdown awesome-list
+    rejected_or_deferred_reason: Not an implementation. Star/date columns drifted from live GitHub counts.
+    optional_adapter_reason: null
+
+  - id: ZensInk/zens-ink-seo-package
+    name: ZensInk
+    canonical_url: https://github.com/ZensInk/zens-ink-seo-package
+    assigned_url: https://github.com/ZensInk/zens-ink-seo-package
+    extra_candidate: false
+    decision: shortlist
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: b2b1b122997f1121e47f635bffc7ef2320f5dca0
+    latest_release: null
+    changelog_version: v1.4.13
+    dependencies:
+      - Python 3.10+
+      - README claims stdlib only
+    apis:
+      - CLI zens-ink
+      - python3 -m zens_ink.*
+      - MCP stdio python3 -m zens_ink.mcp
+      - Agent Skills
+    costs:
+      software_license: free
+      data: core tools claimed no paid APIs; optional Bing/Brave/Serper/Ahrefs DR/GSC keys
+    source_coverage:
+      e05: autocomplete ideas; competitor_gap sitemap topic compare, not rankings
+      e06: site_audit on built HTML including JSON-LD presence and local sitemap parse
+      e07: content_matrix, content_qc claimed
+      e08: GSC search_performance; rank_tracker needs Serper
+      e09: geo_fanout, llms_gen, ai_crawler_audit; not a citation benchmark
+      e10: CLI + MCP + skills
+    fit: thin free-source CLI
+    security:
+      notes: optional keys in .env; MCP runs local tools; SKILL.md allows shell/file_write
+      runtime_tested: false
+    expected_adaptation: Review source before reuse. Pin commit. Label data by source. Do not treat KD/KGR as measured difficulty. Keep Pro out of scope.
+    reusable_code_paths:
+      - zens_ink/competitor_gap.py
+      - zens_ink/site_audit.py
+      - zens_ink/keyword_research.py
+      - zens_ink/mcp.py
+      - skills/zens-ink/SKILL.md
+    interfaces:
+      - CLI
+      - MCP
+      - Agent Skills
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: octopusOn/seo-keyword-research
+    name: OctopusOn SEO Keyword Research
+    canonical_url: https://github.com/octopusOn/seo-keyword-research
+    assigned_url: https://github.com/octopusOn/seo-keyword-research
+    extra_candidate: false
+    decision: defer
+    license: MIT OR Apache-2.0
+    license_note: GitHub API reports Apache-2.0 only
+    license_tag: verified_source_observation
+    pinned_sha: 5a62720ed4c9
+    latest_release: null
+    dependencies:
+      - assigned repo has no application source
+    apis:
+      - README claims desktop + CLI octopuson-keywords
+    costs:
+      software_license: claimed free
+      data: optional DataForSEO, Serper, SerpApi, Ads, GSC per README
+    source_coverage:
+      e05_e10: vendor claims only; assigned repo is a docs stub
+    fit: low from assigned URL
+    security:
+      notes: assigned repo has no runtime
+      runtime_tested: false
+    expected_adaptation: Do not wrap the stub. Sibling octopusOn/octopusOnPageSEO needs a separate packet if revisited.
+    reusable_code_paths: []
+    interfaces:
+      - claimed desktop + CLI
+    rejected_or_deferred_reason: Assigned repo has no application source and no releases; README points elsewhere; ranking/demand features need providers.
+    optional_adapter_reason: null
+
+  - id: towfiqi/serpbear
+    name: SerpBear
+    canonical_url: https://github.com/towfiqi/serpbear
+    assigned_url: https://github.com/towfiqi/serpbear
+    extra_candidate: false
+    decision: defer
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: 414ec8e441b1
+    latest_release: v3.1.2
+    dependencies:
+      - Next.js 12
+      - SQLite
+      - third-party SERP scrapers or proxies
+    apis:
+      - built-in HTTP API
+      - pages/api keywords, refresh, searchconsole, adwords, ideas, volume
+    costs:
+      software_license: free
+      data: paid SERP APIs or proxies for ranks; Google Ads for volume
+    source_coverage:
+      e08: rank tracking via scrapers/APIs; GSC optional
+      e05: Ads/GSC ideas, not page-term extraction
+    fit: rank-tracker shape only after provider/policy decision
+    security:
+      notes: stores scraper and Google credentials; 3.1.1 fixed unauthenticated /api/notify; proxy Google scrape is a terms risk
+      runtime_tested: false
+    expected_adaptation: Do not adopt proxy/Google-scrape path. If later approved, import ranks or GSC rows with provenance.
+    reusable_code_paths:
+      - scrapers/index.ts
+      - pages/api/
+    interfaces:
+      - Next.js app
+      - HTTP API
+      - Docker
+    rejected_or_deferred_reason: Usable ranking data depends on SERP scrapers, proxies, or paid APIs. Free scrapers in README marked non-working. Google HTML scraping conflicts with project crawl boundary.
+    optional_adapter_reason: null
+
+  - id: StJudeWasHere/seonaut
+    name: SEOnaut
+    canonical_url: https://github.com/StJudeWasHere/seonaut
+    assigned_url: https://github.com/StJudeWasHere/seonaut
+    extra_candidate: false
+    decision: shortlist
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: a67387fe63a2
+    latest_release: null
+    dependencies:
+      - Go 1.25
+      - MySQL
+      - htmlquery
+      - robotstxt
+      - gopher-parse-sitemap
+      - go-sitemap
+    apis:
+      - self-hosted web UI
+      - Docker Compose
+    costs:
+      software_license: free
+      data: crawls target site; no paid SEO API required for self-host
+    source_coverage:
+      e06: HTML technical audit including sitemap URL consistency; no JSON-LD reporter; no LCP/INP/CLS; no JS renderer
+      e05: word counts and duplicate hashes only
+    fit: high for self-hosted HTML audits
+    security:
+      notes: default HTTP port 9000; sample Compose trivial MySQL passwords
+      runtime_tested: false
+    expected_adaptation: Thin wrapper storing issue IDs, URLs, crawl timestamp. Treat TTFB as TTFB. Mark structured data, JS HTML, CWV missing unless another tool supplies them.
+    reusable_code_paths:
+      - internal/crawler/crawler.go
+      - internal/issues/errors/errors.go
+      - internal/issues/page/
+      - internal/services/html_parser.go
+    interfaces:
+      - self-hosted web app
+      - Docker
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: unclecode/crawl4ai
+    name: Crawl4AI
+    canonical_url: https://github.com/unclecode/crawl4ai
+    assigned_url: https://github.com/unclecode/crawl4ai
+    extra_candidate: false
+    decision: shortlist
+    license: Apache-2.0
+    license_tag: verified_source_observation
+    pinned_sha: 67b33bd827ca
+    latest_release: v0.9.6
+    dependencies:
+      - Python >=3.10
+      - Playwright
+      - patchright
+      - playwright-stealth
+      - unclecode-litellm
+    apis:
+      - AsyncWebCrawler
+      - CLI crwl
+      - Docker REST
+      - MCP
+    costs:
+      software_license: free
+      data: self-host library needs no Cloud key; Cloud /serp is paid ranking data
+    source_coverage:
+      e05: HTML/Markdown/headings/links; extracted terms are page terms
+      e06: JS-rendered capture; not an SEO auditor; robots check default False
+      e08: library GoogleSearchCrawler and Cloud /serp are ranking paths and out of default policy
+    fit: high for public page fetch/extract with adapter constraints
+    security:
+      notes: pin >=0.9.6; Docker API needs token; disable stealth/undetected modes
+      runtime_tested: false
+    expected_adaptation: Set check_robots_txt=True. Bound crawl. Disable stealth. Refuse Google-search crawler. Keep Cloud /serp off unless approved.
+    reusable_code_paths:
+      - crawl4ai/async_configs.py
+      - crawl4ai/
+    interfaces:
+      - Python library
+      - CLI
+      - Docker
+      - MCP
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: firecrawl/firecrawl
+    name: Firecrawl
+    canonical_url: https://github.com/firecrawl/firecrawl
+    assigned_url: https://github.com/mendableai/firecrawl
+    extra_candidate: false
+    decision: defer
+    license: AGPL-3.0 core; MIT JS SDK
+    license_tag: verified_source_observation
+    pinned_sha: 29c815d941a3
+    latest_release: v2.11.0
+    dependencies:
+      - self-host Compose: API, workers, Playwright, Redis, RabbitMQ, PostgreSQL
+    apis:
+      - Cloud API
+      - Firecrawl Local
+      - self-host server
+      - SDKs
+      - MCP
+    costs:
+      software_license: AGPL core
+      data: Cloud credits; Local scrape/crawl/map can run locally; Cloud fallback unless FIRECRAWL_CLOUD=off
+    source_coverage:
+      e05: page Markdown/HTML/links
+      e06: crawl/map; not a full SEO auditor
+    fit: capable crawler; weaker default than Crawl4AI + Trafilatura
+    security:
+      notes: SELF_HOST.md default API unauthenticated; SSRF/proxy operator duties
+      runtime_tested: false
+    expected_adaptation: If un-deferred, pin commit, prefer Local/self-host with cloud off, add auth, legal review of AGPL.
+    reusable_code_paths:
+      - apps/js-sdk/firecrawl/
+    interfaces:
+      - Cloud/Local/self-host
+      - SDK
+      - MCP
+    rejected_or_deferred_reason: AGPL core, Cloud/search coupling, unauthenticated self-host default, overlap with shortlisted Apache-2.0 crawlers.
+    optional_adapter_reason: null
+
+  - id: GoogleChrome/lighthouse
+    name: Lighthouse
+    canonical_url: https://github.com/GoogleChrome/lighthouse
+    assigned_url: https://github.com/GoogleChrome/lighthouse
+    extra_candidate: false
+    decision: shortlist
+    license: Apache-2.0
+    license_tag: verified_source_observation
+    pinned_sha: a6af78fa879885587475882d2edf82eee641e5dc
+    latest_release: v13.9.1
+    dependencies:
+      - Node 22 LTS or later
+      - local Chrome
+    apis:
+      - CLI
+      - Node module
+      - JSON/HTML/CSV
+    costs:
+      software_license: free
+      data: local run; no paid API
+    source_coverage:
+      e06: lab LCP/INP/CLS, SEO audits, a11y; robots.txt only; structured-data manual
+      e09: experimental agentic llms-txt/ard-schema
+    fit: high for lab performance and basic on-page SEO
+    security:
+      notes: real HTTP traffic to target; extra-headers may include cookies; root SECURITY.md 404 on 2026-12-19
+      runtime_tested: false
+    expected_adaptation: Store JSON with URL, timestamp, version, form factor. Lab metrics are not field CWV. Do not treat SEO score as ranking evidence.
+    reusable_code_paths:
+      - core/config/default-config.js
+      - core/audits/seo/
+    interfaces:
+      - CLI
+      - Node module
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: GoogleChrome/lighthouse-ci
+    name: Lighthouse CI
+    canonical_url: https://github.com/GoogleChrome/lighthouse-ci
+    assigned_url: https://github.com/GoogleChrome/lighthouse-ci
+    extra_candidate: false
+    decision: shortlist
+    license: Apache-2.0
+    license_tag: verified_source_observation
+    pinned_sha: 57e41e17dc19fb832a4e43c642cdfca0d30f3899
+    latest_release: v0.18.0
+    dependencies:
+      - Lighthouse
+      - Node
+    apis:
+      - "@lhci/cli collect/assert/upload/autorun"
+      - optional "@lhci/server"
+    costs:
+      software_license: free
+      data: local Lighthouse runs
+    source_coverage:
+      e06: repeatable Lighthouse runs and assertions
+      e10: repeatable reports
+    fit: high as Lighthouse wrapper
+    security:
+      notes: disable temporary public upload by default; review server auth before later use
+      runtime_tested: false
+    expected_adaptation: Use collect/assert. Pin Lighthouse and LHCI together. Local filesystem storage default. No LHCI server unless later needed.
+    reusable_code_paths:
+      - packages/cli
+      - docs/architecture.md
+    interfaces:
+      - CLI
+      - config files
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: microsoft/playwright
+    name: Playwright
+    canonical_url: https://github.com/microsoft/playwright
+    assigned_url: https://github.com/microsoft/playwright
+    extra_candidate: false
+    decision: shortlist
+    license: Apache-2.0
+    license_tag: verified_source_observation
+    pinned_sha: e9e9edc4517c0c26113861c59b1a0708f7998671
+    latest_release: v1.66.1
+    dependencies:
+      - browser binaries downloaded by Playwright tooling
+    apis:
+      - Library
+      - Test
+      - CLI
+      - MCP
+    costs:
+      software_license: free
+      data: local browser automation
+    source_coverage:
+      e05: rendered HTML for later extraction
+      e06: JS rendering, mobile emulation, screenshots; not a Lighthouse replacement
+    fit: high as rendering companion
+    security:
+      notes: SECURITY.md to MSRC; isolate contexts; bound navigation; no credentials in artifacts
+      runtime_tested: false
+    expected_adaptation: Thin library adapter for rendered HTML/status/DOM. Prefer library over MCP unless later justified. Do not crawl search engines.
+    reusable_code_paths:
+      - packages/playwright-core
+    interfaces:
+      - JS/Python/.NET/Java library
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: adbar/trafilatura
+    name: Trafilatura
+    canonical_url: https://github.com/adbar/trafilatura
+    assigned_url: https://github.com/adbar/trafilatura
+    extra_candidate: false
+    decision: shortlist
+    license: Apache-2.0
+    license_tag: verified_source_observation
+    pinned_sha: a127766501e4
+    latest_release: v2.4.0
+    dependencies:
+      - certifi
+      - charset_normalizer
+      - courlan
+      - htmldate
+      - lxml
+      - urllib3
+    apis:
+      - Python fetch_url/extract
+      - CLI trafilatura
+      - optional localhost --api
+    costs:
+      software_license: free
+      data: local extraction; optional Internet Archive
+    source_coverage:
+      e05: main text, metadata, optional links; page terms not rankings
+      e06: sitemap/feed discovery and polite crawl; not a technical auditor
+    fit: high for E05 extraction
+    security:
+      notes: SSRF_PROTECTION on; INSECURE_SSL_FALLBACK on by default
+      runtime_tested: false
+    expected_adaptation: Pin v2.4.0 or later reviewed commit. Label output as extracted page terms. Consider disabling insecure SSL fallback.
+    reusable_code_paths:
+      - trafilatura/cli.py
+      - trafilatura/spider.py
+      - trafilatura/settings.cfg
+    interfaces:
+      - Python API
+      - CLI
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: MaartenGr/KeyBERT
+    name: KeyBERT
+    canonical_url: https://github.com/MaartenGr/KeyBERT
+    assigned_url: https://github.com/MaartenGr/KeyBERT
+    extra_candidate: false
+    decision: shortlist
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: 68b4c7f87ae7432e230c3924116ba28d70b74ebb
+    latest_release: v0.9.0
+    dependencies:
+      - embedding backend such as sentence-transformers
+    apis:
+      - Python KeyBERT.extract_keywords
+    costs:
+      software_license: free
+      data: local embeddings after model download; KeyLLM/OpenAI out of scope without approval
+    source_coverage:
+      e05: content terms/keyphrases from supplied text
+    fit: high for E05 term extraction
+    security:
+      notes: first model download contacts a model host; disable KeyLLM
+      runtime_tested: false
+    expected_adaptation: Input cleaned page text; output keywords with scores, model name, date. Do not present scores as difficulty or rank.
+    reusable_code_paths:
+      - keybert/
+    interfaces:
+      - Python API
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: huggingface/sentence-transformers
+    name: sentence-transformers
+    canonical_url: https://github.com/huggingface/sentence-transformers
+    assigned_url: https://github.com/UKPLab/sentence-transformers
+    extra_candidate: false
+    decision: shortlist
+    license: Apache-2.0
+    license_tag: verified_source_observation
+    pinned_sha: 4144e499e9225d5b81a8c9033ce7301bba554f95
+    latest_release: v6.3.0
+    dependencies:
+      - PyTorch
+      - transformers
+    apis:
+      - SentenceTransformer.encode
+      - similarity
+      - CrossEncoder
+    costs:
+      software_license: free
+      data: local inference after model download
+    source_coverage:
+      e05: embedding backbone for KeyBERT; clustering/similarity
+    fit: high as shared embedding dependency
+    security:
+      notes: pin trusted model IDs and revisions; large dependency stack
+      runtime_tested: false
+    expected_adaptation: Pin package and one default model revision. Cache models. Prefer CPU MiniLM unless later evidence requires larger models.
+    reusable_code_paths:
+      - sentence_transformers/
+    interfaces:
+      - Python API
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+  - id: MaartenGr/BERTopic
+    name: BERTopic
+    canonical_url: https://github.com/MaartenGr/BERTopic
+    assigned_url: https://github.com/MaartenGr/BERTopic
+    extra_candidate: false
+    decision: defer
+    license: MIT
+    license_tag: verified_source_observation
+    pinned_sha: 9036123c97aaa9a6cc4bec4a6db1a7caf9209df6
+    latest_release: v0.17.4
+    dependencies:
+      - sentence-transformers
+      - UMAP
+      - HDBSCAN
+    apis:
+      - Python BERTopic.fit_transform
+    costs:
+      software_license: free
+      data: local modeling; optional OpenAI representation out of scope
+    source_coverage:
+      e05: topic clustering from a document set
+    fit: medium for later E05 clustering
+    security:
+      notes: model download; optional OpenAI sends corpus off-box
+      runtime_tested: false
+    expected_adaptation: If later selected, pin BERTopic and embedding/UMAP/HDBSCAN; treat topic -1 as outliers; keep LLM representations disabled.
+    reusable_code_paths:
+      - bertopic/
+    interfaces:
+      - Python API
+    rejected_or_deferred_reason: Heavier stack, slower master cadence, large open-issue count; not required if KeyBERT plus sentence-transformers cover the first E05 slice.
+    optional_adapter_reason: null
+
+  - id: scrapinghub/extruct
+    name: extruct
+    canonical_url: https://github.com/scrapinghub/extruct
+    assigned_url: null
+    extra_candidate: true
+    extra_reason: Automated structured-data validation remained only partly covered after mandatory-list consolidation. extruct supplies multi-syntax extraction that Lighthouse does not parse.
+    decision: shortlist
+    license: BSD-3-Clause
+    license_tag: verified_source_observation
+    pinned_sha: d24f5414fd32c874989492ebd04cb1deb6d7d04e
+    latest_release: null
+    pypi_version: 0.18.0
+    dependencies:
+      - lxml
+      - lxml-html-clean
+      - rdflib>=6.0.0
+      - pyrdfa3
+      - mf2py
+      - w3lib
+      - html-text>=0.5.1
+      - jstyleson
+      - requests for CLI extra
+    apis:
+      - Python extruct.extract
+      - optional CLI extruct
+    costs:
+      software_license: free
+      data: local HTML extraction; no paid API
+    source_coverage:
+      e06: extracts JSON-LD, Microdata, Microformat, Open Graph, experimental RDFa, Dublin Core; does not validate schema.org or Google rich results
+    fit: thin structured-data extractor
+    security:
+      notes: parses untrusted HTML; SECURITY.md not fetched
+      runtime_tested: false
+    expected_adaptation: Pin commit or PyPI 0.18.0 after review. Feed already-fetched HTML. Label output as extracted structured data. Keep Google/schema.org validation as a separate later check.
+    reusable_code_paths:
+      - extruct/__init__.py
+      - extruct/jsonld.py
+      - extruct/tool.py
+    interfaces:
+      - Python API
+      - CLI
+    rejected_or_deferred_reason: null
+    optional_adapter_reason: null
+
+remaining_gaps:
+  - Free policy-safe Google ranking and search-volume data.
+  - General schema.org / Google rich-result validation beyond extraction and partial checks.
+  - Field CWV / CrUX.
+  - JS rendering inside SEOnaut.
+  - Third-party backlink indexes without a paid provider.
+  - Repeatable multi-provider GEO citation observation.
+  - Local listing / map-pack monitoring at runtime.
+  - Runtime reliability of every shortlisted tool.

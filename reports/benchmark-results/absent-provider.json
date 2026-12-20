@@ -1,0 +1,17 @@
+{
+  "classification": "mocked",
+  "authorization_states": {
+    "google_search_console": "unavailable",
+    "ga4": "unavailable",
+    "google_business_profile": "unavailable",
+    "bing_webmaster": "unavailable",
+    "paid_rank": "unavailable",
+    "paid_backlinks": "unavailable",
+    "crux_field_cwv": "unavailable",
+    "schema_validator": "unavailable",
+    "geo_collector": "unavailable",
+    "manual_local_listing_checklist": "unavailable",
+    "manual_brand_mentions": "unavailable"
+  },
+  "gsc_query_rows": []
+}

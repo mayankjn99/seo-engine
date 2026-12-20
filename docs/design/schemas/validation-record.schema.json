@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/validation-record.schema.json",
+  "title": "ValidationRecord",
+  "description": "Repeatable validation record. Classifications stay distinct. A check is not claimed as run unless it ran.",
+  "allOf": [
+    { "$ref": "envelope.schema.json" },
+    {
+      "type": "object",
+      "required": ["artifact_type", "fixture_ids", "checks"],
+      "properties": {
+        "artifact_type": { "const": "validation_record" },
+        "fixture_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/check" }
+        },
+        "regression_notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check_id", "command", "classification", "result"],
+      "properties": {
+        "check_id": { "type": "string" },
+        "command": { "type": "string" },
+        "classification": {
+          "type": "string",
+          "enum": ["tested", "untested", "mocked", "post_deployment", "n/a"]
+        },
+        "result": { "type": "string" },
+        "missing_metric_assertions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "classification": "mocked",
+  "issue_ids": [
+    "html.canonical.mismatch",
+    "html.description.missing",
+    "html.duplicate.content",
+    "html.redirect.chain",
+    "html.robots.disallow",
+    "html.sitemap.missing_url",
+    "html.title.duplicate"
+  ],
+  "unavailable_fields": [
+    "field_cwv",
+    "index_census",
+    "schema_validation",
+    "url_inspection"
+  ]
+}

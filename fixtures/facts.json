@@ -1,0 +1,14 @@
+{
+  "facts": [
+    {
+      "id": "fact-hours",
+      "claim": "Weekday hours are 10:00 to 18:00",
+      "text": "weekday hours"
+    },
+    {
+      "id": "fact-items",
+      "claim": "Clean dry household textiles are accepted",
+      "text": "accepted items"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+task_id: A3-T03
+phase_id: A3
+goal_ids: [E02, E04, E05, E07, E08, E09, G08]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "Google states that AI Overviews and AI Mode are rooted in core Search ranking and quality systems, and that optimizing for Google generative AI search is still SEO."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide retrieved 2026-12-19; F01 in A3-T03-content-links-geo.md"
+  - claim: "Google's helpful-content guidance asks for original, people-first, trustworthy pages and rejects preferred word count, fake freshness, and search-engine-first mass production."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/fundamentals/creating-helpful-content retrieved 2026-12-19; F02"
+  - claim: "Google says creating pages mainly to capture fan-out or query variants violates scaled content abuse policy."
+    tag: verified_source_observation
+    evidence: "AI optimization guide retrieved 2026-12-19; F03"
+  - claim: "Google spam policies prohibit buying or selling ranking links, scaled unoriginal content, doorway city pages, and unauthorized Google rank-check scraping."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/essentials/spam-policies retrieved 2026-12-19; F04 F31"
+  - claim: "Google says llms.txt, forced chunking, AI-only rewriting, inauthentic mentions, and special schema are not needed for Google Search generative features."
+    tag: verified_source_observation
+    evidence: "AI optimization guide retrieved 2026-12-19; F05"
+  - claim: "Google attribution docs say supporting links come from indexed, snippet-eligible pages and that important information should be available in text."
+    tag: verified_source_observation
+    evidence: "https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality retrieved 2026-12-19; F06"
+  - claim: "Semrush keyword-research guidance mixes free first-party sources with paid volume, difficulty, and rank tools; those vendor metrics are not Google-published demand."
+    tag: vendor_claim
+    evidence: "https://www.semrush.com/blog/keyword-research/ retrieved 2026-12-19; F08"
+  - claim: "An SEJ practitioner article says customer calls, tickets, and forums can surface questions keyword tools miss, without providing search-volume figures."
+    tag: vendor_claim
+    evidence: "https://www.searchenginejournal.com/how-to-find-the-questions-your-customers-ask-ai-and-your-keyword-tools-miss/ retrieved 2026-12-19; F09"
+  - claim: "A new-site r/SEO operator reported about 30 short articles, Search Console impressions, and zero clicks in one week; commenters treated low position as the first explanation."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/SEO/comments/1yo73op/search_console_shows_impressions_on_my_blog_posts/ retrieved 2026-12-19; F11; anecdote"
+  - claim: "An r/SEO operator reported a Search Console 'Major spam problems' manual action after publishing about 32 AI-made pages a day; no recovery was documented."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/SEO/comments/1ymtkwg/best_way_to_handle_a_scaled_abused_content_penalty/ retrieved 2026-12-19; F12; anecdote"
+  - claim: "Semrush link-building guidance prefers earned editorial links and says buying ranking links violates Google spam guidelines; backlink workflows in that article depend on Semrush tools."
+    tag: vendor_claim
+    evidence: "https://www.semrush.com/blog/link-building/ retrieved 2026-12-19; F14 F17"
+  - claim: "No free third-party backlink index was verified in this sample."
+    tag: unavailable
+    evidence: "F17; A2 remaining gap used as a research question"
+  - claim: "Ahrefs ChatGPT citation advice is vendor research; the same article reports that answer-first formatting did not raise citation odds in a later sample and that schema had no significant short-term lift."
+    tag: vendor_claim
+    evidence: "https://ahrefs.com/blog/how-to-get-cited-by-chatgpt/ retrieved 2026-12-19; F18"
+  - claim: "A December 2026 r/SEO test of 30 ChatGPT answers reported that prices present only in JSON-LD were never returned, while visible-text prices were returned; the author limited the test to one account, plan, and day."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/SEO/comments/1yn71jn/i_asked_chatgpt_for_the_price_on_6_madeup_product/ retrieved 2026-12-19; F19; unreplicated experiment"
+  - claim: "SEJ reported that Google Search Console, Bing Webmaster, and ChatGPT Business Hub count different AI-visibility events and do not show the user prompt."
+    tag: vendor_claim
+    evidence: "https://www.searchenginejournal.com/google-bing-chatgpt-count-ai-visibility-3-different-ways-none-show-the-prompt/600603/ retrieved 2026-12-19; F20"
+  - claim: "A Semrush manufacturing study claimed AI citations and mentions did not cleanly predict AI referral traffic, and that AI tools drove 0.48% of sessions in that sample."
+    tag: vendor_claim
+    evidence: "https://www.semrush.com/blog/manufacturing-seo-ai-search/ retrieved 2026-12-19; F21"
+  - claim: "Ahrefs reported that 50-83% of tracked AI citations disappeared the next day, depending on the tool, and that about 75% of lost citations returned within 20 days."
+    tag: vendor_claim
+    evidence: "https://ahrefs.com/blog/how-stable-are-ai-citations/ retrieved 2026-12-19; F22"
+  - claim: "Ahrefs reported Spearman correlations between off-site mention types and AI brand mentions, and stated that the study cannot show mentions cause AI visibility."
+    tag: vendor_claim
+    evidence: "https://ahrefs.com/blog/mention-types-ai-visibility/ retrieved 2026-12-19; F23"
+  - claim: "A Semrush/Kevin Indig study claimed 61.7% of observed AI citations did not name the brand, and that engines disagreed on brand naming in 22% of tested prompt-domain pairs."
+    tag: vendor_claim
+    evidence: "https://www.semrush.com/blog/the-ghost-citations-study/ retrieved 2026-12-19; F24"
+  - claim: "A small SaaS operator reported Google impressions collapsing days after launch while claiming ChatGPT still recommended the product; confounders were unresolved."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/SEO/comments/1ymgdr3/november_update_killed_my_small_saas_no_ai_spam/ retrieved 2026-12-19; F25; anecdote"
+  - claim: "A young directory operator reported impressions falling from thousands per day to 27 during the December 2026 core-update window, with several simultaneous site changes."
+    tag: community_anecdote
+    evidence: "https://www.reddit.com/r/SEO/comments/1ynals7/4monthold_directory_dropped_from_25k_impressions/ retrieved 2026-12-19; F26; anecdote"
+  - claim: "The Hacker News front page on 2026-12-19 had no top-30 story on helpful content, links, or AI citations; a 2021 Ask HN reported low-content problems after 50,000 generated profiles."
+    tag: verified_source_observation
+    evidence: "https://news.ycombinator.com/ and https://news.ycombinator.com/item?id=28307338 retrieved 2026-12-19; F27"
+  - claim: "A Laravel package maintainer reported that llms.txt and a docs MCP did not change coding-agent behavior; HN commenters asked for empirical proof. This is adjacent-domain anecdote, not a Google ranking test."
+    tag: community_anecdote
+    evidence: "https://backpackforlaravel.com/articles/opinions/llms-txt-and-mcp-didn-t-move-the-needle-for-us-here-s-what-did and https://news.ycombinator.com/item?id=50574772 retrieved 2026-12-19; F28"
+  - claim: "Free policy-safe Google ranking and search-volume data were not obtained; unauthorized Google rank-check scraping is against spam policy."
+    tag: unavailable
+    evidence: "F31; spam policies retrieved 2026-12-19"
+  - claim: "No community consensus on helpful-content, link, or citation tactics is established from the retrieved sample."
+    tag: unavailable
+    evidence: "F33; Reddit search timeout; r/SEO rules limit links and case studies"
+artifact_paths:
+  - research/community/partials/A3-T03-content-links-geo.md
+  - research/community/partials/A3-T03.result.yaml
+source_references:
+  - url_or_path: https://www.reddit.com/r/SEO/
+    retrieved: "2026-12-19"
+    evidence: "Subreddit reachable; rules observed; front-page threads later opened via JSON"
+  - url_or_path: https://news.ycombinator.com/
+    retrieved: "2026-12-19"
+    evidence: "Front page reachable; no on-topic top-30 story"
+  - url_or_path: https://ahrefs.com/blog/
+    retrieved: "2026-12-19"
+    evidence: "Blog hub reachable; citation and mention studies listed"
+  - url_or_path: https://www.semrush.com/blog/
+    retrieved: "2026-12-19"
+    evidence: "Blog hub reachable; keyword, link, and AI-search articles listed"
+  - url_or_path: https://www.searchenginejournal.com/
+    retrieved: "2026-12-19"
+    evidence: "Hub reachable; AI visibility and customer-question articles listed"
+  - url_or_path: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+    retrieved: "2026-12-19"
+    evidence: "Official Google generative-AI SEO guidance; last updated 2026-12-02 UTC"
+  - url_or_path: https://developers.google.com/search/docs/essentials/spam-policies
+    retrieved: "2026-12-19"
+    evidence: "Official spam policies including link spam, scaled content, doorways, and rank-check scraping; last updated 2026-11-23 UTC"
+  - url_or_path: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+    retrieved: "2026-12-19"
+    evidence: "Official helpful people-first content guidance; last updated 2026-10-05 UTC"
+  - url_or_path: https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality
+    retrieved: "2026-12-19"
+    evidence: "Official attribution and factuality process for AI Overviews and AI Mode; last updated 2026-12-10 UTC"
+  - url_or_path: https://ahrefs.com/blog/how-to-get-cited-by-chatgpt/
+    retrieved: "2026-12-19"
+    evidence: "Vendor ChatGPT citation guide with internal contrary BLUF and schema results"
+  - url_or_path: https://ahrefs.com/blog/how-stable-are-ai-citations/
+    retrieved: "2026-12-19"
+    evidence: "Vendor 20-day citation-stability study across five AI tools"
+  - url_or_path: https://ahrefs.com/blog/mention-types-ai-visibility/
+    retrieved: "2026-12-19"
+    evidence: "Vendor correlation study of mention types vs AI brand mentions"
+  - url_or_path: https://www.semrush.com/blog/keyword-research/
+    retrieved: "2026-12-19"
+    evidence: "Vendor keyword-research method mixing GSC, first-party questions, and paid tools"
+  - url_or_path: https://www.semrush.com/blog/link-building/
+    retrieved: "2026-12-19"
+    evidence: "Vendor link-building taxonomy; buying ranking links rejected"
+  - url_or_path: https://www.semrush.com/blog/manufacturing-seo-ai-search/
+    retrieved: "2026-12-19"
+    evidence: "Vendor study: citations/mentions did not cleanly predict AI traffic"
+  - url_or_path: https://www.searchenginejournal.com/google-bing-chatgpt-count-ai-visibility-3-different-ways-none-show-the-prompt/600603/
+    retrieved: "2026-12-19"
+    evidence: "Industry report that Google, Bing, and ChatGPT AI metrics are not comparable and hide prompts"
+  - url_or_path: https://www.searchenginejournal.com/how-to-find-the-questions-your-customers-ask-ai-and-your-keyword-tools-miss/
+    retrieved: "2026-12-19"
+    evidence: "Practitioner method for collecting customer questions without search-volume figures"
+  - url_or_path: https://backpackforlaravel.com/articles/opinions/llms-txt-and-mcp-didn-t-move-the-needle-for-us-here-s-what-did
+    retrieved: "2026-12-19"
+    evidence: "First-person failed llms.txt/MCP experiment in a coding-agent setting"
+  - url_or_path: https://www.reddit.com/r/SEO/comments/1yn71jn/i_asked_chatgpt_for_the_price_on_6_madeup_product/
+    retrieved: "2026-12-19"
+    evidence: "Community ChatGPT markup-vs-visible-text experiment; author-stated limits"
+  - url_or_path: https://old.reddit.com/r/SEO/
+    retrieved: "2026-12-19"
+    evidence: "HTTP 403; blocked"
+changed_files:
+  - research/community/partials/A3-T03-content-links-geo.md
+  - research/community/partials/A3-T03.result.yaml
+checks:
+  - command: "Fetch required official, community, and industry URLs; fetch bounded extra sources; write assigned artifacts only"
+    result: "Required hubs and official policy pages retrieved. old.reddit.com 403. Reddit search timed out. 33 findings recorded with required fields. findings.md not written. STATE.yaml not edited."
+    classification: n/a
+limitations:
+  - "Reddit search timed out; keyword-research community threads were not systematically sampled."
+  - "old.reddit.com returned HTTP 403; www.reddit.com JSON was used instead."
+  - "No Search Console, Bing Webmaster, or ChatGPT Business Hub login."
+  - "Vendor statistics were not recomputed; no paid API was called."
+  - "No Google or Bing SERP was crawled."
+  - "Community experiments were not rerun."
+  - "December 2026 core-update timing confounds several traffic-drop anecdotes; Search Status Dashboard was not fetched."
+  - "HN front page on retrieval day was a weak current sample for this packet."
+  - "Field CWV, local-pack monitoring, and tool runtime were outside this packet bound."
+blocked_work:
+  - "old.reddit.com HTTP 403"
+  - "Reddit HTML/JSON search timeouts for helpful-content, backlink, and keyword-research queries"
+  - "Free third-party Google rank/volume data not available under spam-policy and no-paid-API constraints"
+  - "Free third-party backlink index not found in sampled sources"
+proposed_next_action: "Independent review of A3-T03 artifacts against the packet acceptance criteria; later A3 synthesis may merge this partial into findings.md. Do not treat vendor studies or community anecdotes as verified ranking or citation outcomes."

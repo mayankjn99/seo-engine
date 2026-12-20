@@ -1,0 +1,146 @@
+task_id: A4-T02
+phase_id: A4
+goal_ids: [E03, E04, E05, E07, E08]
+role: seo-research-worker
+attempt: 1
+status_claimed: PASS
+findings:
+  - claim: "All five required vendor homepages were publicly retrievable without login on 2026-12-19."
+    tag: verified_source_observation
+    evidence: "Fetched https://ahrefs.com/, https://www.semrush.com/, https://surferseo.com/, https://www.clearscope.io/, and https://www.marketmuse.com/."
+  - claim: "Ahrefs publicly names Site Explorer, Keywords Explorer, Rank Tracker, Site Audit, Brand Radar, Content Explorer, local SEO/GBP Monitor Beta, and related reporting tools."
+    tag: verified_source_observation
+    evidence: "https://ahrefs.com/ homepage sections; https://ahrefs.com/pricing plan comparison; https://ahrefs.com/site-explorer; https://ahrefs.com/brand-radar."
+  - claim: "Ahrefs public prices shown include Free, Starter $29/mo, Lite $129/mo, Standard $249/mo, Advanced $449/mo, Content Kit from $99/mo, and Brand Radar packages from $50/mo or $199/mo."
+    tag: verified_source_observation
+    evidence: "https://ahrefs.com/pricing and https://ahrefs.com/brand-radar. Tax excluded. Annual-vs-monthly cadence on the $129/$249/$449 cards was not fully unambiguous in retrieved markdown."
+  - claim: "Ahrefs index-size figures, crawler ranking, and customer outcome quotes are vendor claims and were not independently measured."
+    tag: vendor_claim
+    evidence: "Homepage stats such as 100 B pages, 28.7 B keywords, 8 B pages crawled daily, and case-study click claims."
+  - claim: "Semrush publicly catalogs keyword research, competitor analysis, content creation, site audit, rank tracking, backlinks, local search visibility, AI visibility, and reports."
+    tag: verified_source_observation
+    evidence: "https://www.semrush.com/features/ and https://www.semrush.com/kb/ collection list including Local (40 articles) and SEO (327 articles)."
+  - claim: "Semrush public prices shown: Free $0; SEO $139/mo or $117.33/mo billed annually; Starter $199 or $165.17; Pro+ $299 or $248.17; Advanced $549 or $455.67."
+    tag: verified_source_observation
+    evidence: "https://www.semrush.com/prices/."
+  - claim: "Semrush homepage states Adobe completed acquisition of Semrush; this was not independently verified in this packet."
+    tag: vendor_claim
+    evidence: "https://www.semrush.com/ news items 'Adobe Completes Semrush Acquisition'."
+  - claim: "Surfer publicly documents Content Editor, Content Score, Topical Map, Content Audit, rank-drop detection, keyword research, AI visibility tracking, and 1-click internal linking on Pro+."
+    tag: verified_source_observation
+    evidence: "https://surferseo.com/, https://surferseo.com/content-editor/, https://surferseo.com/pricing/ comparison table."
+  - claim: "Surfer public prices shown include Discovery $49/mo billed yearly, AI Search Analytics $82/mo billed yearly, Standard $99 yearly-billed, Pro $182 yearly-billed, Peace of Mind $299 yearly-billed."
+    tag: verified_source_observation
+    evidence: "https://surferseo.com/pricing/ and homepage FAQ. Cyber Week promotional figures also appeared and should not be treated as the standing list price without a later check."
+  - claim: "Surfer claims it collects AI answers from consumer apps rather than model APIs and that API/app overlap was 30% at best in a 1,000-prompt test."
+    tag: vendor_claim
+    evidence: "https://surferseo.com/ FAQ and study teaser. Study was not independently reproduced."
+  - claim: "Clearscope publicly documents Discover, Track, Write, and Monitor, including term guidance, Content Grade, optional local draft targeting, and Search Console decay views."
+    tag: verified_source_observation
+    evidence: "https://www.clearscope.io/ and https://www.clearscope.io/support/getting-started-content-reports."
+  - claim: "Clearscope public prices shown: Essentials $129/month, Business $399/month, Enterprise custom, with a 14-day free trial claimed."
+    tag: verified_source_observation
+    evidence: "https://www.clearscope.io/pricing."
+  - claim: "Clearscope support copy says a draft analyzes the top 30 Google pages and simulates a real search; that process description is a vendor claim about internals."
+    tag: vendor_claim
+    evidence: "https://www.clearscope.io/support/getting-started-content-reports 'What is happening behind the scenes?'."
+  - claim: "Clearscope AI-engine coverage is inconsistent across public pages: homepage names Google, ChatGPT, Gemini, and Claude; pricing page query tracking names ChatGPT and Gemini."
+    tag: verified_source_observation
+    evidence: "https://www.clearscope.io/ vs https://www.clearscope.io/pricing 'Query Tracking'."
+  - claim: "On 2026-12-19 MarketMuse public homepage and pricing URL presented a Siteimprove.ai acquisition notice rather than a standalone feature or pricing catalog."
+    tag: verified_source_observation
+    evidence: "https://www.marketmuse.com/ and https://www.marketmuse.com/pricing/ both returned the same acquisition page."
+  - claim: "MarketMuse current public pricing is unavailable from retrieved pages."
+    tag: unavailable
+    evidence: "https://www.marketmuse.com/pricing/ showed no plans or prices."
+  - claim: "MarketMuse help center still lists public article titles for document configuration, workflows, content optimization, and site-level heatmap analysis."
+    tag: verified_source_observation
+    evidence: "https://help.marketmuse.com/ popular-article titles. Article bodies were not retrieved; one brief-creation URL returned 404."
+  - claim: "None of the five vendors' logged-in products, APIs, scoring formulas, or live ranking/backlink data were observed."
+    tag: unavailable
+    evidence: "Packet forbade login. Research used public marketing, pricing, and docs pages only."
+  - claim: "For a small local startup, Semrush is the only vendor in this packet whose public pages explicitly name local listings, local rankings, reviews, and GBP; Surfer and Clearscope are the clearest public E07 content-brief references; Ahrefs is the clearest public backlink/rank reference; MarketMuse cannot currently be priced from public pages."
+    tag: hypothesis
+    evidence: "Fit judgments in research/commercial/partials/A4-T02-seo-platforms.md based on public feature names and shown prices, not product trials."
+artifact_paths:
+  - research/commercial/partials/A4-T02-seo-platforms.md
+  - research/commercial/partials/A4-T02.result.yaml
+source_references:
+  - url_or_path: https://ahrefs.com/
+    retrieved: "2026-12-19"
+    evidence: "Required homepage; named search, content, local, AI, and reporting products"
+  - url_or_path: https://ahrefs.com/pricing
+    retrieved: "2026-12-19"
+    evidence: "Plan prices, tracked-keyword limits, Brand Radar quotas, add-ons"
+  - url_or_path: https://ahrefs.com/brand-radar
+    retrieved: "2026-12-19"
+    evidence: "AI visibility feature names and Brand Radar prices; collection method tagged vendor_claim"
+  - url_or_path: https://ahrefs.com/site-explorer
+    retrieved: "2026-12-19"
+    evidence: "Organic/AI traffic, backlinks, paid traffic feature names"
+  - url_or_path: https://www.semrush.com/
+    retrieved: "2026-12-19"
+    evidence: "Required homepage; AI visibility positioning and Adobe acquisition claim"
+  - url_or_path: https://www.semrush.com/prices/
+    retrieved: "2026-12-19"
+    evidence: "Free/SEO/Starter/Pro+/Advanced prices and limits"
+  - url_or_path: https://www.semrush.com/features/
+    retrieved: "2026-12-19"
+    evidence: "Public feature catalog including local search visibility"
+  - url_or_path: https://www.semrush.com/kb/
+    retrieved: "2026-12-19"
+    evidence: "Knowledge-base collection index; article bodies not opened"
+  - url_or_path: https://surferseo.com/
+    retrieved: "2026-12-19"
+    evidence: "Required homepage; AI tracker workflow and $82/mo yearly FAQ price"
+  - url_or_path: https://surferseo.com/pricing/
+    retrieved: "2026-12-19"
+    evidence: "Plan prices, prompt limits, internal linking on Pro+"
+  - url_or_path: https://surferseo.com/content-editor/
+    retrieved: "2026-12-19"
+    evidence: "Content Score, outlines, competitor definition, internal linking, audit loop"
+  - url_or_path: https://docs.surferseo.com/
+    retrieved: "2026-12-19"
+    evidence: "Help-center category index only"
+  - url_or_path: https://www.clearscope.io/
+    retrieved: "2026-12-19"
+    evidence: "Required homepage; discover/track/write/monitor lifecycle"
+  - url_or_path: https://www.clearscope.io/pricing
+    retrieved: "2026-12-19"
+    evidence: "Essentials $129/month, Business $399/month, add-on prices"
+  - url_or_path: https://www.clearscope.io/support/getting-started-content-reports
+    retrieved: "2026-12-19"
+    evidence: "Draft setup, locale, optional local targeting, documented report fields"
+  - url_or_path: https://www.marketmuse.com/
+    retrieved: "2026-12-19"
+    evidence: "Required homepage now an acquisition notice for Siteimprove.ai"
+  - url_or_path: https://www.marketmuse.com/pricing/
+    retrieved: "2026-12-19"
+    evidence: "Same acquisition page; no public prices"
+  - url_or_path: https://help.marketmuse.com/
+    retrieved: "2026-12-19"
+    evidence: "Help-center titles for optimization, workflow, and heatmap articles"
+changed_files:
+  - research/commercial/partials/A4-T02-seo-platforms.md
+  - research/commercial/partials/A4-T02.result.yaml
+checks:
+  - command: "Unauthenticated WebFetch of required vendor homepages and budgeted extra public URLs"
+    result: "Five required homepages retrieved. Pricing retrieved for Ahrefs, Semrush, Surfer, and Clearscope. MarketMuse pricing URL returned the acquisition page with no prices."
+    classification: n/a
+  - command: "Login, product trial, paid API, or account creation"
+    result: "Not performed, per packet."
+    classification: n/a
+limitations:
+  - "No logged-in product observation; scoring, rank, volume, and backlink accuracy remain unverified."
+  - "MarketMuse current pricing and standalone feature catalog were not publicly available on retrieved URLs."
+  - "MarketMuse help article bodies were not retrieved; one brief URL 404'd."
+  - "Clearscope /docs required sign-in and was not used; /features 404; help.clearscope.io returned 500."
+  - "Ahrefs /features and /all-tools returned 404; Keywords Explorer product page was not fetched."
+  - "Semrush KB article bodies, including Local toolkit steps, were not retrieved."
+  - "Surfer docs landing page was a category index only."
+  - "Ahrefs Lite/Standard/Advanced billing cadence was not fully unambiguous in retrieved pricing markdown."
+  - "Surfer pricing page mixed regular, yearly-billed, and Cyber Week figures."
+  - "OSS equivalent mapping and capability-matrix.md were out of scope for this packet."
+  - "Lead attribution is largely undocumented on retrieved vendor pages."
+blocked_work: []
+proposed_next_action: "Independent review of A4-T02 artifacts. Later A4 consolidation should merge this partial with Snezzi and other vendor packets, add A2-traced OSS mapping, and write capability-matrix.md. Re-check MarketMuse/Siteimprove public pricing before any buy decision."
