@@ -31,11 +31,11 @@ R3 measured the Docker image under a 512000000-byte limit: idle 67.54 MiB, peak 
 4. Use `render.yaml` if creating a Blueprint.
 5. Set `SEO_ENGINE_API_TOKEN` in the dashboard. Do not paste the token into chat or git.
 6. Keep auto-deploy off.
-7. Deploy manually from commit `66d641c` or a later reviewed release commit.
+7. Deploy manually from commit `c57a75b` or a later reviewed release commit.
 
 ## Validation
 
-Render CLI is not installed on this machine. Blueprint fields were taken from the current [Blueprint YAML reference](https://render.com/docs/blueprint-spec). Treat CLI validation as unverified until the owner uses the dashboard or installs the CLI.
+`render.yaml` validated with 0 errors against https://render.com/schema/render.yaml.json on 2026-12-20. Render CLI is not installed on this machine, so CLI blueprint validation remains unverified. Blueprint fields were taken from the current [Blueprint YAML reference](https://render.com/docs/blueprint-spec).
 
 ## Rollback
 

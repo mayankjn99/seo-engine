@@ -5,23 +5,31 @@ workspace_release: release-worktree
 baseline_commit: 3822e5bf1987e75bd0e24a8bc17a3a19500388d0
 baseline_branch: main
 release_branch: release/foundation
-release_commit: 3822e5bf1987e75bd0e24a8bc17a3a19500388d0
-phase: R4
-status: IN_PROGRESS
+release_commit: c57a75b9f8a6758042f597e45905559aa800d35b
+phase: R6
+status: BLOCKED
 github:
   cli_version: "2.103.2"
   authenticated: true
   account: mayankjn99
-  remote: null
+  remote: origin
   intended_repo: mayankjn99/seo-engine
   url: https://github.com/mayankjn99/seo-engine
   ssh_url: git@github.com:mayankjn99/seo-engine.git
   visibility: PUBLIC
   is_empty: false
   default_branch: main
-  remote_head: 6dda9a4b318664a18d9724b9a045771b0bae99b941c819c3a4ab2d8b59c17407
+  remote_main: 27d2156d3e8571da5a08446712de387218ce9025
+  remote_release: c57a75b9f8a6758042f597e45905559aa800d35b
   existing_files: [LICENSE]
   license_on_github: MIT
+  ci:
+    r4_run: 50614147887
+    r4_conclusion: success
+    latest_run: 50615732462
+    latest_commit: c57a75b9f8a6758042f597e45905559aa800d35b
+    latest_conclusion: success
+    latest_url: https://github.com/mayankjn99/seo-engine/actions/runs/50615732462
 approvals:
   private_github_create_push: null
   public_visibility: approved
@@ -40,8 +48,8 @@ phases:
   R1: PASS
   R2: PASS
   R3: PASS
-  R4: IN_PROGRESS
-  R5: NOT_STARTED
-  R6: NOT_STARTED
-  R7: NOT_STARTED
-next_action: R4 scan, commit release branch, push without force, preserve remote LICENSE commit.
+  R4: PASS
+  R5: PASS
+  R6: BLOCKED
+  R7: IN_PROGRESS
+next_action: "R6 waits for explicit owner approval to create and deploy one Render Free 512 MB web service. R7 local artifacts may be prepared. Do not deploy, publish, or start Phase C."

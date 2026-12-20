@@ -27,3 +27,16 @@
 - **Status:** accepted
 - **Decision:** Observe Gudswap only to avoid collisions. Do not edit, test, or deploy Gudswap production.
 - **Rationale:** RUN.md and the user prompt forbid Gudswap production changes.
+
+## RD005 — Deploy the preview as Docker on Render Free
+
+- **Status:** accepted
+- **Decision:** Use the measured Docker image, one Free web service, branch `release/foundation`, auto-deploy off, health check `/healthz`, and dashboard-only `SEO_ENGINE_API_TOKEN`.
+- **Rationale:** R3 memory evidence was collected from that image under a 512000000-byte limit. Native Python remains unused for this preview.
+- **Reconsider when:** the owner rejects Docker, or a later measured native install is preferred.
+
+## RD006 — Stop before Render create/deploy
+
+- **Status:** accepted
+- **Decision:** R5 may prepare and validate `render.yaml`. R6 cannot create or deploy a Render service until the owner explicitly approves that action.
+- **Rationale:** Production deployment is a distinct approval gate. Silence is not approval.

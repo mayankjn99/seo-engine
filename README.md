@@ -43,7 +43,7 @@ The installed CLI uses packaged fixtures, schemas, and the example config. It do
 | JSON schemas | Unchanged |
 | Fixture mode default | Unchanged |
 | Phase B local checkout at the original engine path | Not modified by this release branch |
-| REST API | Not included in `0.1.0a1`; optional `server` extra is reserved |
+| REST API | Optional `server` extra; fixture-only authenticated preview |
 
 ## Limitations
 
@@ -54,7 +54,7 @@ The installed CLI uses packaged fixtures, schemas, and the example config. It do
 | Field Core Web Vitals | Unavailable; fixture lab metrics only |
 | KeyBERT / Playwright / Lighthouse | Optional or external; not installed by the core package |
 | GEO | Fixture or manual logs only; no automated collector |
-| Hosted API | Not part of this package version |
+| Hosted API | Optional preview; fixture operations only; Render deploy not yet approved |
 
 ## Quick start
 
