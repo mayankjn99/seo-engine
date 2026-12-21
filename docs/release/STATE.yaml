@@ -5,7 +5,7 @@ workspace_release: release-worktree
 baseline_commit: 3822e5bf1987e75bd0e24a8bc17a3a19500388d0
 baseline_branch: main
 release_branch: release/foundation
-release_commit: 90acb84224e656fd87bbe17466939167911db527
+release_commit: 9acb289b75f81477c52be98929db8c1d2efb5d4c
 phase: R6
 status: BLOCKED
 github:
@@ -20,16 +20,16 @@ github:
   is_empty: false
   default_branch: main
   remote_main: 27d2156d3e8571da5a08446712de387218ce9025
-  remote_release: 90acb84224e656fd87bbe17466939167911db527
+  remote_release: 9acb289b75f81477c52be98929db8c1d2efb5d4c
   existing_files: [LICENSE]
   license_on_github: MIT
   ci:
     r4_run: 50614147887
     r4_conclusion: success
-    latest_run: 50620194996
-    latest_commit: 90acb84224e656fd87bbe17466939167911db527
+    latest_run: 50759069672
+    latest_commit: 9acb289b75f81477c52be98929db8c1d2efb5d4c
     latest_conclusion: success
-    latest_url: https://github.com/mayankjn99/seo-engine/actions/runs/50620194996
+    latest_url: https://github.com/mayankjn99/seo-engine/actions/runs/50759069672
 approvals:
   private_github_create_push: null
   public_visibility: approved
