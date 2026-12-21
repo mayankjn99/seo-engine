@@ -31,7 +31,7 @@ R3 measured the Docker image under a 512000000-byte limit: idle 67.54 MiB, peak 
 4. Use `render.yaml` if creating a Blueprint.
 5. Set `SEO_ENGINE_API_TOKEN` in the dashboard. Do not paste the token into chat or git.
 6. Keep auto-deploy off.
-7. Deploy manually from commit `46b4303` or a later reviewed release commit.
+7. Deploy manually from commit `90acb84` or a later reviewed release commit.
 
 ## Validation
 
