@@ -40,3 +40,10 @@
 - **Status:** accepted
 - **Decision:** R5 may prepare and validate `render.yaml`. R6 cannot create or deploy a Render service until the owner explicitly approves that action.
 - **Rationale:** Production deployment is a distinct approval gate. Silence is not approval.
+
+## RD007 — Do not embed the branch tip SHA in the same commit that records it
+
+- **Status:** accepted
+- **Decision:** Release docs name `origin/release/foundation` and the package-build commit `90acb84`. Reviewers observe the live tip and latest CI at review time.
+- **Rationale:** Writing the tip SHA into the ledger creates a new tip, so the recorded SHA is immediately stale.
+- **Reconsider when:** a remote tag or GitHub release pins an immutable commit.

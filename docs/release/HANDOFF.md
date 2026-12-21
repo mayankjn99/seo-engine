@@ -35,8 +35,9 @@ python3 -m pip install "seo-engine @ git+https://github.com/mayankjn99/seo-engin
 
 ## CI and memory
 
-- Release commit: `9acb289b75f81477c52be98929db8c1d2efb5d4c`
-- Latest observed CI: https://github.com/mayankjn99/seo-engine/actions/runs/50759069672
+- Release branch tip: observe `origin/release/foundation` at review time
+- Package artifacts: built from `90acb84224e656fd87bbe17466939167911db527`
+- Latest CI: observe the latest successful `ci` run on `release/foundation`
 - R3 local 512 MB Docker measurement: idle 67.54 MiB, peak 72.30 MiB
 
 ## Render
