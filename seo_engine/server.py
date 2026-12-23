@@ -1,4 +1,4 @@
-"""Thin authenticated fixture API. No live fetch or client-controlled paths."""
+"""Authenticated, bounded fixture and live public analysis API."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from seo_engine import ENGINE_VERSION
 from seo_engine.audit_html import audit_site
 from seo_engine.config import load_config
 from seo_engine.io_util import read_url_list
+from seo_engine.hosted_analysis import run_analysis, validate_input
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -132,11 +133,14 @@ def create_app(token: str | None = None) -> Any:
             return denied
         return {
             "version": ENGINE_VERSION,
-            "mode": "fixture",
-            "synthetic": True,
-            "operations": ["fixture-audit"],
-            "live_fetch": False,
-            "limitations": LIMITATIONS,
+            "mode": "live_public",
+            "synthetic": False,
+            "operations": ["fixture-audit", "analyze"],
+            "live_fetch": True,
+            "operation_modes": {"fixture-audit": "fixture", "analyze": "live_public"},
+            "limitations": ["Bounded raw HTML sample of public IPv4 HTTP(S) sites.",
+                            "Competitor URLs are supplied; no search provider, measured rankings, backlink index or live inference.",
+                            "No codebase upload, client paths, arbitrary headers or credentials."] ,
             "request_id": request.state.request_id,
         }
 
@@ -223,6 +227,49 @@ def create_app(token: str | None = None) -> Any:
             if not work.done():
                 await work
             slot.release()
+
+    @app.post("/v1/analyze")
+    async def analyze(request: Request) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        request_id = request.state.request_id
+        try:
+            raw = await asyncio.wait_for(_read_limited_body(request), timeout=5)
+        except BodyLimitError:
+            return JSONResponse(status_code=413, content={"error": "payload_too_large", "request_id": request_id})
+        except TimeoutError:
+            return JSONResponse(status_code=408, content={"error": "request_timeout", "request_id": request_id})
+        try:
+            inputs = validate_input(json.loads(raw.decode("utf-8")))
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError) as exc:
+            message = str(exc) if isinstance(exc, ValueError) and not isinstance(exc, (UnicodeDecodeError, json.JSONDecodeError)) else "Invalid JSON input"
+            return JSONResponse(status_code=400, content={"error": "invalid_input", "message": message, "request_id": request_id})
+        if not slot.acquire(blocking=False):
+            return JSONResponse(status_code=429, content={"error": "busy", "request_id": request_id})
+        work = asyncio.create_task(asyncio.to_thread(run_analysis, inputs))
+        # Keep the shared concurrency slot until the background thread completes,
+        # even when a client disconnects or the HTTP deadline expires.
+        def completed(task):
+            try:
+                task.exception()
+            except asyncio.CancelledError:
+                pass
+            finally:
+                slot.release()
+        work.add_done_callback(completed)
+        try:
+            report = await asyncio.wait_for(asyncio.shield(work), timeout=AUDIT_DEADLINE_SECONDS)
+            body = {"version": ENGINE_VERSION, "mode": "live_public", "synthetic": False,
+                    "request_id": request_id, "report": report}
+            if len(json.dumps(body).encode("utf-8")) > MAX_RESPONSE_BYTES:
+                return JSONResponse(status_code=500, content={"error": "response_too_large", "request_id": request_id})
+            return JSONResponse(content=body)
+        except TimeoutError:
+            return JSONResponse(status_code=504, content={"error": "deadline_exceeded", "request_id": request_id})
+        except Exception:
+            LOGGER.error("live_analysis_failed request_id=%s", request_id)
+            return JSONResponse(status_code=500, content={"error": "engine_error", "request_id": request_id})
 
     return app
 

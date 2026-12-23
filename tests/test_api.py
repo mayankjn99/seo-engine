@@ -42,9 +42,9 @@ class ApiTests(unittest.TestCase):
         ok = self.client.get("/v1/capabilities", headers=AUTH)
         self.assertEqual(ok.status_code, 200)
         body = ok.json()
-        self.assertEqual(body["operations"], ["fixture-audit"])
-        self.assertFalse(body["live_fetch"])
-        self.assertTrue(body["synthetic"])
+        self.assertEqual(body["operations"], ["fixture-audit", "analyze"])
+        self.assertTrue(body["live_fetch"])
+        self.assertFalse(body["synthetic"])
 
     def test_fixture_audit_success(self) -> None:
         response = self.client.post("/v1/fixture-audit", headers=AUTH, json={"mode": "fixture"})
@@ -73,7 +73,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(mode.status_code, 400)
 
     def test_unknown_path(self) -> None:
-        self.assertEqual(self.client.get("/v1/analyze", headers=AUTH).status_code, 404)
+        self.assertEqual(self.client.get("/v1/analyze", headers=AUTH).status_code, 405)
         self.assertEqual(self.client.get("/docs").status_code, 404)
 
     def test_oversized_and_chunked_body(self) -> None:

@@ -35,15 +35,25 @@ Uninstall:
 
 The installed CLI uses packaged fixtures, schemas, and the example config. It does not need the source tree or a specific working directory for those defaults. Source checkouts keep the original repo-root defaults so existing local consumers stay compatible.
 
+## Hosted analysis for coding agents
+
+P0 adds bounded live public website analysis through an authenticated hosted API. For deployments that expose `POST /v1/analyze`, configure `SEO_ENGINE_API_TOKEN` in your environment and run:
+
+```bash
+seo-engine remote https://example.com/ --region Bengaluru --max-pages 3 --approve-live-fetch
+```
+
+The existing local `analyze` command is unchanged. Hosted reports are structured evidence, not guaranteed SEO outcomes. For setup, limitations and the Cursor/Codex skill, see [hosted agent quickstart](docs/integration/HOSTED-AGENT.md). No separate LLM key or MCP server is required when a coding agent performs the final synthesis.
+
 ## Compatibility
 
 | Surface | Status |
 |---|---|
-| CLI commands and flags | Unchanged from the A9 baseline |
+| CLI commands and flags | Existing local commands unchanged; new `remote` command for hosted analysis |
 | JSON schemas | Unchanged |
 | Fixture mode default | Unchanged |
 | Phase B local checkout at the original engine path | Not modified by this release branch |
-| REST API | Optional `server` extra; fixture-only authenticated preview |
+| REST API | Optional `server` extra; authenticated fixture audit and bounded live analysis on P0-enabled deployments |
 
 ## Limitations
 
@@ -54,7 +64,7 @@ The installed CLI uses packaged fixtures, schemas, and the example config. It do
 | Field Core Web Vitals | Unavailable; fixture lab metrics only |
 | KeyBERT / Playwright / Lighthouse | Optional or external; not installed by the core package |
 | GEO | Fixture or manual logs only; no automated collector |
-| Hosted API | Optional preview; fixture operations only; Render deploy not yet approved |
+| Hosted API | Bounded public HTML analysis on P0-enabled deployments; no live LLM inference, ranking metrics or client source access |
 
 ## Quick start
 
