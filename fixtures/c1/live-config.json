@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "site": {
+    "origin": "https://public-site.example.org/",
+    "label": "c1-live-config"
+  },
+  "execution_mode": "live_public",
+  "fixture_dir": "fixtures",
+  "output_dir": "artifacts/runs",
+  "cache_dir": ".cache/seo-engine",
+  "competitor_urls_file": "fixtures/competitors/urls.txt",
+  "seed_queries_file": "fixtures/seeds.txt",
+  "facts_file": "fixtures/facts.json",
+  "geo_prompts_file": "fixtures/c1/geo/prompts.json",
+  "geo_observations_file": "fixtures/c1/geo/observations.json",
+  "render": "when_needed",
+  "budgets": {
+    "max_urls": 50,
+    "timeout_seconds": 20,
+    "min_delay_seconds": 1,
+    "max_retries": 2,
+    "lighthouse_timeout_seconds": 120
+  },
+  "user_agent": "seo-engine/0.1 (+local research; robots respected)",
+  "respect_robots": true,
+  "allow_private_networks": false,
+  "approvals": {
+    "live_public_fetch": false,
+    "credentialed_access": false,
+    "paid_api": false
+  },
+  "term_extraction": {
+    "enabled": true,
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": null,
+    "keyllm_enabled": false,
+    "fixture_stub_embeddings": true
+  }
+}

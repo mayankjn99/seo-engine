@@ -13,6 +13,50 @@ try:
 except ImportError:  # pragma: no cover - lxml is installed with trafilatura
     lxml_html = None
 
+_MALFORMED_HREF = re.compile(r"[\s<>\"']")
+
+
+def resolve_canonical_href(href: str | None, base_url: str) -> dict[str, Any]:
+    raw = (href or "").strip()
+    if not raw:
+        return {"raw": href, "resolved": None, "malformed": True}
+    lowered = raw.lower()
+    if lowered.startswith(("javascript:", "data:", "mailto:", "tel:", "file:")):
+        return {"raw": raw, "resolved": None, "malformed": True}
+    if raw.startswith("::") or raw.startswith(":"):
+        return {"raw": raw, "resolved": None, "malformed": True}
+    if _MALFORMED_HREF.search(raw):
+        return {"raw": raw, "resolved": None, "malformed": True}
+    parsed_raw = urlparse(raw)
+    if parsed_raw.scheme and parsed_raw.scheme not in {"http", "https"}:
+        return {"raw": raw, "resolved": None, "malformed": True}
+    if parsed_raw.scheme in {"http", "https"} and not parsed_raw.hostname:
+        return {"raw": raw, "resolved": None, "malformed": True}
+    resolved = urljoin(base_url, raw)
+    parsed = urlparse(resolved)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return {"raw": raw, "resolved": None, "malformed": True}
+    return {"raw": raw, "resolved": resolved, "malformed": False}
+
+
+def summarize_canonicals(hrefs: list[str], base_url: str) -> dict[str, Any]:
+    entries = [resolve_canonical_href(href, base_url) for href in hrefs]
+    resolved = [item["resolved"] for item in entries if item.get("resolved")]
+    first_resolved = None
+    for item in entries:
+        if item.get("resolved"):
+            first_resolved = item["resolved"]
+            break
+    return {
+        "canonical": first_resolved,
+        "canonicals": resolved,
+        "canonical_entries": entries,
+        "canonical_raw": [item.get("raw") for item in entries],
+        "canonical_count": len(hrefs),
+        "canonical_malformed": any(item.get("malformed") for item in entries),
+        "canonical_multiple": len(hrefs) > 1,
+    }
+
 
 class _StdlibCollector(HTMLParser):
     def __init__(self) -> None:
@@ -27,8 +71,9 @@ class _StdlibCollector(HTMLParser):
         self.links: list[dict[str, str | None]] = []
         self.current_href: str | None = None
         self.link_parts: list[str] = []
+        self.current_rel: list[str] = []
         self.meta: dict[str, str] = {}
-        self.canonical: str | None = None
+        self.canonical_hrefs: list[str] = []
         self.robots_meta: str | None = None
         self.text_parts: list[str] = []
         self.jsonld_blocks: list[str] = []
@@ -50,6 +95,7 @@ class _StdlibCollector(HTMLParser):
             self.heading_parts = []
         if tag == "a" and attr.get("href"):
             self.current_href = attr["href"]
+            self.current_rel = attr.get("rel", "").lower().split()
             self.link_parts = []
         if tag == "meta":
             name = (attr.get("name") or attr.get("property") or "").lower()
@@ -57,8 +103,8 @@ class _StdlibCollector(HTMLParser):
                 self.meta[name] = attr.get("content", "")
             if name == "robots":
                 self.robots_meta = attr.get("content", "")
-        if tag == "link" and attr.get("rel", "").lower() == "canonical":
-            self.canonical = attr.get("href") or None
+        if tag == "link" and "canonical" in (attr.get("rel") or "").lower().split():
+            self.canonical_hrefs.append(attr.get("href") or "")
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
@@ -76,7 +122,7 @@ class _StdlibCollector(HTMLParser):
                 self.headings.append({"level": self.current_heading, "text": text})
             self.current_heading = None
         if tag == "a" and self.current_href is not None:
-            self.links.append({"href": self.current_href, "text": " ".join("".join(self.link_parts).split()) or None})
+            self.links.append({"href": self.current_href, "text": " ".join("".join(self.link_parts).split()) or None, "rel": self.current_rel})
             self.current_href = None
 
     def handle_data(self, data: str) -> None:
@@ -94,10 +140,30 @@ class _StdlibCollector(HTMLParser):
                 self.text_parts.append(stripped)
 
 
-def parse_html(html: str, base_url: str) -> dict[str, Any]:
+def _without_link_rel(result: dict[str, Any]) -> dict[str, Any]:
+    for link in result["links"]:
+        link.pop("rel", None)
+    return result
+
+
+def parse_html_with_rel(html: str, base_url: str) -> dict[str, Any]:
     if lxml_html is not None:
         return _parse_lxml(html, base_url)
     return _parse_stdlib(html, base_url)
+
+
+def parse_html(html: str, base_url: str) -> dict[str, Any]:
+    return _without_link_rel(parse_html_with_rel(html, base_url))
+
+
+def parse_html_stdlib(html: str, base_url: str) -> dict[str, Any]:
+    return _without_link_rel(_parse_stdlib(html, base_url))
+
+
+def parse_html_lxml(html: str, base_url: str) -> dict[str, Any]:
+    if lxml_html is None:
+        raise RuntimeError("lxml is not available")
+    return _without_link_rel(_parse_lxml(html, base_url))
 
 
 def _classify_link(href: str, base_url: str) -> str:
@@ -124,12 +190,12 @@ def _parse_lxml(html: str, base_url: str) -> dict[str, Any]:
             description = content
         if name == "robots" and content:
             robots_meta = content
-    canonical = None
+    canonical_hrefs: list[str] = []
     for link in document.xpath("//link"):
         rel = (link.get("rel") or "").lower()
-        if "canonical" in rel.split() and link.get("href"):
-            canonical = urljoin(base_url, link.get("href"))
-            break
+        if "canonical" in rel.split():
+            canonical_hrefs.append(link.get("href") or "")
+    canonical_info = summarize_canonicals(canonical_hrefs, base_url)
     headings = []
     for level in range(1, 7):
         for node in document.xpath(f"//h{level}"):
@@ -152,6 +218,7 @@ def _parse_lxml(html: str, base_url: str) -> dict[str, Any]:
         links.append(
             {
                 "href": absolute,
+                "rel": (node.get("rel") or "").lower().split(),
                 "text": " ".join(node.text_content().split()) or None,
                 "kind": _classify_link(href, base_url),
             }
@@ -165,7 +232,12 @@ def _parse_lxml(html: str, base_url: str) -> dict[str, Any]:
     return {
         "title": title,
         "meta_description": description,
-        "canonical": canonical,
+        "canonical": canonical_info["canonical"],
+        "canonicals": canonical_info["canonicals"],
+        "canonical_raw": canonical_info["canonical_raw"],
+        "canonical_count": canonical_info["canonical_count"],
+        "canonical_malformed": canonical_info["canonical_malformed"],
+        "canonical_multiple": canonical_info["canonical_multiple"],
         "robots_meta": robots_meta,
         "headings": ordered or headings,
         "links": links,
@@ -185,15 +257,21 @@ def _parse_stdlib(html: str, base_url: str) -> dict[str, Any]:
         links.append(
             {
                 "href": urljoin(base_url, href),
+                "rel": item["rel"],
                 "text": item["text"],
                 "kind": _classify_link(href, base_url),
             }
         )
-    canonical = urljoin(base_url, collector.canonical) if collector.canonical else None
+    canonical_info = summarize_canonicals(collector.canonical_hrefs, base_url)
     return {
         "title": " ".join("".join(collector.title_parts).split()) or None,
         "meta_description": collector.meta.get("description"),
-        "canonical": canonical,
+        "canonical": canonical_info["canonical"],
+        "canonicals": canonical_info["canonicals"],
+        "canonical_raw": canonical_info["canonical_raw"],
+        "canonical_count": canonical_info["canonical_count"],
+        "canonical_malformed": canonical_info["canonical_malformed"],
+        "canonical_multiple": canonical_info["canonical_multiple"],
         "robots_meta": collector.robots_meta,
         "headings": collector.headings,
         "links": links,

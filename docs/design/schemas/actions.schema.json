@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "artifact_type",
+    "actions",
+    "measurement_plan",
+    "limitations"
+  ],
+  "properties": {
+    "artifact_type": {
+      "const": "actions"
+    },
+    "limitations": {
+      "type": "array"
+    },
+    "actions": {
+      "type": "array"
+    },
+    "measurement_plan": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+https://bengaluru-textiles.example.test/
+https://bengaluru-textiles.example.test/about
+https://bengaluru-textiles.example.test/donate
+https://bengaluru-textiles.example.test/drives
+https://bengaluru-textiles.example.test/private

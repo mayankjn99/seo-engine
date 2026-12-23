@@ -1,0 +1,2 @@
+https://public-site.example.org/
+https://public-site.example.org/about

@@ -1,0 +1,54 @@
+{
+  "pack_id": "c1-own-site",
+  "origin": "https://own.example.test/",
+  "pages": [
+    {
+      "url": "https://own.example.test/empty",
+      "file": "pages/empty.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/empty",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/blocked",
+      "file": "pages/blocked.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/blocked",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/js-shell",
+      "file": "pages/js-shell.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/js-shell",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/malformed",
+      "file": "pages/malformed.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/malformed",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/private",
+      "file": "pages/private.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/private",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://own.example.test/about",
+      "file": "pages/about.html",
+      "http_status": 200,
+      "final_url": "https://own.example.test/about",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    }
+  ]
+}

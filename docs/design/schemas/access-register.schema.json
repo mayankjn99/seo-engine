@@ -4,23 +4,36 @@
   "title": "AccessRegister",
   "description": "E08/E09 evidence and access support. Missing sources stay unavailable. Ranks, backlinks, and volumes are not invented.",
   "allOf": [
-    { "$ref": "envelope.schema.json" },
+    {
+      "$ref": "envelope.schema.json"
+    },
     {
       "type": "object",
-      "required": ["artifact_type", "sources"],
+      "required": [
+        "artifact_type",
+        "sources"
+      ],
       "properties": {
-        "artifact_type": { "const": "access_register" },
+        "artifact_type": {
+          "const": "access_register"
+        },
         "sources": {
           "type": "array",
-          "items": { "$ref": "#/$defs/source" }
+          "items": {
+            "$ref": "#/$defs/source"
+          }
         },
         "gsc_query_rows": {
           "type": "array",
-          "items": { "$ref": "#/$defs/gsc_row" }
+          "items": {
+            "$ref": "#/$defs/gsc_row"
+          }
         },
         "gsc_link_rows": {
           "type": "array",
-          "items": { "$ref": "#/$defs/gsc_link" }
+          "items": {
+            "$ref": "#/$defs/gsc_link"
+          }
         }
       }
     }
@@ -56,42 +69,139 @@
         },
         "class": {
           "type": "string",
-          "enum": ["first_party", "paid", "hosted", "manual"]
+          "enum": [
+            "first_party",
+            "paid",
+            "hosted",
+            "manual"
+          ]
         },
         "authorization_state": {
           "type": "string",
-          "enum": ["authorized", "unauthorized", "unavailable"]
+          "enum": [
+            "authorized",
+            "unauthorized",
+            "unavailable"
+          ]
         },
         "last_successful_collection": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "ISO timestamp or null. Null means unavailable, not zero activity."
         },
-        "mvp_without_it": { "type": "string" }
+        "mvp_without_it": {
+          "type": "string"
+        }
       }
     },
     "gsc_row": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["query", "data_class", "fixture"],
+      "required": [
+        "query",
+        "data_class",
+        "fixture"
+      ],
       "properties": {
-        "query": { "type": "string" },
-        "page": { "type": ["string", "null"] },
-        "clicks": { "type": ["number", "null"] },
-        "impressions": { "type": ["number", "null"] },
-        "ctr": { "type": ["number", "null"] },
-        "position": { "type": ["number", "null"] },
-        "data_class": { "const": "gsc_query_row" },
-        "fixture": { "type": "boolean" }
+        "query": {
+          "type": "string"
+        },
+        "page": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clicks": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "impressions": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ctr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "position": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "data_class": {
+          "const": "gsc_query_row"
+        },
+        "fixture": {
+          "type": "boolean"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "end_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "property": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "gsc_link": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["linking_domain", "fixture"],
+      "required": [
+        "linking_domain",
+        "fixture"
+      ],
       "properties": {
-        "linking_domain": { "type": "string" },
-        "target_page": { "type": ["string", "null"] },
-        "fixture": { "type": "boolean" }
+        "linking_domain": {
+          "type": "string"
+        },
+        "target_page": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fixture": {
+          "type": "boolean"
+        }
       }
     }
   }

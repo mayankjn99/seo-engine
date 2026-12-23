@@ -41,15 +41,17 @@ def build_access_register(
     gsc_rows = gsc.get("rows") or []
     gsc_links = ((gsc.get("unknown_fields") or {}).get("links")) or []
     collected = utc_now() if gsc_rows else None
+    # Fixture imports cannot establish live authorization or live evidence.
+    effective_mode = "fixture" if gsc.get("execution_mode") == "fixture" else execution_mode
 
     sources = []
     for name, klass, without in SOURCE_SPECS:
         state = "unavailable"
         last = None
         if name == "google_search_console" and gsc_rows:
-            state = "authorized" if execution_mode != "fixture" else "unavailable"
+            state = "authorized" if effective_mode != "fixture" else "unavailable"
             # Fixture rows are labeled fixture; authorization stays unavailable without credentials.
-            if execution_mode == "fixture":
+            if effective_mode == "fixture":
                 state = "unavailable"
                 last = collected
             else:
@@ -78,7 +80,7 @@ def build_access_register(
     artifact = make_envelope(
         artifact_type="access_register",
         run_id=run_id,
-        execution_mode=execution_mode,
+        execution_mode=effective_mode,
         tools=[
             tool_identity("seo_engine.access", "access", version="0.1.0"),
             tool_identity("gsc-file-import", "gsc", version="0.1.0", invoked_as="manual" if gsc_export else "not_run"),
@@ -92,7 +94,7 @@ def build_access_register(
             "GSC login is not implemented.",
         ],
         target=target,
-        evidence_tag="fixture" if execution_mode == "fixture" else "unavailable",
+        evidence_tag="fixture" if effective_mode == "fixture" else "unavailable",
     )
     artifact["sources"] = sources
     artifact["gsc_query_rows"] = gsc_rows

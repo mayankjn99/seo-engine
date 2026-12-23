@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "artifact_type",
+    "briefs",
+    "draft",
+    "limitations"
+  ],
+  "properties": {
+    "artifact_type": {
+      "const": "content_plan"
+    },
+    "limitations": {
+      "type": "array"
+    },
+    "briefs": {
+      "type": "array"
+    },
+    "draft": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

@@ -4,40 +4,83 @@
   "title": "GeoPromptLog",
   "description": "GEO/AEO evaluation log. Observations and estimates stay separate. Fixture, manual, and authorized-provider modes share this contract. No automated collector is implemented by this schema.",
   "allOf": [
-    { "$ref": "envelope.schema.json" },
+    {
+      "$ref": "envelope.schema.json"
+    },
     {
       "type": "object",
-      "required": ["artifact_type", "geo_mode", "prompts", "observations", "own_site_checks"],
+      "required": [
+        "artifact_type",
+        "geo_mode",
+        "prompts",
+        "observations",
+        "own_site_checks"
+      ],
       "properties": {
-        "artifact_type": { "const": "geo_prompt_log" },
+        "artifact_type": {
+          "const": "geo_prompt_log"
+        },
         "geo_mode": {
           "type": "string",
-          "enum": ["fixture", "manual", "authorized_provider"]
+          "enum": [
+            "fixture",
+            "manual",
+            "authorized_provider"
+          ]
         },
         "prompts": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["prompt_id", "text", "source"],
+            "required": [
+              "prompt_id",
+              "text",
+              "source"
+            ],
             "properties": {
-              "prompt_id": { "type": "string" },
-              "text": { "type": "string" },
-              "source": { "type": "string", "enum": ["operator", "fixture"] }
+              "prompt_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "operator",
+                  "fixture"
+                ]
+              },
+              "business": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "intent": {
+                "type": "string"
+              }
             }
           }
         },
         "observations": {
           "type": "array",
-          "items": { "$ref": "#/$defs/observation" }
+          "items": {
+            "$ref": "#/$defs/observation"
+          }
         },
         "estimates": {
           "type": "array",
-          "items": { "$ref": "#/$defs/estimate" }
+          "items": {
+            "$ref": "#/$defs/estimate"
+          }
         },
         "own_site_checks": {
           "type": "array",
-          "items": { "$ref": "#/$defs/own_site_check" }
+          "items": {
+            "$ref": "#/$defs/own_site_check"
+          }
         }
       }
     }
@@ -58,47 +101,163 @@
         "factual_notes"
       ],
       "properties": {
-        "observation_id": { "type": "string" },
-        "prompt_id": { "type": "string" },
-        "provider": { "type": "string" },
-        "observed_at": { "type": "string", "format": "date-time" },
-        "data_class": { "const": "geo_observation" },
-        "mention": { "type": ["boolean", "null"] },
-        "citation": { "type": ["boolean", "null"] },
-        "cited_urls": { "type": "array", "items": { "type": "string" } },
-        "factual_notes": { "type": "string" },
+        "observation_id": {
+          "type": "string"
+        },
+        "prompt_id": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "data_class": {
+          "const": "geo_observation"
+        },
+        "mention": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "citation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cited_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "factual_notes": {
+          "type": "string"
+        },
         "fact_check": {
           "type": "string",
-          "enum": ["matches_fact_file", "contradicts_fact_file", "no_fact_file", "not_checked"]
+          "enum": [
+            "matches_fact_file",
+            "contradicts_fact_file",
+            "no_fact_file",
+            "not_checked"
+          ]
         },
-        "fixture": { "type": "boolean" }
+        "fixture": {
+          "type": "boolean"
+        },
+        "answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "brand": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact_check_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "estimate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["estimate_id", "data_class", "label", "value"],
+      "required": [
+        "estimate_id",
+        "data_class",
+        "label",
+        "value"
+      ],
       "properties": {
-        "estimate_id": { "type": "string" },
-        "data_class": { "const": "geo_estimate" },
-        "label": { "type": "string" },
-        "value": { "type": ["string", "number", "null"] },
-        "method": { "type": "string" }
+        "estimate_id": {
+          "type": "string"
+        },
+        "data_class": {
+          "const": "geo_estimate"
+        },
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "method": {
+          "type": "string"
+        }
       }
     },
     "own_site_check": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["check_id", "url", "kind", "result"],
+      "required": [
+        "check_id",
+        "url",
+        "kind",
+        "result"
+      ],
       "properties": {
-        "check_id": { "type": "string" },
-        "url": { "type": "string" },
+        "check_id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
         "kind": {
           "type": "string",
-          "enum": ["crawlability", "facts_in_text", "structured_data_extracted"]
+          "enum": [
+            "crawlability",
+            "facts_in_text",
+            "structured_data_extracted"
+          ]
         },
-        "result": { "type": "string", "enum": ["pass", "fail", "unavailable"] },
-        "detail": { "type": ["string", "null"] }
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unavailable",
+            "needs_review"
+          ]
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     }
   }

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Keyword intelligence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "rows",
+    "gsc_query_rows",
+    "clusters",
+    "page_map",
+    "limitations",
+    "tfidf",
+    "overlap_candidates",
+    "score_explanations",
+    "period_comparisons"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "artifact_type": {
+      "const": "keyword_intelligence"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "gap-report.schema.json#/$defs/gap_row"
+      }
+    },
+    "gsc_query_rows": {
+      "type": "array",
+      "items": {
+        "$ref": "access-register.schema.json#/$defs/gsc_row"
+      }
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "$ref": "gap-report.schema.json#/$defs/cluster"
+      }
+    },
+    "page_map": {
+      "type": "array",
+      "items": {
+        "$ref": "gap-report.schema.json#/$defs/page_map_row"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tfidf": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "number"
+        }
+      }
+    },
+    "overlap_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "score_explanations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "period_comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/backlink-opportunities.schema.json",
+  "type": "object",
+  "required": [
+    "artifact_type",
+    "execution_mode",
+    "queries",
+    "pages",
+    "candidates",
+    "reviews",
+    "coverage",
+    "unavailable",
+    "limitations"
+  ],
+  "properties": {
+    "artifact_type": {
+      "const": "backlink_opportunities"
+    },
+    "execution_mode": {
+      "enum": [
+        "fixture",
+        "offline_import"
+      ]
+    },
+    "queries": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/page"
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "class",
+          "source"
+        ],
+        "properties": {
+          "class": {
+            "enum": [
+              "prospect",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "page",
+          "evidence_score",
+          "score_reasons",
+          "listing_inconsistencies",
+          "outreach_draft",
+          "outreach_status"
+        ],
+        "properties": {
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "evidence_score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "score_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "listing_inconsistencies": {
+            "type": "array"
+          },
+          "outreach_draft": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outreach_status": {
+            "enum": [
+              "draft_only",
+              "unavailable"
+            ]
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "string"
+    },
+    "unavailable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "required": [
+        "source_url",
+        "final_url",
+        "target_url",
+        "http_status",
+        "redirect_chain",
+        "retrieved_at",
+        "links",
+        "class",
+        "failure",
+        "fixture",
+        "evidence_id"
+      ],
+      "properties": {
+        "source_url": {
+          "type": "string"
+        },
+        "final_url": {
+          "type": "string"
+        },
+        "target_url": {
+          "type": "string"
+        },
+        "http_status": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "redirect_chain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "retrieved_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "href",
+              "anchor",
+              "rel"
+            ],
+            "properties": {
+              "href": {
+                "type": "string"
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rel": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "class": {
+          "enum": [
+            "observed_link",
+            "observed_link_via_redirect",
+            "prospect",
+            "no_link",
+            "unknown"
+          ]
+        },
+        "failure": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fixture": {
+          "type": "boolean"
+        },
+        "evidence_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "class": {
+                "enum": [
+                  "observed_link",
+                  "observed_link_via_redirect"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "links": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class": {
+                "enum": [
+                  "prospect",
+                  "unknown",
+                  "no_link"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "links": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

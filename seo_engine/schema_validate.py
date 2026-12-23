@@ -56,6 +56,24 @@ def validate_file(path: Path, schema_name: str) -> None:
     validate_instance(instance, schema_name)
 
 
+def validate_jsonl(path: Path, schema_name: str) -> int:
+    count = 0
+    for line_no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        line = raw.strip()
+        if not line:
+            continue
+        try:
+            instance = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ContractError(f"{path} line {line_no} is not JSON: {exc}") from exc
+        try:
+            validate_instance(instance, schema_name)
+        except ContractError as exc:
+            raise ContractError(f"{path} line {line_no}: {exc}") from exc
+        count += 1
+    return count
+
+
 def format_validation_error(error: ValidationError) -> str:
     location = "/".join(str(part) for part in error.path) or "<root>"
     return f"{location}: {error.message}"

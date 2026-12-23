@@ -5,9 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from seo_engine.envelope import empty_coverage, make_envelope, tool_identity, unavailable
+from seo_engine.envelope import empty_coverage, inherit_provenance, make_envelope, tool_identity, unavailable
 from seo_engine.io_util import read_json, write_json
 from seo_engine.schema_validate import validate_instance
+from seo_engine.telemetry import operation_span
 
 REJECTED_TACTICS = (
     "guarantee ranking",
@@ -41,6 +42,47 @@ def build_opportunity_report(
     run_id: str,
     execution_mode: str,
 ) -> dict[str, Any]:
+    with operation_span(
+        operation="opportunities",
+        task_id=f"{run_id}-opportunities",
+        input_value={
+            "audit_mode": audit.get("execution_mode"),
+            "gap_mode": gap.get("execution_mode"),
+            "requested_mode": execution_mode,
+        },
+        provider_version="0.1.0",
+    ) as span:
+        artifact = _build_opportunity_report(
+            audit=audit,
+            gap=gap,
+            facts_path=facts_path,
+            out_dir=out_dir,
+            run_id=run_id,
+            execution_mode=execution_mode,
+        )
+        span["output_value"] = {
+            "opportunity_count": len(artifact.get("opportunities") or []),
+            "execution_mode": artifact.get("execution_mode"),
+            "evidence_tag": artifact.get("evidence_tag"),
+        }
+        span["count"] = len(artifact.get("opportunities") or [])
+        return artifact
+
+
+def _build_opportunity_report(
+    *,
+    audit: dict[str, Any],
+    gap: dict[str, Any],
+    facts_path: Path | None,
+    out_dir: Path,
+    run_id: str,
+    execution_mode: str,
+) -> dict[str, Any]:
+    resolved_mode, evidence_tag = inherit_provenance(
+        [audit, gap],
+        requested_mode=execution_mode,
+        live_evidence_tag="hypothesis",
+    )
     facts = None
     if facts_path and facts_path.is_file():
         facts = read_json(facts_path)
@@ -119,7 +161,7 @@ def build_opportunity_report(
     artifact = make_envelope(
         artifact_type="opportunity_report",
         run_id=run_id,
-        execution_mode=execution_mode,
+        execution_mode=resolved_mode,
         tools=[tool_identity("seo_engine.opportunities", "opportunities", version="0.1.0")],
         coverage=empty_coverage(["Opportunities cite audit issue IDs or gap row IDs."]),
         unavailable_fields=[
@@ -133,8 +175,9 @@ def build_opportunity_report(
             "Rejected tactics from A3 are excluded from recommendations.",
         ],
         target=audit.get("target"),
-        evidence_tag="fixture" if execution_mode == "fixture" else "hypothesis",
+        evidence_tag=evidence_tag,
     )
+    artifact["execution_mode"] = resolved_mode
     artifact["opportunities"] = opportunities
     _assert_no_rejected_tactics(artifact)
     validate_instance(artifact, "opportunity-report.schema.json")

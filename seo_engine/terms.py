@@ -1,8 +1,9 @@
-"""Term extraction. Fixture mode stubs embeddings. Scores are extraction scores."""
+"""Term extraction. Fixture mode stubs embeddings. Live mode uses lexical n-grams."""
 
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import Counter
 from typing import Any
 
@@ -29,6 +30,8 @@ STOPWORDS = {
     "about",
     "page",
 }
+
+LEXICAL_MODEL = "lexical-ngram"
 
 
 def extract_terms(
@@ -65,12 +68,16 @@ def extract_terms(
         add(heading.get("text") or "", "heading", None, None)
 
     term_cfg = config.get("term_extraction") or {}
-    stub = mode == "fixture" or bool(term_cfg.get("fixture_stub_embeddings", True))
+    if mode == "fixture":
+        stub = True
+    else:
+        stub = False
     model_info = {
-        "model_name": "fixture-stub" if stub else term_cfg.get("model_id"),
+        "model_name": "fixture-stub" if stub else LEXICAL_MODEL,
         "model_revision": None,
         "keybert_ran": False,
         "stub": stub,
+        "lexical": not stub,
     }
     if not term_cfg.get("enabled", True):
         return terms, model_info
@@ -80,30 +87,36 @@ def extract_terms(
             add(phrase, "keybert", score, "fixture-stub")
         return terms, model_info
 
-    live_terms = _live_keybert(main_text, term_cfg)
-    if live_terms is None:
-        model_info["keybert_ran"] = False
-        model_info["unavailable"] = "model_missing"
-        return terms, model_info
-    model_info["keybert_ran"] = True
-    model_info["model_name"] = term_cfg.get("model_id")
-    for phrase, score in live_terms:
-        add(phrase, "keybert", score, str(term_cfg.get("model_id")))
+    heading_blob = " ".join(
+        str(item.get("text") or "") for item in headings if isinstance(item, dict)
+    )
+    lexical_source = " ".join(part for part in (heading_blob, main_text) if part)
+    for phrase, score in _lexical_ngrams(lexical_source):
+        add(phrase, "main_text", score, LEXICAL_MODEL)
     return terms, model_info
 
 
 def _stub_keyphrases(text: str, top_n: int = 8) -> list[tuple[str, float]]:
-    tokens = [tok.lower() for tok in re.findall(r"[A-Za-z][A-Za-z\-]{2,}", text or "")]
+    return _lexical_ngrams(text, top_n=top_n)
+
+
+def _lexical_ngrams(text: str, top_n: int = 8) -> list[tuple[str, float]]:
+    normalized = unicodedata.normalize("NFKC", text or "").casefold()
+    words = "".join(ch if unicodedata.category(ch)[0] in ("L", "M") else " " for ch in normalized)
+    tokens = [tok for tok in words.split() if len(tok) >= 3]
     tokens = [tok for tok in tokens if tok not in STOPWORDS]
     counts = Counter(tokens)
     bigrams = Counter(zip(tokens, tokens[1:]))
     scored: list[tuple[str, float]] = []
-    for (left, right), count in bigrams.most_common(top_n):
-        scored.append((f"{left} {right}", round(min(0.99, 0.35 + count * 0.1), 2)))
+    for (left, right), count in sorted(bigrams.items(), key=lambda item: (-item[1], item[0])):
+        scored.append((f"{left} {right}", round(count / max(1, len(tokens) - 1), 4)))
+        if len(scored) >= top_n:
+            break
     if len(scored) < top_n:
-        for word, count in counts.most_common(top_n):
-            scored.append((word, round(min(0.9, 0.2 + count * 0.08), 2)))
-    # Deterministic unique order
+        for word, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
+            scored.append((word, round(count / max(1, len(tokens)), 4)))
+            if len(scored) >= top_n * 2:
+                break
     unique: list[tuple[str, float]] = []
     seen: set[str] = set()
     for phrase, score in scored:

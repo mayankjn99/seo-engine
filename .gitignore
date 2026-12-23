@@ -35,6 +35,10 @@ handoff/
 seo-engine-handoff.zip
 seo-engine.code-workspace
 
+# Private Phase C pack and Codex migration handoff
+seo-engine-phase-c/
+docs/workflow/phase-c/CODEX-HANDOFF.md
+
 # OS and editor junk
 .DS_Store
 Thumbs.db

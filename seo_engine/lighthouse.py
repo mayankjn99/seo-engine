@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Any
 
 from seo_engine.envelope import utc_now
+from seo_engine.errors import PolicyRefusal
+from seo_engine.policy import assert_safe_fetch_url
 
 
 def lighthouse_available() -> bool:
@@ -23,6 +25,29 @@ def chrome_available() -> bool:
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     ]
     return any(path and Path(path).exists() for path in candidates)
+
+
+def lighthouse_provider_status() -> dict[str, Any]:
+    binary = lighthouse_available()
+    chrome = chrome_available()
+    if binary and chrome:
+        return {
+            "status": "available",
+            "reason": None,
+            "detail": "Local Lighthouse executable and Chrome are present",
+            "binary": shutil.which("lighthouse"),
+        }
+    missing = []
+    if not binary:
+        missing.append("lighthouse executable")
+    if not chrome:
+        missing.append("Chrome")
+    return {
+        "status": "unavailable",
+        "reason": "tool_not_run",
+        "detail": "Lighthouse provider unavailable: " + ", ".join(missing) + " missing",
+        "binary": None,
+    }
 
 
 def load_fixture_metrics(fixture_json: dict[str, Any], json_pointer: str | None = None) -> dict[str, Any]:
@@ -56,6 +81,10 @@ def normalize_lighthouse(payload: dict[str, Any], json_pointer: str | None = Non
 
 
 def run_live_lighthouse(url: str, out_json: Path, timeout_seconds: float) -> dict[str, Any] | None:
+    try:
+        assert_safe_fetch_url(url, resolve_dns=True)
+    except PolicyRefusal:
+        return None
     binary = shutil.which("lighthouse")
     if not binary or not chrome_available():
         return None

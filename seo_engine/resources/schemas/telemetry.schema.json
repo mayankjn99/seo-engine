@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/telemetry.schema.json",
+  "title": "TelemetryEvent",
+  "description": "One execution telemetry row. Rows never contain secrets or raw HTML. Missing tokens or cost stay null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "run_id",
+    "task_id",
+    "operation",
+    "started_at",
+    "ended_at",
+    "duration_ms",
+    "status",
+    "error",
+    "attempt",
+    "cache_hit",
+    "input_hash",
+    "output_hash",
+    "provider_version",
+    "mode",
+    "count",
+    "bytes",
+    "tokens",
+    "cost",
+    "memory",
+    "approval_category"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "artifact_type": { "type": "string", "const": "telemetry_event" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "operation": { "type": "string", "minLength": 1 },
+    "started_at": { "type": "string", "format": "date-time" },
+    "ended_at": { "type": "string", "format": "date-time" },
+    "duration_ms": { "type": "number", "minimum": 0 },
+    "status": { "type": "string", "enum": ["ok", "partial", "error"] },
+    "error": { "type": ["string", "null"] },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "cache_hit": { "type": ["boolean", "null"] },
+    "input_hash": { "type": ["string", "null"] },
+    "output_hash": { "type": ["string", "null"] },
+    "provider_version": { "type": ["string", "null"] },
+    "mode": { "type": "string", "enum": ["fixture", "live_public", "live_credentialed"] },
+    "count": { "type": ["integer", "null"], "minimum": 0 },
+    "bytes": { "type": ["integer", "null"], "minimum": 0 },
+    "tokens": { "type": ["integer", "null"], "minimum": 0 },
+    "cost": { "type": ["number", "null"], "minimum": 0 },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rss_bytes", "scope", "platform"],
+      "properties": {
+        "rss_bytes": { "type": ["integer", "null"], "minimum": 0 },
+        "scope": { "type": "string" },
+        "platform": { "type": "string" }
+      }
+    },
+    "approval_category": {
+      "type": "string",
+      "enum": ["fixture_none", "none", "live_public_fetch", "credentialed_access", "paid_api"]
+    },
+    "extensions": { "type": "object" }
+  }
+}

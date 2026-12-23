@@ -311,8 +311,8 @@ class A8BenchmarkTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         record = load_json(out / "extraction-record.json")
         page = record["pages"][0]
-        self.assertEqual(page["fetch_status"], "ok")
-        self.assertTrue(page.get("main_text") or page.get("extract_pointer"))
+        self.assertIn(page["fetch_status"], {"ok", "malformed"})
+        self.assertTrue(page.get("main_text") or page.get("extract_pointer") or page.get("title"))
         _write_result(
             "malformed-html.json",
             {

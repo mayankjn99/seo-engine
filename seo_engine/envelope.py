@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 from typing import Any
 
 from seo_engine import ENGINE_VERSION
+from seo_engine.errors import ConfigError
+
+SOFTWARE_LICENSE = "MIT; third-party adapters listed in NOTICE"
 
 
 def utc_now() -> str:
@@ -14,7 +17,7 @@ def utc_now() -> str:
 
 def default_cost(*, model_download: bool = False, notes: list[str] | None = None) -> dict[str, Any]:
     return {
-        "software_license": "Apache-2.0 engine adapters; see NOTICE",
+        "software_license": SOFTWARE_LICENSE,
         "paid_api_calls": 0,
         "credentialed_calls": 0,
         "model_download": model_download,
@@ -95,3 +98,47 @@ def tool_identity(
         "revision": revision,
         "invoked_as": invoked_as,
     }
+
+
+def inherit_provenance(
+    artifacts: list[dict[str, Any] | None],
+    *,
+    requested_mode: str,
+    live_evidence_tag: str,
+) -> tuple[str, str]:
+    modes: list[str] = []
+    tags: list[str] = []
+    for artifact in artifacts:
+        if not artifact:
+            continue
+        mode = artifact.get("execution_mode")
+        tag = artifact.get("evidence_tag")
+        if isinstance(mode, str) and mode:
+            modes.append(mode)
+        if isinstance(tag, str) and tag:
+            tags.append(tag)
+    fixture_modes = [mode for mode in modes if mode == "fixture"]
+    live_modes = [mode for mode in modes if mode != "fixture"]
+    fixture_tags = [tag for tag in tags if tag == "fixture"]
+    live_tags = [tag for tag in tags if tag != "fixture"]
+    if fixture_modes and live_modes:
+        raise ConfigError("Mixed fixture and live inputs are refused")
+    if fixture_tags and live_tags:
+        raise ConfigError("Mixed fixture and live evidence tags are refused")
+    if live_modes or live_tags:
+        if requested_mode == "fixture" and (live_modes or live_tags):
+            # Never label live inputs as fixture. Inherit live provenance.
+            mode = live_modes[0] if live_modes else "live_public"
+            return mode, live_evidence_tag
+        if requested_mode != "fixture" and (fixture_modes or fixture_tags):
+            raise ConfigError("Live mode cannot consume fixture-tagged artifacts")
+        mode = live_modes[0] if live_modes else requested_mode
+        if mode == "fixture":
+            mode = "live_public"
+        return mode, live_evidence_tag
+    if requested_mode != "fixture" and (fixture_modes or fixture_tags or not modes):
+        if fixture_modes or fixture_tags:
+            raise ConfigError("Live mode cannot consume fixture-tagged artifacts")
+    if fixture_modes or fixture_tags or requested_mode == "fixture":
+        return "fixture", "fixture"
+    return requested_mode, live_evidence_tag

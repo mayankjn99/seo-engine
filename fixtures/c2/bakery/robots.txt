@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:
+Sitemap: https://mysuru-bakery.example.test/sitemap.xml

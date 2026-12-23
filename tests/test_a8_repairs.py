@@ -43,8 +43,8 @@ class A8RepairTests(unittest.TestCase):
         self.assertEqual(pipeline.returncode, 0, pipeline.stderr + pipeline.stdout)
         report = load_json(run_out / "geo" / "geo-prompt-log.json")
         facts = next(item for item in report["own_site_checks"] if item["kind"] == "facts_in_text")
-        self.assertEqual(facts["result"], "pass")
-        self.assertIn("matched in own-site page text", facts["detail"])
+        self.assertEqual(facts["result"], "needs_review")
+        self.assertIn("Fact match is unclear and needs review", facts["detail"])
         self.assertNotIn("Fact file present", facts["detail"])
 
     def test_geo_facts_in_text_fails_when_absent_from_page(self) -> None:

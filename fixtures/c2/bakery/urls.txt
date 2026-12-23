@@ -1,0 +1,5 @@
+https://mysuru-bakery.example.test/
+https://mysuru-bakery.example.test/menu
+https://mysuru-bakery.example.test/cakes
+https://mysuru-bakery.example.test/visit
+https://mysuru-bakery.example.test/secret-offer

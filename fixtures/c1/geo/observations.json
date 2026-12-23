@@ -1,0 +1,16 @@
+{
+  "observations": [
+    {
+      "observation_id": "c1-obs-001",
+      "prompt_id": "c1-p1",
+      "provider": "operator-manual",
+      "observed_at": "2026-12-21T00:00:00Z",
+      "mention": null,
+      "citation": null,
+      "cited_urls": [],
+      "factual_notes": "No live collector ran.",
+      "fact_check": "not_checked",
+      "fixture": false
+    }
+  ]
+}

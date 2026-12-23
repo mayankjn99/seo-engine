@@ -1,0 +1,46 @@
+{
+  "pack_id": "c2-textile",
+  "origin": "https://bengaluru-textiles.example.test/",
+  "pages": [
+    {
+      "url": "https://bengaluru-textiles.example.test/",
+      "file": "pages/index.html",
+      "http_status": 200,
+      "final_url": "https://bengaluru-textiles.example.test/",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bengaluru-textiles.example.test/about",
+      "file": "pages/about.html",
+      "http_status": 200,
+      "final_url": "https://bengaluru-textiles.example.test/about",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bengaluru-textiles.example.test/donate",
+      "file": "pages/donate.html",
+      "http_status": 200,
+      "final_url": "https://bengaluru-textiles.example.test/donate",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bengaluru-textiles.example.test/drives",
+      "file": "pages/drives.html",
+      "http_status": 200,
+      "final_url": "https://bengaluru-textiles.example.test/drives",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://bengaluru-textiles.example.test/private",
+      "file": "pages/private.html",
+      "http_status": 200,
+      "final_url": "https://bengaluru-textiles.example.test/private",
+      "redirect_chain": [],
+      "content_type": "text/html; charset=utf-8"
+    }
+  ]
+}

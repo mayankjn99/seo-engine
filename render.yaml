@@ -4,7 +4,7 @@ services:
     name: seo-engine-preview
     runtime: docker
     plan: free
-    branch: release/foundation
+    branch: phase-c/intelligence
     autoDeployTrigger: "off"
     dockerfilePath: ./Dockerfile
     dockerContext: .

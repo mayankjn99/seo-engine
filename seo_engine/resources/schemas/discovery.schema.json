@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/discovery.schema.json",
+  "title": "Discovery result v1",
+  "type": "object",
+  "required": [
+    "status",
+    "source",
+    "results",
+    "errors",
+    "discovery_performed"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "partial"
+      ]
+    },
+    "source": {
+      "type": "string"
+    },
+    "discovery_performed": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "url",
+          "canonical_url",
+          "source",
+          "position",
+          "classification",
+          "eligible",
+          "url_verification",
+          "candidate"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "canonical_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source": {
+            "type": "string"
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locality": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "classification": {
+            "enum": [
+              "business_competitor",
+              "search_competitor",
+              "directory_or_referral",
+              "content_competitor",
+              "own_host",
+              "duplicate",
+              "unrelated",
+              "unclassified"
+            ]
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "url_verification": {
+            "enum": [
+              "not_fetched",
+              "verified",
+              "robots_unavailable",
+              "robots_disallowed",
+              "unavailable"
+            ]
+          },
+          "candidate": {
+            "type": "boolean"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

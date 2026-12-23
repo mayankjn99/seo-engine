@@ -1,0 +1,10 @@
+{
+  "fixture_notice": "Synthetic operator-supplied facts for testing, not claims about a real organization or independently verified sources.",
+  "facts": [
+    {"id":"t1","text":"The initiative is based in Bengaluru.","source_url":"https://bengaluru-textiles.example.test/","topics":["Textile collection in Bengaluru"]},
+    {"id":"t2","text":"Clean dry household textiles are accepted.","source_url":"https://bengaluru-textiles.example.test/","topics":["Textile collection in Bengaluru", "Preparing household textiles"]},
+    {"id":"t3","text":"Clean dry household textiles are accepted at community drives.","source_url":"https://bengaluru-textiles.example.test/donate","topics":["Preparing household textiles", "Community collection drives"]},
+    {"id":"t4","text":"Apartment and corporate collection drives can be requested.","source_url":"https://bengaluru-textiles.example.test/drives","topics":["Community collection drives", "Apartment collection drives", "Corporate collection drives"]},
+    {"id":"t5","text":"No public street address is published.","source_url":"https://bengaluru-textiles.example.test/","topics":["Textile collection in Bengaluru"]}
+  ]
+}

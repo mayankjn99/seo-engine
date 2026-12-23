@@ -1,0 +1,118 @@
+[
+  {
+    "id": "bl-01",
+    "source_url": "https://directory-like.example.test/bengaluru/donate-clothes",
+    "target_url": "https://bengaluru-textiles.example.test/",
+    "status": 200,
+    "html": "<a href='https://bengaluru-textiles.example.test/'>Textiles</a>",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-02",
+    "source_url": "https://news-like.example.test/textile-story",
+    "target_url": "https://bengaluru-textiles.example.test/about",
+    "status": 200,
+    "html": "<a rel='nofollow' href='https://bengaluru-textiles.example.test/about'>Story</a>",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-03",
+    "source_url": "https://sponsor-like.example.test/csr",
+    "target_url": "https://bengaluru-textiles.example.test/drives",
+    "status": 200,
+    "html": "<a rel='sponsored' href='https://bengaluru-textiles.example.test/drives'>Drives</a>",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-04",
+    "source_url": "https://forum-like.example.test/thread",
+    "target_url": "https://bengaluru-textiles.example.test/",
+    "status": 200,
+    "html": "<a rel='ugc' href='https://bengaluru-textiles.example.test/'>Forum</a>",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-05",
+    "source_url": "https://redirector.example.test/out",
+    "target_url": "https://bengaluru-textiles.example.test/",
+    "redirects": [
+      "https://redirector.example.test/out",
+      "https://directory-like.example.test/bengaluru/donate-clothes"
+    ],
+    "status": 200,
+    "html": "<a href='https://bengaluru-textiles.example.test/'>Textiles</a>",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-06",
+    "source_url": "https://unrelated-blog.example.test/post",
+    "target_url": "https://bengaluru-textiles.example.test/",
+    "status": 200,
+    "html": "<p>Unrelated post.</p>",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-07",
+    "source_url": "https://blocked.example.test/links",
+    "target_url": "https://bengaluru-textiles.example.test/",
+    "status": null,
+    "html": null,
+    "failure": "robots_disallowed",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-08",
+    "source_url": "https://prospect-directory.example.test/apply",
+    "target_url": "https://bengaluru-textiles.example.test/",
+    "status": 200,
+    "html": "<p>Directory application.</p>",
+    "prospect": true,
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-09",
+    "source_url": "https://food-directory.example.test/mysuru/bakeries",
+    "target_url": "https://mysuru-bakery.example.test/",
+    "status": 200,
+    "html": "<a href='https://mysuru-bakery.example.test/'>Bakery</a>",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-10",
+    "source_url": "https://mysuru-events.example.test/weekend",
+    "target_url": "https://mysuru-bakery.example.test/cakes",
+    "status": 200,
+    "html": "<p>Local events.</p>",
+    "prospect": true,
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-11",
+    "source_url": "https://recipe-blog.example.test/birthday-cake-recipe",
+    "target_url": "https://mysuru-bakery.example.test/",
+    "status": 200,
+    "html": "<p>Recipe.</p>",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  },
+  {
+    "id": "bl-12",
+    "source_url": "https://paywall-like.example.test/review",
+    "target_url": "https://mysuru-bakery.example.test/",
+    "status": 403,
+    "html": null,
+    "failure": "http_403",
+    "fixture": true,
+    "retrieved_at": "2026-12-21"
+  }
+]

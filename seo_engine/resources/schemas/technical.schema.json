@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seo-engine.local/schemas/technical.schema.json",
+  "title": "TechnicalReport",
+  "description": "C2 technical crawl detail that cannot be added to the closed v1 audit-report page object. v1 canonical remains the first resolved href.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "run_id",
+    "collected_at",
+    "execution_mode",
+    "pages",
+    "sitemap",
+    "lighthouse",
+    "render",
+    "rendered_vs_raw"
+  ],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "artifact_type": { "type": "string", "const": "technical_report" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["fixture", "live_public", "live_credentialed"]
+    },
+    "evidence_tag": {
+      "type": "string",
+      "enum": [
+        "verified_source_observation",
+        "vendor_claim",
+        "community_anecdote",
+        "hypothesis",
+        "unavailable",
+        "fixture"
+      ]
+    },
+    "target": { "type": ["string", "null"] },
+    "pages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/page" }
+    },
+    "sitemap": { "$ref": "#/$defs/sitemap" },
+    "lighthouse": { "$ref": "#/$defs/lighthouse" },
+    "render": { "$ref": "#/$defs/render" },
+    "rendered_vs_raw": {
+      "type": "string",
+      "enum": ["raw_only", "rendered_used", "mixed", "fixture"]
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "canonical", "canonicals", "in_sitemap", "render_status", "rendered_vs_raw"],
+      "properties": {
+        "url": { "type": "string" },
+        "canonical": { "type": ["string", "null"] },
+        "canonicals": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "canonical_raw": {
+          "type": "array",
+          "items": { "type": ["string", "null"] }
+        },
+        "in_sitemap": { "type": ["boolean", "null"] },
+        "sitemap_status": { "type": ["string", "null"] },
+        "render_status": {
+          "type": "string",
+          "enum": ["raw_only", "render_required", "rendered", "unavailable", "fixture"]
+        },
+        "rendered_vs_raw": {
+          "type": "string",
+          "enum": ["raw_only", "rendered_used", "mixed", "fixture", "raw_only_or_render_required"]
+        }
+      }
+    },
+    "sitemap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "known"],
+      "properties": {
+        "status": { "type": ["string", "null"] },
+        "known": { "type": "boolean" },
+        "url_count": { "type": ["integer", "null"], "minimum": 0 },
+        "error": { "type": ["string", "null"] },
+        "source_urls": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "lighthouse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider_status", "lab_vs_field", "inp_invented"],
+      "properties": {
+        "provider_status": { "type": ["string", "null"] },
+        "reason": { "type": ["string", "null"] },
+        "lab_vs_field": { "type": "string", "enum": ["lab", "field", "unavailable"] },
+        "field_cwv": { "type": "string" },
+        "inp_invented": { "type": "boolean" }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "working", "coverage", "browser_smoke"],
+      "properties": {
+        "status": { "type": ["string", "null"] },
+        "working": { "type": "boolean" },
+        "playwright_installed": { "type": ["boolean", "null"] },
+        "browser_present": { "type": ["boolean", "null"] },
+        "detail": { "type": ["string", "null"] },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["urls_requested", "urls_render_required", "urls_rendered", "urls_raw_only"],
+          "properties": {
+            "urls_requested": { "type": "integer", "minimum": 0 },
+            "urls_render_required": { "type": "integer", "minimum": 0 },
+            "urls_rendered": { "type": "integer", "minimum": 0 },
+            "urls_raw_only": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "browser_smoke": { "type": "string", "enum": ["deferred", "tested", "unavailable"] }
+      }
+    }
+  }
+}
