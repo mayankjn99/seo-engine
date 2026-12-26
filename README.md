@@ -45,6 +45,19 @@ seo-engine remote https://example.com/ --region Bengaluru --max-pages 3 --approv
 
 The existing local `analyze` command is unchanged. Hosted reports are structured evidence, not guaranteed SEO outcomes. For setup, limitations and the Cursor/Codex skill, see [hosted agent quickstart](docs/integration/HOSTED-AGENT.md). No separate LLM key or MCP server is required when a coding agent performs the final synthesis.
 
+### Free Jev SEO rule audit
+
+`POST /v1/jev-free-audit` is a separate authenticated operation. Send a public
+`url` and optional `max_pages` (1–5, default 3), using the same bearer token as
+`/v1/analyze`. This operation runs only the MIT-licensed Jev SEO page parser
+and deterministic rules over the server's bounded, robots-aware raw-HTML fetch.
+It does not call Jev, PageSpeed, DataForSEO or an LLM, and needs no provider key.
+The response includes page evidence, applicable findings and explicit unavailable
+checks. A `complete` status means the bounded sample was extracted; it does not
+mean the full site or all Jev rules were assessed. Unavailable probes are never
+counted as passing rules. The original Jev source revision and license are in
+`NOTICE` and `licenses/jev-seo-MIT.txt`.
+
 ## Compatibility
 
 | Surface | Status |

@@ -8,12 +8,15 @@ version = "0.1.0a1"
 description = "Fixture-first SEO/GEO engine CLI for public audit, extraction, gap, and opportunity reports."
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE", "NOTICE"]
+license-files = ["LICENSE", "NOTICE", "licenses/jev-seo-MIT.txt"]
 requires-python = ">=3.11"
 dependencies = [
   "jsonschema[format-nongpl]==4.26.0",
   "trafilatura==2.4.0",
   "extruct==0.18.0",
+  "requests>=2.32,<3",
+  "beautifulsoup4>=4.13,<5",
+  "lxml>=5,<7",
 ]
 
 [project.optional-dependencies]
@@ -38,7 +41,7 @@ seo-engine-server = "seo_engine.server:main"
 Homepage = "https://github.com/mayankjn99/seo-engine"
 
 [tool.setuptools.packages.find]
-include = ["seo_engine*"]
+include = ["seo_engine*", "jevseo*"]
 
 [tool.setuptools.package-data]
 seo_engine = ["resources/**/*"]

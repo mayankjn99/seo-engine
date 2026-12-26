@@ -25,3 +25,13 @@ Not installed in the A7 fixture path
 
 Fixture term extraction stubs embeddings. Live KeyBERT, Playwright render,
 and live Lighthouse remain untested.
+
+Jev SEO deterministic page parsing and rule checks (added 2026-12-26)
+- `jevseo/parse.py` and `jevseo/checks.py` are reused from
+  https://github.com/AgriciDaniel/jev-seo at commit
+  55a184a3b0d09565a4c84268f725a47784e62528 (MIT).
+- The upstream copyright and permission notice is in licenses/jev-seo-MIT.txt.
+- Only the page parser and deterministic rule definitions are included.
+  Upstream crawler, paid integrations, scoring, PDF and chart modules are not.
+- Hosted fetching remains in seo_engine.hosted_fetch so public requests retain
+  the existing DNS-pinned, robots-aware, bounded transport.
