@@ -1,6 +1,6 @@
 # Hosted SEO Engine — coding-agent quickstart
 
-P0 is a bounded public website analysis API and a lightweight CLI client. It uses the coding agent's existing local code context and reasoning. No separate LLM key, MCP server, client repository upload, or database is needed. The client does not implement fixes or publish content automatically.
+P0 is a bounded public website analysis API and a lightweight CLI client. It uses the coding agent's existing local code context and reasoning. No separate LLM key, client repository upload, or database is needed. The optional [local MCP adapter](LOCAL-MCP.md) now provides the same hosted operations through one coding-agent tool. The client does not implement fixes or publish content automatically.
 
 ## Install and configure once
 
@@ -40,4 +40,4 @@ Use [`skills/seo-engine-hosted/SKILL.md`](../../skills/seo-engine-hosted/SKILL.m
 
 > Run the hosted SEO Engine skill for my public website URL and target region. Fetch the bounded analysis after my approval. Compare the live evidence against this repository, and return a prioritized report with real file paths, evidence URLs and dates, proposed fixes, content opportunities and verification steps. Keep unsupported claims labeled and do not edit or deploy anything until I approve.
 
-The agent should use the native codebase inspection and reasoning already available in that session. Do not upload the repository, pass an LLM key to the engine, or configure MCP for P0. A standalone LLM-backed Markdown writer is outside this milestone. Source paths and code-specific findings come from the local coding agent, not the remote service.
+The agent should use the native codebase inspection and reasoning already available in that session. Do not upload the repository or pass an LLM key to the engine. The CLI skill works without MCP; the optional local adapter is documented separately. A standalone LLM-backed Markdown writer is outside this milestone. Source paths and code-specific findings come from the local coding agent, not the remote service.

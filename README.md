@@ -43,7 +43,7 @@ P0 adds bounded live public website analysis through an authenticated hosted API
 seo-engine remote https://example.com/ --region Bengaluru --max-pages 3 --approve-live-fetch
 ```
 
-The existing local `analyze` command is unchanged. Hosted reports are structured evidence, not guaranteed SEO outcomes. For setup, limitations and the Cursor/Codex skill, see [hosted agent quickstart](docs/integration/HOSTED-AGENT.md). No separate LLM key or MCP server is required when a coding agent performs the final synthesis.
+The existing local `analyze` command is unchanged. Hosted reports are structured evidence, not guaranteed SEO outcomes. For setup, limitations and the Cursor/Codex skill, see [hosted agent quickstart](docs/integration/HOSTED-AGENT.md). The optional [local MCP adapter](docs/integration/LOCAL-MCP.md) exposes the hosted operations as one coding-agent tool; no separate LLM key is required when the coding agent performs the final synthesis.
 
 ### Free Jev SEO rule audit
 

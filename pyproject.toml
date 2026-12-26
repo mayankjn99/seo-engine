@@ -32,10 +32,14 @@ server = [
   "uvicorn==0.58.0",
   "httpx==0.28.1",
 ]
+mcp = [
+  "mcp==2.4.1",
+]
 
 [project.scripts]
 seo-engine = "seo_engine.cli:main"
 seo-engine-server = "seo_engine.server:main"
+seo-engine-mcp = "seo_engine.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/mayankjn99/seo-engine"

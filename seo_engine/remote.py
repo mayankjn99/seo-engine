@@ -111,7 +111,7 @@ def _http_error(code: int) -> EngineError:
 
 
 def request_operation(payload: dict[str, Any], operation: str) -> dict[str, Any]:
-    if operation not in {"analyze", "seo-remediation", "content-packet", "verify-seo-fixes", "check-content-claims"}:
+    if operation not in {"analyze", "jev-free-audit", "seo-remediation", "content-packet", "verify-seo-fixes", "check-content-claims"}:
         raise ConfigError("Unsupported hosted operation")
     base = _url(os.environ.get(BASE_URL_ENV, DEFAULT_BASE_URL), origin=True)
     token = _token()
@@ -165,6 +165,17 @@ def request_remediation(payload: dict[str, Any]) -> dict[str, Any]:
             or report.get("status") not in {"complete", "partial", "unavailable"}
             or not isinstance(report.get("tasks"), list)):
         raise ToolFailure("SEO Engine did not return a valid remediation report")
+    return result
+
+
+def request_jev_free_audit(payload: dict[str, Any]) -> dict[str, Any]:
+    result = request_operation(payload, "jev-free-audit")
+    report = result.get("report") if isinstance(result, dict) else None
+    if (not isinstance(report, dict) or result.get("mode") != "live_public_keyless"
+            or result.get("synthetic") is not False or report.get("operation") != "jev_free_audit"
+            or report.get("status") not in {"complete", "partial", "unavailable"}
+            or not isinstance(report.get("findings"), list)):
+        raise ToolFailure("SEO Engine did not return a valid Jev free audit report")
     return result
 
 
