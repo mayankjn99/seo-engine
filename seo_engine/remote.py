@@ -52,6 +52,14 @@ def add_content_flags(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--approve-live-fetch", action="store_true")
 
 
+def add_verification_flags(parser: argparse.ArgumentParser) -> None:
+    from seo_engine.fix_verification import SUPPORTED_RULES
+    parser.add_argument("url", help="Public website URL to recheck")
+    parser.add_argument("--max-pages", type=int, choices=range(1, 6), default=3)
+    parser.add_argument("--rule", action="append", choices=sorted(SUPPORTED_RULES), required=True)
+    parser.add_argument("--approve-live-fetch", action="store_true")
+
+
 def _url(value: str, *, origin: bool = False) -> str:
     reason = "SEO_ENGINE_BASE_URL must be a trusted HTTPS origin" if origin else "Provide an HTTP(S) website URL without credentials, query or fragment"
     try:
@@ -96,7 +104,7 @@ def _http_error(code: int) -> EngineError:
 
 
 def request_operation(payload: dict[str, Any], operation: str) -> dict[str, Any]:
-    if operation not in {"analyze", "seo-remediation", "content-packet"}:
+    if operation not in {"analyze", "seo-remediation", "content-packet", "verify-seo-fixes"}:
         raise ConfigError("Unsupported hosted operation")
     base = _url(os.environ.get(BASE_URL_ENV, DEFAULT_BASE_URL), origin=True)
     token = _token()
@@ -163,6 +171,17 @@ def request_content_packet(payload: dict[str, Any]) -> dict[str, Any]:
             or not isinstance(report.get("draft_tasks"), list)
             or report.get("drafts_generated") is not False):
         raise ToolFailure("SEO Engine did not return a valid content evidence packet")
+    return result
+
+
+def request_fix_verification(payload: dict[str, Any]) -> dict[str, Any]:
+    result = request_operation(payload, "verify-seo-fixes")
+    report = result.get("report") if isinstance(result, dict) else None
+    if (not isinstance(report, dict) or result.get("mode") != "live_public_keyless"
+            or result.get("synthetic") is not False or report.get("operation") != "verify_seo_fixes"
+            or report.get("status") not in {"complete", "partial", "unavailable"}
+            or not isinstance(report.get("checks"), list)):
+        raise ToolFailure("SEO Engine did not return a valid fix verification report")
     return result
 
 
@@ -270,6 +289,17 @@ def dispatch_content(args: argparse.Namespace) -> int:
         raise ConfigError("Each --channel may be supplied only once")
     result = request_content_packet({"url": _url(args.url), "max_pages": args.max_pages,
                                      "channels": channels})
+    print(json.dumps(result, ensure_ascii=True, separators=(",", ":")))
+    return 4 if result["report"]["status"] == "unavailable" else 0
+
+
+def dispatch_verification(args: argparse.Namespace) -> int:
+    if not args.approve_live_fetch:
+        raise PolicyRefusal("Fix verification requires --approve-live-fetch and operator authorization")
+    if len(args.rule) > 8 or len(args.rule) != len(set(args.rule)):
+        raise ConfigError("Supply 1 to 8 distinct --rule values")
+    result = request_fix_verification({"url": _url(args.url), "max_pages": args.max_pages,
+                                       "checks": [{"rule_id": rule} for rule in args.rule]})
     print(json.dumps(result, ensure_ascii=True, separators=(",", ":")))
     return 4 if result["report"]["status"] == "unavailable" else 0
 

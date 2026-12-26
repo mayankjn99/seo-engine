@@ -33,7 +33,7 @@ from seo_engine.telemetry import approval_category, operation_span, session_scop
 from seo_engine.validate import validate_fixtures
 
 COMMANDS = [
-    "init", "analyze", "remote", "remediation", "content", "capabilities", "doctor",
+    "init", "analyze", "remote", "remediation", "content", "verify-fixes", "capabilities", "doctor",
     "inference",
     "discover",
     "fetch",
@@ -86,6 +86,10 @@ def _build_parser() -> argparse.ArgumentParser:
         if name == "content":
             from seo_engine.remote import add_content_flags
             add_content_flags(command)
+            continue
+        if name == "verify-fixes":
+            from seo_engine.remote import add_verification_flags
+            add_verification_flags(command)
             continue
         _add_global_flags(command)
         _add_command_flags(name, command)
@@ -162,6 +166,9 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "content":
         from seo_engine.remote import dispatch_content
         return dispatch_content(args)
+    if args.command == "verify-fixes":
+        from seo_engine.remote import dispatch_verification
+        return dispatch_verification(args)
     if args.command in {"capabilities", "doctor"}:
         print(json.dumps({"fixture_pipeline": "available", "live_analyze": "unavailable", "resume": "local packet results", "discovery": "fixture import", "authority": "fixture import", "inference": "local packet and deterministic fallback"}))
         return 0

@@ -22,6 +22,7 @@ from seo_engine.hosted_analysis import run_analysis, validate_input
 from seo_engine.jev_audit import run_jev_audit, validate_input as validate_jev_input
 from seo_engine.remediation import run_fix_plan
 from seo_engine.content_packet import run_content_packet, validate_input as validate_content_input
+from seo_engine.fix_verification import run_fix_verification, validate_input as validate_fix_verification_input
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -138,9 +139,9 @@ def create_app(token: str | None = None) -> Any:
             "version": ENGINE_VERSION,
             "mode": "live_public",
             "synthetic": False,
-            "operations": ["fixture-audit", "analyze", "jev-free-audit", "seo-remediation", "content-packet"],
+            "operations": ["fixture-audit", "analyze", "jev-free-audit", "seo-remediation", "content-packet", "verify-seo-fixes"],
             "live_fetch": True,
-            "operation_modes": {"fixture-audit": "fixture", "analyze": "live_public", "jev-free-audit": "live_public_keyless", "seo-remediation": "live_public_keyless", "content-packet": "live_public_content_evidence"},
+            "operation_modes": {"fixture-audit": "fixture", "analyze": "live_public", "jev-free-audit": "live_public_keyless", "seo-remediation": "live_public_keyless", "content-packet": "live_public_content_evidence", "verify-seo-fixes": "live_public_keyless"},
             "limitations": ["Bounded raw HTML sample of public IPv4 HTTP(S) sites.",
                             "Competitor URLs are supplied; no search provider, measured rankings, backlink index or live inference.",
                             "No codebase upload, client paths, arbitrary headers or credentials.",
@@ -397,6 +398,51 @@ def create_app(token: str | None = None) -> Any:
         except Exception:
             LOGGER.exception("content_packet_failed request_id=%s", request_id)
             return JSONResponse(status_code=500, content={"error": "engine_error", "request_id": request_id})
+
+    async def execute_checked_operation(request: Request, validator: Any, handler: Any, mode: str) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        request_id = request.state.request_id
+        try:
+            raw = await asyncio.wait_for(_read_limited_body(request), timeout=5)
+        except BodyLimitError:
+            return JSONResponse(status_code=413, content={"error": "payload_too_large", "request_id": request_id})
+        except TimeoutError:
+            return JSONResponse(status_code=408, content={"error": "request_timeout", "request_id": request_id})
+        try:
+            inputs = validator(json.loads(raw.decode("utf-8")))
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError) as exc:
+            message = str(exc) if isinstance(exc, ValueError) and not isinstance(exc, (UnicodeDecodeError, json.JSONDecodeError)) else "Invalid JSON input"
+            return JSONResponse(status_code=400, content={"error": "invalid_input", "message": message, "request_id": request_id})
+        if not slot.acquire(blocking=False):
+            return JSONResponse(status_code=429, content={"error": "busy", "request_id": request_id})
+        work = asyncio.create_task(asyncio.to_thread(handler, inputs))
+        def completed(task):
+            try:
+                task.exception()
+            except asyncio.CancelledError:
+                pass
+            finally:
+                slot.release()
+        work.add_done_callback(completed)
+        try:
+            report = await asyncio.wait_for(asyncio.shield(work), timeout=AUDIT_DEADLINE_SECONDS)
+            body = {"version": ENGINE_VERSION, "mode": mode, "synthetic": False,
+                    "request_id": request_id, "report": report}
+            if len(json.dumps(body).encode("utf-8")) > MAX_RESPONSE_BYTES:
+                return JSONResponse(status_code=500, content={"error": "response_too_large", "request_id": request_id})
+            return JSONResponse(content=body)
+        except TimeoutError:
+            return JSONResponse(status_code=504, content={"error": "deadline_exceeded", "request_id": request_id})
+        except Exception:
+            LOGGER.error("checked_operation_failed request_id=%s", request_id)
+            return JSONResponse(status_code=500, content={"error": "engine_error", "request_id": request_id})
+
+    @app.post("/v1/verify-seo-fixes")
+    async def verify_seo_fixes(request: Request) -> Any:
+        return await execute_checked_operation(request, validate_fix_verification_input,
+                                               run_fix_verification, "live_public_keyless")
 
     return app
 

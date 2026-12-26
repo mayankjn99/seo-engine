@@ -90,6 +90,19 @@ Run `seo-engine content <url> --channel article --channel reddit
 The agent must flag unconfirmed business claims and obtain human review before
 publication. A brief is an editorial topic hypothesis, not measured demand.
 
+### Fresh SEO fix verification
+
+`POST /v1/verify-seo-fixes` accepts a public `url`, `max_pages` (1–5) and 1–8
+supported rule checks. It re-runs only the bounded Jev page audit and reports
+`still_observed`, `not_observed_in_sample` or `unassessed` for each requested
+rule. It ignores caller claims that a fix succeeded. `complete` means the
+requested checks were assessed, not that they passed. A missing finding in a
+three-page sample is not proof of a site-wide fix or ranking gain.
+
+Coding agents can run `seo-engine verify-fixes <url> --rule canonical_missing
+--rule h1_missing --approve-live-fetch`. The supported rule list is shown by
+`seo-engine verify-fixes --help`.
+
 ## Compatibility
 
 | Surface | Status |
