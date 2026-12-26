@@ -58,6 +58,22 @@ mean the full site or all Jev rules were assessed. Unavailable probes are never
 counted as passing rules. The original Jev source revision and license are in
 `NOTICE` and `licenses/jev-seo-MIT.txt`.
 
+### SEO remediation tasks for coding agents
+
+`POST /v1/seo-remediation` accepts the same `url` and `max_pages` inputs as
+`/v1/jev-free-audit`. It runs the keyless page audit and returns fix tasks with
+observed URLs, rule evidence, source citations, code search hints and
+verification steps. It does not run `/v1/analyze`, generate content, upload a
+repository or edit website code. File paths require local code inspection, so
+each task starts as `needs_local_code_review`.
+
+An authorized coding agent can run `seo-engine remediation <url>
+--approve-live-fetch --format json` and follow
+[`skills/seo-engine-remediation/SKILL.md`](skills/seo-engine-remediation/SKILL.md)
+to inspect the local website repository, reject false positives, make targeted
+changes and run local checks. Client site deployment and publication remain
+separate decisions.
+
 ## Compatibility
 
 | Surface | Status |

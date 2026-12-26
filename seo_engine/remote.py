@@ -38,6 +38,13 @@ def add_flags(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--format", choices=("json", "markdown"), default="json", help="JSON includes all evidence; Markdown summarizes actions")
 
 
+def add_remediation_flags(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("url", help="Public website URL to audit for fix tasks")
+    parser.add_argument("--max-pages", type=int, choices=range(1, 6), default=3)
+    parser.add_argument("--approve-live-fetch", action="store_true")
+    parser.add_argument("--format", choices=("json", "markdown"), default="json")
+
+
 def _url(value: str, *, origin: bool = False) -> str:
     reason = "SEO_ENGINE_BASE_URL must be a trusted HTTPS origin" if origin else "Provide an HTTP(S) website URL without credentials, query or fragment"
     try:
@@ -73,7 +80,7 @@ def _http_error(code: int) -> EngineError:
     if code in {400, 413, 422}:
         return ConfigError(f"SEO Engine rejected the analysis input (HTTP {code}); check URL and limits")
     if code in {404, 405}:
-        return ProviderUnavailable("Hosted /v1/analyze is not available on this deployment")
+        return ProviderUnavailable("Requested hosted operation is not available on this deployment")
     if code == 429:
         return ProviderUnavailable("SEO Engine is busy (HTTP 429); retry manually later")
     if code in {408, 504}:
@@ -81,11 +88,13 @@ def _http_error(code: int) -> EngineError:
     return ToolFailure(f"SEO Engine analysis failed (HTTP {code})")
 
 
-def request_analysis(payload: dict[str, Any]) -> dict[str, Any]:
+def request_operation(payload: dict[str, Any], operation: str) -> dict[str, Any]:
+    if operation not in {"analyze", "seo-remediation"}:
+        raise ConfigError("Unsupported hosted operation")
     base = _url(os.environ.get(BASE_URL_ENV, DEFAULT_BASE_URL), origin=True)
     token = _token()
     req = urllib.request.Request(
-        f"{base}/v1/analyze",
+        f"{base}/v1/{operation}",
         data=json.dumps(payload).encode("utf-8"),
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json"},
         method="POST",
@@ -109,6 +118,11 @@ def request_analysis(payload: dict[str, Any]) -> dict[str, Any]:
     # Refuse unexpected credential reflection rather than echoing it in a report.
     if len(token) >= 8 and token in json.dumps(result, ensure_ascii=True):
         raise ToolFailure("SEO Engine response unexpectedly contains an API credential; report refused")
+    return result
+
+
+def request_analysis(payload: dict[str, Any]) -> dict[str, Any]:
+    result = request_operation(payload, "analyze")
     report = result.get("report") if isinstance(result, dict) else None
     if (
         not isinstance(report, dict)
@@ -118,6 +132,17 @@ def request_analysis(payload: dict[str, Any]) -> dict[str, Any]:
         or not isinstance(report.get("actions"), list)
     ):
         raise ToolFailure("SEO Engine did not return the expected live analysis report; fixture or malformed output refused")
+    return result
+
+
+def request_remediation(payload: dict[str, Any]) -> dict[str, Any]:
+    result = request_operation(payload, "seo-remediation")
+    report = result.get("report") if isinstance(result, dict) else None
+    if (not isinstance(report, dict) or result.get("mode") != "live_public_keyless"
+            or result.get("synthetic") is not False or report.get("operation") != "seo_remediation"
+            or report.get("status") not in {"complete", "partial", "unavailable"}
+            or not isinstance(report.get("tasks"), list)):
+        raise ToolFailure("SEO Engine did not return a valid remediation report")
     return result
 
 
@@ -192,6 +217,28 @@ def dispatch(args: argparse.Namespace) -> int:
         payload["business"] = args.business
     result = request_analysis(payload)
     print(markdown(result) if args.format == "markdown" else json.dumps(result, ensure_ascii=True, separators=(",", ":")))
+    return 4 if result["report"]["status"] == "unavailable" else 0
+
+
+def dispatch_remediation(args: argparse.Namespace) -> int:
+    if not args.approve_live_fetch:
+        raise PolicyRefusal("Hosted remediation requires --approve-live-fetch and operator authorization")
+    result = request_remediation({"url": _url(args.url), "max_pages": args.max_pages})
+    if args.format == "markdown":
+        report = result["report"]
+        lines = ["# SEO remediation tasks", "", f"Target: {_line(report.get('target'))}",
+                 f"Status: {_line(report.get('status'))}", ""]
+        for task in report["tasks"]:
+            lines.extend([f"## {_line(task.get('title'))}",
+                          f"- Rule: {_line(task.get('rule_id'))}",
+                          f"- Evidence: {_line(task.get('affected_urls'))}",
+                          f"- Proposed fix: {_line(task.get('proposed_fix'))}",
+                          f"- Find in code: {_line(task.get('code_search_hint'))}",
+                          f"- Verify: {_line(task.get('validation'))}", ""])
+        lines.extend(["## Limits", *[f"- {_line(x)}" for x in report.get("limitations", [])]])
+        print("\n".join(lines))
+    else:
+        print(json.dumps(result, ensure_ascii=True, separators=(",", ":")))
     return 4 if result["report"]["status"] == "unavailable" else 0
 
 
