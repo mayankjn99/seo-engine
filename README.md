@@ -74,6 +74,22 @@ to inspect the local website repository, reject false positives, make targeted
 changes and run local checks. Client site deployment and publication remain
 separate decisions.
 
+### Content evidence for coding-agent drafts
+
+`POST /v1/content-packet` is a separate authenticated operation. It accepts
+`url`, optional `max_pages` (1–5) and optional `channels` from `article`,
+`linkedin`, `reddit` and `instagram` (default: article). It fetches only the
+bounded public site sample, returns source-cited page briefs and marks thin or
+unavailable pages. It does not run the SEO audit, Jev rules, ranking providers
+or LLM inference. `drafts_generated: false` is intentional: the coding agent
+uses its own model access to write original drafts from this packet.
+
+Run `seo-engine content <url> --channel article --channel reddit
+--approve-live-fetch` and follow
+[`skills/seo-engine-content/SKILL.md`](skills/seo-engine-content/SKILL.md).
+The agent must flag unconfirmed business claims and obtain human review before
+publication. A brief is an editorial topic hypothesis, not measured demand.
+
 ## Compatibility
 
 | Surface | Status |
