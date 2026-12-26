@@ -42,7 +42,7 @@ class ApiTests(unittest.TestCase):
         ok = self.client.get("/v1/capabilities", headers=AUTH)
         self.assertEqual(ok.status_code, 200)
         body = ok.json()
-        self.assertEqual(body["operations"], ["fixture-audit", "analyze", "jev-free-audit", "seo-remediation", "content-packet", "verify-seo-fixes"])
+        self.assertEqual(body["operations"], ["fixture-audit", "analyze", "jev-free-audit", "seo-remediation", "content-packet", "verify-seo-fixes", "check-content-claims"])
         self.assertTrue(body["live_fetch"])
         self.assertFalse(body["synthetic"])
 

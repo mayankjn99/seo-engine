@@ -103,6 +103,21 @@ Coding agents can run `seo-engine verify-fixes <url> --rule canonical_missing
 --rule h1_missing --approve-live-fetch`. The supported rule list is shown by
 `seo-engine verify-fixes --help`.
 
+### Draft claim checking
+
+`POST /v1/check-content-claims` accepts a draft and 1–8 cited claims from up
+to three public pages on the target site. It re-fetches those pages through the
+same bounded, robots-aware transport, checks whether each exact evidence quote
+appears in extracted text, and flags draft numbers not mapped to supplied
+claims. A matching quote is not proof that the claim is true or that a
+paraphrase is supported. Every result remains `review_required`, and no content
+is published. The response does not echo the draft.
+
+The CLI can send a local JSON input file with `seo-engine check-claims --input
+draft-claims.json --approve-live-fetch --approve-draft-upload`. The second
+approval flag makes transmission of draft text to the trusted hosted service
+explicit. Keep secrets and private customer data out of the input file.
+
 ## Compatibility
 
 | Surface | Status |

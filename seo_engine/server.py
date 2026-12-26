@@ -23,6 +23,7 @@ from seo_engine.jev_audit import run_jev_audit, validate_input as validate_jev_i
 from seo_engine.remediation import run_fix_plan
 from seo_engine.content_packet import run_content_packet, validate_input as validate_content_input
 from seo_engine.fix_verification import run_fix_verification, validate_input as validate_fix_verification_input
+from seo_engine.claim_check import run_claim_check, validate_input as validate_claim_check_input
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -139,9 +140,9 @@ def create_app(token: str | None = None) -> Any:
             "version": ENGINE_VERSION,
             "mode": "live_public",
             "synthetic": False,
-            "operations": ["fixture-audit", "analyze", "jev-free-audit", "seo-remediation", "content-packet", "verify-seo-fixes"],
+            "operations": ["fixture-audit", "analyze", "jev-free-audit", "seo-remediation", "content-packet", "verify-seo-fixes", "check-content-claims"],
             "live_fetch": True,
-            "operation_modes": {"fixture-audit": "fixture", "analyze": "live_public", "jev-free-audit": "live_public_keyless", "seo-remediation": "live_public_keyless", "content-packet": "live_public_content_evidence", "verify-seo-fixes": "live_public_keyless"},
+            "operation_modes": {"fixture-audit": "fixture", "analyze": "live_public", "jev-free-audit": "live_public_keyless", "seo-remediation": "live_public_keyless", "content-packet": "live_public_content_evidence", "verify-seo-fixes": "live_public_keyless", "check-content-claims": "live_public_content_check"},
             "limitations": ["Bounded raw HTML sample of public IPv4 HTTP(S) sites.",
                             "Competitor URLs are supplied; no search provider, measured rankings, backlink index or live inference.",
                             "No codebase upload, client paths, arbitrary headers or credentials.",
@@ -443,6 +444,11 @@ def create_app(token: str | None = None) -> Any:
     async def verify_seo_fixes(request: Request) -> Any:
         return await execute_checked_operation(request, validate_fix_verification_input,
                                                run_fix_verification, "live_public_keyless")
+
+    @app.post("/v1/check-content-claims")
+    async def check_content_claims(request: Request) -> Any:
+        return await execute_checked_operation(request, validate_claim_check_input,
+                                               run_claim_check, "live_public_content_check")
 
     return app
 

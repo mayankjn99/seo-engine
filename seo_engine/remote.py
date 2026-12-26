@@ -10,6 +10,7 @@ import sys
 import urllib.error
 import urllib.request
 from typing import Any
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from seo_engine.errors import ConfigError, EngineError, PolicyRefusal, ProviderUnavailable, ToolFailure
@@ -60,6 +61,12 @@ def add_verification_flags(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--approve-live-fetch", action="store_true")
 
 
+def add_claim_check_flags(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--input", required=True, help="Local JSON file containing url, draft and cited claims")
+    parser.add_argument("--approve-live-fetch", action="store_true")
+    parser.add_argument("--approve-draft-upload", action="store_true", help="Authorize sending this draft to the trusted hosted service")
+
+
 def _url(value: str, *, origin: bool = False) -> str:
     reason = "SEO_ENGINE_BASE_URL must be a trusted HTTPS origin" if origin else "Provide an HTTP(S) website URL without credentials, query or fragment"
     try:
@@ -104,7 +111,7 @@ def _http_error(code: int) -> EngineError:
 
 
 def request_operation(payload: dict[str, Any], operation: str) -> dict[str, Any]:
-    if operation not in {"analyze", "seo-remediation", "content-packet", "verify-seo-fixes"}:
+    if operation not in {"analyze", "seo-remediation", "content-packet", "verify-seo-fixes", "check-content-claims"}:
         raise ConfigError("Unsupported hosted operation")
     base = _url(os.environ.get(BASE_URL_ENV, DEFAULT_BASE_URL), origin=True)
     token = _token()
@@ -182,6 +189,18 @@ def request_fix_verification(payload: dict[str, Any]) -> dict[str, Any]:
             or report.get("status") not in {"complete", "partial", "unavailable"}
             or not isinstance(report.get("checks"), list)):
         raise ToolFailure("SEO Engine did not return a valid fix verification report")
+    return result
+
+
+def request_claim_check(payload: dict[str, Any]) -> dict[str, Any]:
+    result = request_operation(payload, "check-content-claims")
+    report = result.get("report") if isinstance(result, dict) else None
+    if (not isinstance(report, dict) or result.get("mode") != "live_public_content_check"
+            or result.get("synthetic") is not False or report.get("operation") != "check_content_claims"
+            or report.get("status") not in {"complete", "partial", "unavailable"}
+            or not isinstance(report.get("claims"), list)
+            or report.get("review_required") is not True):
+        raise ToolFailure("SEO Engine did not return a valid claim check report")
     return result
 
 
@@ -300,6 +319,23 @@ def dispatch_verification(args: argparse.Namespace) -> int:
         raise ConfigError("Supply 1 to 8 distinct --rule values")
     result = request_fix_verification({"url": _url(args.url), "max_pages": args.max_pages,
                                        "checks": [{"rule_id": rule} for rule in args.rule]})
+    print(json.dumps(result, ensure_ascii=True, separators=(",", ":")))
+    return 4 if result["report"]["status"] == "unavailable" else 0
+
+
+def dispatch_claim_check(args: argparse.Namespace) -> int:
+    if not args.approve_live_fetch or not args.approve_draft_upload:
+        raise PolicyRefusal("Claim checking requires --approve-live-fetch and --approve-draft-upload")
+    try:
+        raw = Path(args.input).read_bytes()
+        if len(raw) > 16 * 1024:
+            raise ConfigError("Claim check input exceeds 16 KiB")
+        payload = json.loads(raw)
+    except (OSError, UnicodeError, ValueError):
+        raise ConfigError("Claim check input must be a readable JSON file") from None
+    if not isinstance(payload, dict):
+        raise ConfigError("Claim check input must be a JSON object")
+    result = request_claim_check(payload)
     print(json.dumps(result, ensure_ascii=True, separators=(",", ":")))
     return 4 if result["report"]["status"] == "unavailable" else 0
 
