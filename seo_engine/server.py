@@ -24,14 +24,16 @@ from seo_engine.remediation import run_fix_plan
 from seo_engine.content_packet import run_content_packet, validate_input as validate_content_input
 from seo_engine.fix_verification import run_fix_verification, validate_input as validate_fix_verification_input
 from seo_engine.claim_check import run_claim_check, validate_input as validate_claim_check_input
+from seo_engine.dashboard import ReviewStore, connection_status, run_preview, validate_run, DashboardInputError
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from seo_engine.paths import DEFAULT_FIXTURE_DIR
 
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 1024 * 1024
 AUDIT_DEADLINE_SECONDS = 30
+DASHBOARD_DEADLINE_SECONDS = 65
 TOKEN_ENV = "SEO_ENGINE_API_TOKEN"
 LOGGER = logging.getLogger("seo_engine.server")
 
@@ -101,6 +103,8 @@ def create_app(token: str | None = None) -> Any:
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     slot = threading.Lock()
+    reviews = ReviewStore()
+    ui_root = Path(__file__).parent / "ui"
 
     def authenticate(request: Request) -> JSONResponse | None:
         header = request.headers.get("authorization", "")
@@ -131,6 +135,105 @@ def create_app(token: str | None = None) -> Any:
     async def healthz() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/")
+    async def home() -> Any:
+        return RedirectResponse("/app", status_code=303)
+
+    @app.get("/app")
+    async def dashboard_page() -> Any:
+        return FileResponse(ui_root / "index.html", media_type="text/html", headers={
+            "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
+            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+        })
+
+    @app.get("/app/{asset}")
+    async def dashboard_asset(asset: str) -> Any:
+        if asset not in {"app.js", "style.css"}:
+            return JSONResponse(status_code=404, content={"error": "not_found"})
+        return FileResponse(ui_root / asset, media_type="text/javascript" if asset.endswith(".js") else "text/css",
+                            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @app.get("/v1/ui/config")
+    async def dashboard_config(request: Request) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        return {"opencode_configured": bool(os.environ.get("OPENCODE_BASE_URL") and os.environ.get("OPENCODE_PASSWORD")),
+                "byok_configured": True,
+                "page_limit": 1, "action_limit": 3, "ai_calls_per_run": 1,
+                "review_storage": "preview_memory_only", "request_id": request.state.request_id}
+
+    @app.get("/v1/ui/connection")
+    async def dashboard_connection(request: Request) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        status = await asyncio.to_thread(connection_status)
+        return {**status, "request_id": request.state.request_id}
+
+    @app.post("/v1/ui/run")
+    async def dashboard_run(request: Request) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        request_id = request.state.request_id
+        try:
+            raw = await asyncio.wait_for(_read_limited_body(request), timeout=5)
+        except BodyLimitError:
+            return JSONResponse(status_code=413, content={"error": "payload_too_large", "request_id": request_id})
+        except TimeoutError:
+            return JSONResponse(status_code=408, content={"error": "request_timeout", "request_id": request_id})
+        if len(raw) > 16 * 1024:
+            return JSONResponse(status_code=413, content={"error": "payload_too_large", "request_id": request_id})
+        try:
+            inputs = validate_run(json.loads(raw.decode("utf-8")))
+        except (UnicodeDecodeError, json.JSONDecodeError, DashboardInputError, RecursionError) as exc:
+            message = str(exc) if isinstance(exc, DashboardInputError) else "Invalid JSON input"
+            return JSONResponse(status_code=400, content={"error": "invalid_input", "message": message, "request_id": request_id})
+        if not slot.acquire(blocking=False):
+            return JSONResponse(status_code=429, content={"error": "busy", "request_id": request_id})
+        work = asyncio.create_task(asyncio.to_thread(run_preview, inputs))
+        def completed(task):
+            try:
+                task.exception()
+            except asyncio.CancelledError:
+                pass
+            finally:
+                slot.release()
+        work.add_done_callback(completed)
+        try:
+            result = await asyncio.wait_for(asyncio.shield(work), timeout=DASHBOARD_DEADLINE_SECONDS)
+            result["request_id"] = request_id
+            if len(json.dumps(result).encode("utf-8")) > MAX_RESPONSE_BYTES:
+                return JSONResponse(status_code=500, content={"error": "response_too_large", "request_id": request_id})
+            reviews.add(result["run_id"])
+            return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
+        except TimeoutError:
+            return JSONResponse(status_code=504, content={"error": "deadline_exceeded", "request_id": request_id})
+        except Exception:
+            LOGGER.error("dashboard_run_failed request_id=%s", request_id)
+            return JSONResponse(status_code=500, content={"error": "engine_error", "request_id": request_id})
+
+    @app.post("/v1/ui/review")
+    async def dashboard_review(request: Request) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        try:
+            raw = await _read_limited_body(request)
+            if len(raw) > 2048:
+                raise BodyLimitError
+            result = reviews.review(json.loads(raw.decode("utf-8")))
+        except BodyLimitError:
+            return JSONResponse(status_code=413, content={"error": "payload_too_large", "request_id": request.state.request_id})
+        except (UnicodeDecodeError, json.JSONDecodeError, DashboardInputError, RecursionError) as exc:
+            message = str(exc) if isinstance(exc, DashboardInputError) else "Invalid JSON input"
+            return JSONResponse(status_code=400, content={"error": "invalid_input", "message": message,
+                                                         "request_id": request.state.request_id})
+        return JSONResponse(content={"review": result, "request_id": request.state.request_id},
+                            headers={"Cache-Control": "no-store"})
+
     @app.get("/v1/capabilities")
     async def capabilities(request: Request) -> Any:
         denied = authenticate(request)
@@ -142,10 +245,12 @@ def create_app(token: str | None = None) -> Any:
             "synthetic": False,
             "operations": ["fixture-audit", "analyze", "jev-free-audit", "seo-remediation", "content-packet", "verify-seo-fixes", "check-content-claims"],
             "live_fetch": True,
+            "dashboard_path": "/app",
+            "dashboard_ai_configured": bool(os.environ.get("OPENCODE_BASE_URL") and os.environ.get("OPENCODE_PASSWORD")),
             "operation_modes": {"fixture-audit": "fixture", "analyze": "live_public", "jev-free-audit": "live_public_keyless", "seo-remediation": "live_public_keyless", "content-packet": "live_public_content_evidence", "verify-seo-fixes": "live_public_keyless", "check-content-claims": "live_public_content_check"},
             "limitations": ["Bounded raw HTML sample of public IPv4 HTTP(S) sites.",
                             "Competitor URLs are supplied; no search provider, measured rankings, backlink index or live inference.",
-                            "No codebase upload, client paths, arbitrary headers or credentials.",
+                            "No codebase upload, client paths, arbitrary headers or credentials in analysis operations.",
                             "Jev free audit uses only bounded raw-HTML page rules; no Jev judgments, PageSpeed or full-site probes."] ,
             "request_id": request.state.request_id,
         }

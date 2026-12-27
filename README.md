@@ -4,6 +4,10 @@ Reusable, evidence-driven SEO and GEO (Generative Engine Optimization) toolkit. 
 
 Gudswap (`https://www.gudswap.com/`) is the first later consumer. It is not a hardcoded dependency. Phase B belongs to a separate Gudswap workspace and stays unauthorized until a Phase B prompt is supplied.
 
+## Owner dashboard preview
+
+Open `/app` on the hosted Python server to run one bounded public-page remediation analysis, optionally request one AI explanation through an authorized OpenCode server or a one-time API key, and record a human review decision. The dashboard uses the existing `SEO_ENGINE_API_TOKEN` for owner access; it does not change customer code or publish content. See the [dashboard setup and test guide](docs/integration/OWNER-DASHBOARD.md).
+
 ## Install
 
 Python 3.11 or newer. Alpha package version: `0.1.0a1`. License: MIT.

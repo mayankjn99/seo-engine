@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>SEO Engine · Fieldwork</title>
+  <link rel="stylesheet" href="/app/style.css">
+  <script src="/app/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>SEO <strong>ENGINE</strong><small>FIELDWORK / PREVIEW</small></span></div>
+      <div class="side-caption">WORKSPACE</div>
+      <nav aria-label="Journey">
+        <a href="#setup" class="nav-item active"><span>01</span> Product setup</a>
+        <a href="#connection" class="nav-item"><span>02</span> AI connection</a>
+        <a href="#result" class="nav-item"><span>03</span> Analysis</a>
+        <a href="#review" class="nav-item"><span>04</span> Human review</a>
+      </nav>
+      <div class="side-bottom">
+        <div class="pulse"><span class="pulse-dot"></span> SINGLE-PAGE RUN</div>
+        <p>One public page. Up to three actions. At most one AI explanation.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="eyebrow">WORKSPACE / SEO READINESS</div><div class="top-actions"><span id="auth-state" class="status-chip">LOCKED</span><button id="lock-button" class="text-button" type="button" hidden>Lock</button></div></header>
+
+      <section class="hero">
+        <div class="hero-copy"><div class="overline"><span class="line"></span> THE FIRST COMPLETE JOURNEY</div><h1>From observation<br>to <em>action.</em></h1><p>Inspect a real public page, get evidence-linked fixes, ask your connected AI to explain them, and make the final call yourself.</p></div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-core"><span>SEO</span><small>01 / 01</small></div><div class="float-tag tag-one">EVIDENCE <b>✓</b></div><div class="float-tag tag-two">HUMAN REVIEW <b>✓</b></div></div>
+      </section>
+
+      <section id="unlock" class="card unlock-card" aria-labelledby="unlock-title">
+        <div class="section-icon">⌁</div><div class="card-body"><div class="card-heading"><div><div class="eyebrow">OWNER ACCESS</div><h2 id="unlock-title">Unlock this workspace</h2></div><span class="step-badge">ACCESS</span></div><p class="muted">Use the existing SEO Engine API token. It stays in this browser tab and is never included in an analysis report.</p><div class="inline-form"><label class="field grow"><span>Dashboard token</span><input id="owner-token" type="password" autocomplete="off" placeholder="Paste your SEO Engine token" spellcheck="false"></label><button id="unlock-button" class="button primary" type="button">Unlock workspace <span aria-hidden="true">↗</span></button></div><p id="unlock-message" class="form-message" role="status" aria-live="polite"></p></div>
+      </section>
+
+      <div id="workspace" hidden>
+        <section id="setup" class="card" aria-labelledby="setup-title"><div class="section-icon">◈</div><div class="card-body"><div class="card-heading"><div><div class="eyebrow">STEP 01 · PUBLIC INPUT</div><h2 id="setup-title">Tell us what to inspect</h2></div><span class="step-badge">PRODUCT</span></div><p class="muted">Only public information goes into this first run. No source code, private files or customer records are uploaded.</p>
+          <form id="run-form">
+            <div class="form-grid"><label class="field"><span>Product name <b>*</b></span><input id="product-name" maxlength="80" required placeholder="Your product or company"></label><label class="field"><span>Public website <b>*</b></span><input id="site-url" type="url" required placeholder="https://example.com/"></label></div>
+            <div class="form-grid"><label class="field"><span>Business description</span><textarea id="business" maxlength="500" rows="3" placeholder="What does this product do? Keep it public and factual."></textarea></label><label class="field"><span>Target region</span><input id="region" maxlength="80" placeholder="e.g. Bengaluru"><small>Optional. Helps the AI frame recommendations.</small></label></div>
+          </form>
+        </div></section>
+
+        <section id="connection" class="card" aria-labelledby="connection-title"><div class="section-icon">⟡</div><div class="card-body"><div class="card-heading"><div><div class="eyebrow">STEP 02 · MODEL CONNECTION</div><h2 id="connection-title">Choose your thinking partner</h2></div><span class="step-badge">AI</span></div>
+          <div class="provider-row"><div class="provider-glyph">✳</div><div class="provider-text"><strong>TARS · OpenCode</strong><span>Uses the account already signed in on your OpenCode server.</span></div><span id="connection-pill" class="pill neutral">NOT CHECKED</span></div>
+          <div class="provider-controls"><label class="field grow"><span>Connection for this run</span><select id="ai-mode"><option value="opencode">OpenCode subscription</option><option value="byok">One-time LLM API key</option><option value="off">No AI explanation</option></select></label><button id="check-connection" class="button secondary" type="button">Check connection</button></div>
+          <div id="byok-field" hidden><div class="form-grid"><label class="field"><span>One-time API key</span><input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="Used for this run only"><small>Never stored. Defaults to the OpenAI API; the server owner can configure another compatible endpoint.</small></label><label class="field"><span>Model ID</span><input id="ai-model" maxlength="100" autocomplete="off" placeholder="A model available to your key"><small>Required for the one-time key. Check your provider account.</small></label></div></div>
+          <p id="connection-message" class="form-message" role="status" aria-live="polite"></p>
+        </div></section>
+
+        <section class="card run-card" aria-labelledby="run-title"><div class="section-icon">↗</div><div class="card-body"><div class="card-heading"><div><div class="eyebrow">STEP 03 · BOUNDED RUN</div><h2 id="run-title">Start with one page</h2></div><span class="step-badge">RUN</span></div><p class="muted">The engine will fetch one public page and select up to three observed fix tasks. When AI is on, it receives only the short task summary.</p>
+          <label class="checkline"><input id="approve-fetch" type="checkbox"><span>I authorize one bounded, read-only fetch of this public website.</span></label>
+          <label class="checkline" id="ai-approval-line"><input id="approve-ai" type="checkbox"><span>I authorize sending the public finding summary and product details to my AI service.</span></label>
+          <label class="checkline" id="paid-approval-line" hidden><input id="approve-paid" type="checkbox"><span>I authorize one potentially billable API request using my one-time key.</span></label>
+          <div class="run-footer"><div class="budget"><strong>RUN BUDGET</strong><span>1 page <i>·</i> 3 actions <i>·</i> 1 AI request</span></div><button id="run-button" class="button primary large" type="submit" form="run-form">Run analysis <span aria-hidden="true">↗</span></button></div>
+          <p id="run-message" class="form-message" role="status" aria-live="polite"></p>
+        </div></section>
+
+        <section id="result" class="card result-card" aria-labelledby="result-title" hidden><div class="section-icon">▣</div><div class="card-body"><div class="card-heading"><div><div class="eyebrow">YOUR EVIDENCE</div><h2 id="result-title">What the page revealed</h2></div><span id="result-status" class="step-badge">RESULT</span></div><div id="result-meta" class="result-meta"></div><div id="task-list" class="task-list"></div><div class="ai-panel"><div class="ai-panel-head"><span class="ai-spark">✳</span><div><strong>AI explanation</strong><small>Interpretation · requires your review</small></div></div><p id="ai-text"></p><div id="ai-usage" class="usage"></div></div><details class="limits"><summary>Coverage & limitations</summary><div id="limit-list"></div></details></div></section>
+
+        <section id="review" class="card review-card" aria-labelledby="review-title" hidden><div class="section-icon">✓</div><div class="card-body"><div class="card-heading"><div><div class="eyebrow">STEP 04 · HUMAN CHECKPOINT</div><h2 id="review-title">Your decision</h2></div><span class="step-badge">REVIEW</span></div><p class="muted">Approval marks this report ready for a coding-agent handoff. It does not edit code, deploy changes or publish content.</p><label class="field"><span>Feedback or corrections</span><textarea id="review-feedback" maxlength="1000" rows="3" placeholder="What should the agent check or change before acting?"></textarea></label><div class="review-actions"><button id="approve-button" class="button primary" type="button">Approve for handoff</button><button id="changes-button" class="button secondary" type="button">Request changes</button><button id="download-button" class="text-button" type="button">Download report ↓</button></div><p id="review-message" class="form-message" role="status" aria-live="polite"></p><p class="fine-print">Preview review state lives in server memory and clears after a restart or redeploy. Download the report to keep a copy.</p></div></section>
+      </div>
+      <footer class="footer"><span>SEO ENGINE / PREVIEW</span><span>Evidence first. Human decision always.</span></footer>
+    </main>
+  </div>
+</body>
+</html>

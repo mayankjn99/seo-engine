@@ -1,0 +1,145 @@
+"""One-page owner journey, authorization and bounded inference regression tests."""
+
+from __future__ import annotations
+
+import json
+import os
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from seo_engine import dashboard
+from seo_engine.hosted_fetch import Response
+from seo_engine.server import create_app
+
+TOKEN = "dashboard-test-token"
+AUTH = {"Authorization": f"Bearer {TOKEN}"}
+URL = "https://example.com/"
+RUN = {"name": "Sample product", "url": URL, "business": "Public description", "region": "Bengaluru",
+       "ai_mode": "off", "approve_live_fetch": True, "approve_ai_send": False}
+
+
+def transport(url, *_):
+    if url.endswith("/robots.txt"):
+        return Response(404, {"content-type": "text/plain"}, "")
+    return Response(200, {"content-type": "text/html"},
+                    '<html lang="en"><head><title>Sample product</title><meta name="description" content="Public product page"></head>'
+                    '<body><main><h1>Sample product</h1><p>Useful public product information.</p></main></body></html>')
+
+
+class DashboardTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(create_app(TOKEN))
+
+    def test_page_assets_owner_unlock_and_no_ambient_api_access(self):
+        self.assertEqual(self.client.get("/").status_code, 200)
+        page = self.client.get("/app")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("From observation", page.text)
+        self.assertIn("script-src 'self'", page.headers["content-security-policy"])
+        self.assertIn("no-store", page.headers["cache-control"])
+        self.assertEqual(self.client.get("/app/app.js").status_code, 200)
+        self.assertEqual(self.client.get("/app/style.css").status_code, 200)
+        self.assertEqual(self.client.get("/app/unknown.js").status_code, 404)
+        self.assertEqual(self.client.get("/v1/ui/config").status_code, 401)
+        self.assertEqual(self.client.get("/v1/ui/config", headers=AUTH).status_code, 200)
+        self.assertEqual(self.client.post("/v1/ui/run", json=RUN).status_code, 401)
+        self.assertEqual(self.client.post("/v1/ui/review", json={}).status_code, 401)
+
+    def test_one_page_seo_run_then_human_review(self):
+        with patch("seo_engine.hosted_fetch._request", side_effect=transport), \
+             patch("seo_engine.hosted_fetch.MIN_HOST_DELAY", 0), \
+             patch("seo_engine.dashboard._opencode_generate") as ai:
+            response = self.client.post("/v1/ui/run", headers=AUTH, json=RUN)
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertEqual(result["analysis"]["coverage"]["max_pages"], 1)
+        self.assertEqual(result["analysis"]["coverage"]["attempted"], 1)
+        self.assertLessEqual(len(result["analysis"]["tasks"]), 3)
+        self.assertEqual(result["ai"]["status"], "skipped")
+        self.assertEqual(result["review"]["status"], "pending")
+        ai.assert_not_called()
+        review = self.client.post("/v1/ui/review", headers=AUTH, json={
+            "run_id": result["run_id"], "decision": "approved_for_handoff", "feedback": "Check the canonical route."})
+        self.assertEqual(review.status_code, 200, review.text)
+        self.assertEqual(review.json()["review"]["status"], "approved_for_handoff")
+        self.assertEqual(self.client.post("/v1/ui/review", headers=AUTH, json={
+            "run_id": "00000000-0000-0000-0000-000000000000", "decision": "needs_changes", "feedback": ""}).status_code, 400)
+
+    def test_rejected_inputs_cannot_fetch_or_send_credentials(self):
+        cases = [
+            {**RUN, "approve_live_fetch": False},
+            {**RUN, "url": "http://127.0.0.1/"},
+            {**RUN, "source_code": "secret"},
+            {**RUN, "ai_mode": ["opencode"]},
+            {**RUN, "ai_mode": "opencode", "approve_ai_send": False},
+            {**RUN, "ai_mode": "off", "ai_key": "secret"},
+            {**RUN, "ai_mode": "byok", "ai_key": "one-time-secret", "ai_model": "test-model", "approve_ai_send": True},
+            {**RUN, "name": "x" * 81},
+        ]
+        with patch("seo_engine.hosted_fetch._request") as fetch:
+            for payload in cases:
+                with self.subTest(keys=tuple(payload)):
+                    response = self.client.post("/v1/ui/run", headers=AUTH, json=payload)
+                    self.assertEqual(response.status_code, 400, response.text)
+            fetch.assert_not_called()
+
+    def test_connection_check_auth_only_and_no_model_call(self):
+        with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
+             patch("seo_engine.dashboard._request_json", return_value={"data": []}) as transport_mock:
+            response = self.client.get("/v1/ui/connection", headers=AUTH)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "connected")
+        self.assertEqual(transport_mock.call_count, 1)
+        self.assertEqual(transport_mock.call_args.args[0], "https://tars.example.com/api/session?limit=1")
+        self.assertEqual(transport_mock.call_args.kwargs["method"], "GET")
+        self.assertNotIn("private-password", response.text)
+
+    def test_opencode_one_transient_generation_and_review(self):
+        created = {"data": {"id": "ses_example", "model": {"providerID": "openai", "id": "test-model"}}}
+        generated = {"data": {"text": "Review the canonical URL.", "tokens": {"input": 80, "output": 12}, "cost": 0}}
+        def opencode(url, **kwargs):
+            if url.endswith("/api/session"):
+                self.assertEqual(kwargs["payload"]["permissions"], [{"action": "*", "resource": "*", "effect": "deny"}])
+                return created
+            self.assertEqual(url, "https://tars.example.com/api/session/ses_example/generate")
+            self.assertEqual(kwargs["payload"]["files"], [])
+            self.assertEqual(kwargs["payload"]["skills"], [])
+            self.assertLessEqual(len(kwargs["payload"]["prompt"]), dashboard.MAX_PROMPT_CHARS)
+            return generated
+        with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
+             patch("seo_engine.hosted_fetch._request", side_effect=transport), \
+             patch("seo_engine.hosted_fetch.MIN_HOST_DELAY", 0), \
+             patch("seo_engine.dashboard._request_json", side_effect=opencode) as calls:
+            response = self.client.post("/v1/ui/run", headers=AUTH, json={**RUN, "ai_mode": "opencode", "approve_ai_send": True})
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertEqual(result["ai"]["status"], "complete")
+        self.assertEqual(result["ai"]["text"], "Review the canonical URL.")
+        self.assertEqual(result["ai"]["usage"]["output"], 12)
+        self.assertEqual(calls.call_count, 2)
+        self.assertNotIn("private-password", response.text)
+
+    def test_provider_error_keeps_evidence_and_never_echoes_secret(self):
+        with patch("seo_engine.hosted_fetch._request", side_effect=transport), \
+             patch("seo_engine.hosted_fetch.MIN_HOST_DELAY", 0), \
+             patch("seo_engine.dashboard._opencode_generate", side_effect=dashboard.AIUnavailable("AI service rejected its configured authorization")):
+            response = self.client.post("/v1/ui/run", headers=AUTH, json={**RUN, "ai_mode": "opencode", "approve_ai_send": True})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["analysis"]["tasks"])
+        self.assertEqual(response.json()["ai"]["status"], "unavailable")
+
+    def test_byok_key_is_per_run_and_model_output_is_bounded(self):
+        with patch.dict(os.environ, {"SEO_ENGINE_BYOK_URL": "https://api.example.com/v1/chat/completions",
+                                     "SEO_ENGINE_BYOK_MODEL": "test-model"}), \
+             patch("seo_engine.dashboard._request_json", return_value={"choices": [{"message": {"content": "Good."}}], "usage": {"total_tokens": 9}}) as provider:
+            result = dashboard._byok_generate("Summarize.", "one-time-secret", "test-model")
+        self.assertEqual(result["text"], "Good.")
+        self.assertEqual(provider.call_args.kwargs["payload"]["max_completion_tokens"], 320)
+        self.assertEqual(provider.call_args.kwargs["auth"], "Bearer one-time-secret")
+        self.assertNotIn("one-time-secret", json.dumps(result))
+
+
+if __name__ == "__main__":
+    unittest.main()

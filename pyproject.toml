@@ -48,4 +48,4 @@ Homepage = "https://github.com/mayankjn99/seo-engine"
 include = ["seo_engine*", "jevseo*"]
 
 [tool.setuptools.package-data]
-seo_engine = ["resources/**/*"]
+seo_engine = ["resources/**/*", "ui/*"]
