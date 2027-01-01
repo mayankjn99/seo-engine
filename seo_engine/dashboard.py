@@ -118,10 +118,22 @@ def _request_json(url: str, *, method: str, auth: str, payload: dict[str, Any] |
             raw = response.read(max_bytes + 1)
     except urllib.error.HTTPError as exc:
         code = exc.code
+        error_name = ""
+        if code == 404:
+            try:
+                body = json.loads(exc.read(2048))
+                error = body.get("error", body) if isinstance(body, dict) else {}
+                name = error.get("name") if isinstance(error, dict) else None
+                if isinstance(name, str) and name in {
+                    "LocationNotFoundError", "IntegrationNotFoundError", "IntegrationAttemptNotFoundError"
+                }:
+                    error_name = f" ({name})"
+            except (ValueError, UnicodeError, OSError):
+                pass
         exc.close()
         if code in (401, 403):
             raise AIUnavailable("AI service rejected its configured authorization") from None
-        raise AIUnavailable(f"AI service returned HTTP {code}") from None
+        raise AIUnavailable(f"AI service returned HTTP {code}{error_name}") from None
     except (OSError, ValueError):
         raise AIUnavailable("AI service could not be reached") from None
     if len(raw) > max_bytes:

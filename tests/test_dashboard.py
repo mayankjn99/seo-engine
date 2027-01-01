@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -31,6 +33,23 @@ def transport(url, *_):
 class DashboardTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(create_app(TOKEN))
+
+    def test_upstream_404_reports_only_known_error_type(self):
+        for payload, expected in [
+            (b'{"error":{"name":"LocationNotFoundError","data":{"path":"/private"}}}',
+             "AI service returned HTTP 404 (LocationNotFoundError)"),
+            (b'{"error":{"name":"IntegrationNotFoundError"}}',
+             "AI service returned HTTP 404 (IntegrationNotFoundError)"),
+            (b'{"error":{"name":"secret=do-not-echo"}}', "AI service returned HTTP 404"),
+        ]:
+            error = urllib.error.HTTPError("https://tars.example.com/api/integration/openai", 404,
+                                           "Not Found", {}, io.BytesIO(payload))
+            with self.subTest(payload=payload), patch("seo_engine.dashboard.urllib.request.build_opener") as opener:
+                opener.return_value.open.side_effect = error
+                with self.assertRaises(dashboard.AIUnavailable) as caught:
+                    dashboard._request_json("https://tars.example.com/api/integration/openai",
+                                            method="GET", auth="Basic test")
+            self.assertEqual(str(caught.exception), expected)
 
     def test_page_assets_owner_unlock_and_no_ambient_api_access(self):
         self.assertEqual(self.client.get("/").status_code, 200)
