@@ -99,10 +99,14 @@ def run_jev_audit(inputs: dict, crawler: PublicCrawler | None = None) -> dict:
     home_rules = {"no_structured_data", "hsts_missing", "security_headers", "favicon_missing"}
     findings = [f for f in checks.run_checks(site)
                 if f["id"] in PAGE_RULES and (home_extracted or f["id"] not in home_rules)] if pages else []
-    # Expose compact page facts, not copied page text or full source HTML.
-    compact = [{k: p.get(k) for k in ("url", "status", "error", "robots_status", "fetched_at",
-                "title", "meta_description", "canonical", "h1", "word_count", "schema_types")}
-               for p in pages]
+    # Expose bounded public-page facts for a model or human reviewer, never full HTML.
+    compact = []
+    for p in pages:
+        item = {k: p.get(k) for k in ("url", "status", "error", "robots_status", "fetched_at",
+                                      "title", "meta_description", "canonical", "h1", "word_count", "schema_types")}
+        excerpt = p.get("text_excerpt")
+        item["text_excerpt"] = " ".join(excerpt.split())[:600] if isinstance(excerpt, str) else ""
+        compact.append(item)
     extracted = sum(p.get("word_count") is not None for p in pages)
     return {"status": "unavailable" if not extracted else "partial" if extracted < len(pages) else "complete",
             "operation": "jev_free_audit", "target": target, "collected_at": utc_now(),

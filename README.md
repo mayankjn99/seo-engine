@@ -6,7 +6,7 @@ Gudswap (`https://www.gudswap.com/`) is the first later consumer. It is not a ha
 
 ## Owner dashboard preview
 
-Open `/app` on the hosted Python server to run one bounded public-page remediation analysis, optionally request one AI explanation through an authorized OpenCode server or a one-time API key, and record a human review decision. The dashboard uses the existing `SEO_ENGINE_API_TOKEN` for owner access; it does not change customer code or publish content. See the [dashboard setup and test guide](docs/integration/OWNER-DASHBOARD.md).
+Open `/app` on the hosted Python server to run one bounded public-page remediation analysis, optionally add one keyless public web search in OpenCode mode, request one AI research note through an authorized OpenCode server or a one-time API key, and record a human review decision. The dashboard uses the existing `SEO_ENGINE_API_TOKEN` for owner access; it does not change customer code or publish content. Each report includes an evaluation trace and can be downloaded after human review. See the [dashboard setup and test guide](docs/integration/OWNER-DASHBOARD.md).
 
 ## Install
 

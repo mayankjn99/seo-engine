@@ -35,7 +35,7 @@ from seo_engine.paths import DEFAULT_FIXTURE_DIR
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 1024 * 1024
 AUDIT_DEADLINE_SECONDS = 30
-DASHBOARD_DEADLINE_SECONDS = 65
+DASHBOARD_DEADLINE_SECONDS = 80
 TOKEN_ENV = "SEO_ENGINE_API_TOKEN"
 LOGGER = logging.getLogger("seo_engine.server")
 
@@ -241,6 +241,13 @@ def create_app(token: str | None = None) -> Any:
             if len(json.dumps(result).encode("utf-8")) > MAX_RESPONSE_BYTES:
                 return JSONResponse(status_code=500, content={"error": "response_too_large", "request_id": request_id})
             reviews.add(result["run_id"])
+            LOGGER.info("preview_run run_id=%s prompt_version=%s prompt_sha256=%s audit_status=%s audit_requests=%s research_status=%s search_requests=%s results=%s ai_status=%s model=%s",
+                        result["run_id"], result["evaluation"]["prompt_version"],
+                        result["evaluation"]["prompt_sha256"], result["analysis"]["status"],
+                        result["evaluation"]["audit_requests"],
+                        result["research"]["status"], result["evaluation"]["web_search_requests"],
+                        result["evaluation"]["web_result_count"], result["ai"]["status"],
+                        result["ai"].get("model"))
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except TimeoutError:
             return JSONResponse(status_code=504, content={"error": "deadline_exceeded", "request_id": request_id})
@@ -257,13 +264,16 @@ def create_app(token: str | None = None) -> Any:
             raw = await _read_limited_body(request)
             if len(raw) > 2048:
                 raise BodyLimitError
-            result = reviews.review(json.loads(raw.decode("utf-8")))
+            review_payload = json.loads(raw.decode("utf-8"))
+            result = reviews.review(review_payload)
         except BodyLimitError:
             return JSONResponse(status_code=413, content={"error": "payload_too_large", "request_id": request.state.request_id})
         except (UnicodeDecodeError, json.JSONDecodeError, DashboardInputError, RecursionError) as exc:
             message = str(exc) if isinstance(exc, DashboardInputError) else "Invalid JSON input"
             return JSONResponse(status_code=400, content={"error": "invalid_input", "message": message,
                                                          "request_id": request.state.request_id})
+        LOGGER.info("preview_review run_id=%s verdict=%s feedback_length=%s",
+                    review_payload["run_id"], result["status"], len(result["feedback"]))
         return JSONResponse(content={"review": result, "request_id": request.state.request_id},
                             headers={"Cache-Control": "no-store"})
 

@@ -94,6 +94,7 @@ class DashboardTests(unittest.TestCase):
             {**RUN, "ai_mode": ["opencode"]},
             {**RUN, "ai_mode": "opencode", "approve_ai_send": False},
             {**RUN, "ai_mode": "off", "ai_key": "secret"},
+            {**RUN, "include_web_research": True},
             {**RUN, "ai_mode": "byok", "ai_key": "one-time-secret", "ai_model": "test-model", "approve_ai_send": True},
             {**RUN, "name": "x" * 81},
         ]
@@ -103,6 +104,49 @@ class DashboardTests(unittest.TestCase):
                     response = self.client.post("/v1/ui/run", headers=AUTH, json=payload)
                     self.assertEqual(response.status_code, 400, response.text)
             fetch.assert_not_called()
+
+    def test_one_keyless_web_search_enriches_ai_prompt_and_eval_trace(self):
+        responses = [
+            {"data": {"connections": []}},
+            {"data": {"providerID": "tinyfish", "results": [
+                {"url": "https://rival.example.org/guide", "title": "Repair guide",
+                 "content": "A public page about mending textiles."},
+                {"url": "http://127.0.0.1/private", "title": "Private", "content": "Do not show"},
+            ]}},
+        ]
+        payload = {**RUN, "ai_mode": "opencode", "opencode_model": "test-model",
+                   "approve_ai_send": True, "include_web_research": True}
+        with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
+             patch("seo_engine.hosted_fetch._request", side_effect=transport), \
+             patch("seo_engine.hosted_fetch.MIN_HOST_DELAY", 0), \
+             patch("seo_engine.dashboard._request_json", side_effect=responses) as provider, \
+             patch("seo_engine.dashboard._opencode_generate", return_value={"status": "complete", "text": "Specific note",
+                                                                    "model": {"providerID": "openai", "id": "test-model"}}) as ai:
+            report = self.client.post("/v1/ui/run", headers=AUTH, json=payload).json()
+        self.assertEqual(report["research"]["status"], "complete")
+        self.assertEqual(report["research"]["requests_used"], 1)
+        self.assertEqual(len(report["research"]["results"]), 1)
+        self.assertEqual(report["research"]["results"][0]["verification"], "search_result_not_fetched")
+        self.assertEqual(provider.call_count, 2)
+        self.assertEqual(provider.call_args.args[0], "https://tars.example.com/api/websearch")
+        self.assertEqual(provider.call_args.kwargs["payload"]["providerID"], "tinyfish")
+        self.assertIn("https://rival.example.org/guide", ai.call_args.args[0])
+        self.assertIn("Sample product", ai.call_args.args[0])
+        self.assertIn("Useful public product information", ai.call_args.args[0])
+        self.assertNotIn("http://127.0.0.1", ai.call_args.args[0])
+        self.assertEqual(report["evaluation"]["web_search_requests"], 1)
+        self.assertEqual(len(report["evaluation"]["prompt_sha256"]), 64)
+        self.assertEqual(report["evaluation"]["human_verdict"], "pending")
+        self.assertNotIn("private-password", json.dumps(report))
+
+    def test_web_search_refuses_configured_tinyfish_credential(self):
+        with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
+             patch("seo_engine.dashboard._request_json", return_value={"data": {"connections": [{"method": "key"}]}}) as provider:
+            research = dashboard._web_research({"name": "Sample", "business": "Sample product", "region": "Bengaluru"})
+        self.assertEqual(research["status"], "unavailable")
+        self.assertEqual(research["requests_used"], 0)
+        self.assertEqual(provider.call_count, 1)
+        self.assertIn("Keyless", research["message"])
 
     def test_connection_check_auth_only_and_no_model_call(self):
         with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \

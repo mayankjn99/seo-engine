@@ -58,7 +58,7 @@ def build_fix_plan(audit: dict) -> dict:
             "status_meaning": "Audit sample processed; no website fixes have been applied.",
             "fix_status": "not_applied", "audit_status": audit["status"],
             "target": audit["target"], "collected_at": audit["collected_at"],
-            "audit_coverage": audit["coverage"], "tasks": tasks,
+            "audit_coverage": audit["coverage"], "page_evidence": audit["pages"], "tasks": tasks,
             "audit_unavailable": audit["unavailable"],
             "limitations": ["The server reads public pages only; source paths and patches require a coding agent in the authorized local repository.",
                             "A finding is not proof that a code change is needed; compare raw and rendered output and inspect existing code.",

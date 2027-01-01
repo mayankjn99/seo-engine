@@ -39,6 +39,7 @@ function lock() {
   $("lock-button").hidden = true;
   $("auth-state").textContent = "LOCKED";
   $("auth-state").classList.remove("ready");
+  $("start-signin").hidden = false;
 }
 
 async function unlock() {
@@ -78,6 +79,8 @@ function updateMode() {
   $("opencode-field").hidden = mode !== "opencode";
   $("byok-field").hidden = mode !== "byok";
   $("ai-approval-line").hidden = mode === "off";
+  $("research-line").hidden = mode !== "opencode";
+  if (mode !== "opencode") $("include-web-research").checked = false;
   $("paid-approval-line").hidden = mode !== "byok";
   $("check-connection").disabled = mode !== "opencode";
   if (mode === "off") $("approve-ai").checked = false;
@@ -103,8 +106,11 @@ async function checkConnection() {
       modelSelect.append(option);
     }
     modelSelect.disabled = !status.models?.length;
+    $("start-signin").hidden = status.status === "connected";
+    if (status.status === "connected") $("signin-flow").hidden = true;
     if ([...modelSelect.options].some((option) => option.value === previous)) modelSelect.value = previous;
   } catch (error) {
+    $("start-signin").hidden = false;
     $("connection-pill").textContent = "UNAVAILABLE";
     $("connection-pill").className = "pill bad";
     say("connection-message", error.message, "error");
@@ -188,6 +194,21 @@ function renderReport(report) {
     article.append(make("div", "task-validation", `VERIFY  ${task.validation || "Recheck the affected page."}`));
     list.append(article);
   }
+  const research = report.research || {};
+  $("research-results").hidden = research.status === "not_requested";
+  const researchList = $("research-list");
+  researchList.replaceChildren();
+  if (research.status === "unavailable") researchList.append(make("p", "fine-print", research.message || "Web search was unavailable."));
+  if (research.status === "no_results") researchList.append(make("p", "fine-print", "The one web search returned no usable results."));
+  for (const row of research.results || []) {
+    const item = make("p", "fine-print");
+    const link = make("a", "", row.title || row.url);
+    link.href = row.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    item.append(link, document.createTextNode(` — ${row.snippet || "No snippet"}`));
+    researchList.append(item);
+  }
   const ai = report.ai || {};
   $("ai-text").textContent = ai.status === "complete" ? ai.text : ai.message || "No AI explanation was requested.";
   const usage = ai.usage || {};
@@ -215,6 +236,7 @@ async function run(event) {
     ai_mode: mode,
     approve_live_fetch: $("approve-fetch").checked,
     approve_ai_send: mode !== "off" && $("approve-ai").checked,
+    include_web_research: mode === "opencode" && $("include-web-research").checked,
   };
   if (mode === "byok") {
     payload.ai_key = $("ai-key").value;
@@ -258,6 +280,7 @@ async function review(decision) {
   try {
     const data = await api("/v1/ui/review", { method: "POST", body: JSON.stringify({ run_id: currentReport.run_id, decision, feedback }) });
     currentReport.review = data.review;
+    if (currentReport.evaluation) currentReport.evaluation.human_verdict = data.review.status;
     say("review-message", decision === "approved_for_handoff" ? "Approved for handoff. No code or content was changed." : "Changes requested. Your feedback is attached to this preview run.", "good");
   } catch (error) {
     say("review-message", error.message, "error");
