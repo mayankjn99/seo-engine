@@ -87,22 +87,34 @@ class DashboardTests(unittest.TestCase):
 
     def test_connection_check_auth_only_and_no_model_call(self):
         with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
-             patch("seo_engine.dashboard._request_json", return_value={"data": []}) as transport_mock:
+             patch("seo_engine.dashboard._request_json", side_effect=[{"data": []}, {"data": {"connections": []}}]) as transport_mock:
             response = self.client.get("/v1/ui/connection", headers=AUTH)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], "connected")
-        self.assertEqual(transport_mock.call_count, 1)
-        self.assertEqual(transport_mock.call_args.args[0], "https://tars.example.com/api/session?limit=1")
-        self.assertEqual(transport_mock.call_args.kwargs["method"], "GET")
+        self.assertEqual(response.json()["status"], "sign_in_required")
+        self.assertEqual(response.json()["models"], [])
+        self.assertEqual(transport_mock.call_count, 2)
+        self.assertEqual([call.args[0] for call in transport_mock.call_args_list], [
+            "https://tars.example.com/api/session?limit=1", "https://tars.example.com/api/integration/openai"])
+        self.assertTrue(all(call.kwargs["method"] == "GET" for call in transport_mock.call_args_list))
         self.assertNotIn("private-password", response.text)
 
     def test_opencode_one_transient_generation_and_review(self):
         created = {"data": {"id": "ses_example", "model": {"providerID": "openai", "id": "test-model"}}}
         generated = {"data": {"text": "Review the canonical URL.", "tokens": {"input": 80, "output": 12}, "cost": 0}}
         def opencode(url, **kwargs):
+            if url.endswith("/api/integration/openai"):
+                return {"data": {"connections": [{"type": "credential", "method": "oauth"}]}}
+            if url.endswith("/api/model"):
+                return {"data": [{"providerID": "openai", "id": "test-model", "name": "Test model",
+                                  "settings": {"apiKey": "must-not-leak"}}]}
             if url.endswith("/api/session"):
                 self.assertEqual(kwargs["payload"]["permissions"], [{"action": "*", "resource": "*", "effect": "deny"}])
                 return created
+            if url.endswith("/api/session/ses_example/model"):
+                self.assertEqual(kwargs["payload"]["model"], {"providerID": "openai", "id": "test-model"})
+                return {}
+            if url.endswith("/api/session/ses_example"):
+                return {"data": {"id": "ses_example", "model": {"providerID": "openai", "id": "test-model"}}}
             self.assertEqual(url, "https://tars.example.com/api/session/ses_example/generate")
             self.assertEqual(kwargs["payload"]["files"], [])
             self.assertEqual(kwargs["payload"]["skills"], [])
@@ -112,14 +124,69 @@ class DashboardTests(unittest.TestCase):
              patch("seo_engine.hosted_fetch._request", side_effect=transport), \
              patch("seo_engine.hosted_fetch.MIN_HOST_DELAY", 0), \
              patch("seo_engine.dashboard._request_json", side_effect=opencode) as calls:
-            response = self.client.post("/v1/ui/run", headers=AUTH, json={**RUN, "ai_mode": "opencode", "approve_ai_send": True})
+            response = self.client.post("/v1/ui/run", headers=AUTH, json={**RUN, "ai_mode": "opencode",
+                                                                    "opencode_model": "test-model", "approve_ai_send": True})
         self.assertEqual(response.status_code, 200, response.text)
         result = response.json()
         self.assertEqual(result["ai"]["status"], "complete")
         self.assertEqual(result["ai"]["text"], "Review the canonical URL.")
         self.assertEqual(result["ai"]["usage"]["output"], 12)
-        self.assertEqual(calls.call_count, 2)
+        self.assertEqual(result["ai"]["model"], {"providerID": "openai", "id": "test-model"})
+        self.assertEqual(calls.call_count, 6)
         self.assertNotIn("private-password", response.text)
+        self.assertNotIn("must-not-leak", response.text)
+
+    def test_device_signin_requires_owner_and_returns_only_safe_authorization_fields(self):
+        def opencode(url, **kwargs):
+            if url.endswith("/api/integration/openai"):
+                return {"data": {"methods": [{"id": "chatgpt-headless", "type": "oauth"}]}}
+            if url.endswith("/connect/oauth"):
+                self.assertEqual(kwargs["payload"], {"methodID": "chatgpt-headless"})
+                return {"data": {"attemptID": "attempt_1", "mode": "auto", "url": "https://auth.openai.com/codex/device",
+                                 "instructions": "Enter code ABCD", "secret": "do-not-return"}}
+            if url.endswith("/attempt_1"):
+                return {"data": {"status": "connected", "secret": "do-not-return"}}
+            raise AssertionError(url)
+        with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
+             patch("seo_engine.dashboard._request_json", side_effect=opencode):
+            self.assertEqual(self.client.post("/v1/ui/opencode/signin").status_code, 401)
+            start = self.client.post("/v1/ui/opencode/signin", headers=AUTH)
+            self.assertEqual(start.status_code, 200, start.text)
+            self.assertEqual(start.json()["attempt_id"], "attempt_1")
+            self.assertNotIn("do-not-return", start.text)
+            self.assertEqual(self.client.get("/v1/ui/opencode/signin/other", headers=AUTH).status_code, 404)
+            status = self.client.get("/v1/ui/opencode/signin/attempt_1", headers=AUTH)
+            self.assertEqual(status.json()["status"], "connected")
+            self.assertNotIn("do-not-return", status.text)
+
+    def test_device_signin_rejects_untrusted_authorization_url(self):
+        with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
+             patch("seo_engine.dashboard._request_json", side_effect=[
+                 {"data": {"methods": [{"id": "chatgpt-headless", "type": "oauth"}]}},
+                 {"data": {"attemptID": "attempt_2", "mode": "auto", "url": "https://example.com/codex/device",
+                           "instructions": "Enter code"}},
+             ]):
+            response = self.client.post("/v1/ui/opencode/signin", headers=AUTH)
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn("https://example.com", response.text)
+
+    def test_unconfirmed_model_never_reaches_generation(self):
+        def opencode(url, **kwargs):
+            if url.endswith("/api/integration/openai"):
+                return {"data": {"connections": [{"type": "credential", "method": "oauth"}]}}
+            if url.endswith("/api/model"):
+                return {"data": [{"providerID": "openai", "id": "test-model"}]}
+            if url.endswith("/api/session"):
+                return {"data": {"id": "ses_test"}}
+            if url.endswith("/api/session/ses_test/model"):
+                return {}
+            if url.endswith("/api/session/ses_test"):
+                return {"data": {"model": {"providerID": "openai", "id": "different-model"}}}
+            raise AssertionError("Generation must not be called")
+        with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
+             patch("seo_engine.dashboard._request_json", side_effect=opencode):
+            with self.assertRaisesRegex(dashboard.AIUnavailable, "did not confirm"):
+                dashboard._opencode_generate("One bounded summary", "test-model")
 
     def test_provider_error_keeps_evidence_and_never_echoes_secret(self):
         with patch("seo_engine.hosted_fetch._request", side_effect=transport), \

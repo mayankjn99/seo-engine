@@ -5,7 +5,9 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import threading
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -45,7 +47,7 @@ def _small_text(value: Any, name: str, maximum: int, *, required: bool = False) 
 
 
 def validate_run(payload: Any) -> dict[str, Any]:
-    allowed = {"name", "url", "business", "region", "ai_mode", "ai_key", "ai_model", "approve_live_fetch", "approve_ai_send", "approve_paid_api"}
+    allowed = {"name", "url", "business", "region", "ai_mode", "ai_key", "ai_model", "opencode_model", "approve_live_fetch", "approve_ai_send", "approve_paid_api"}
     if type(payload) is not dict or set(payload) - allowed:
         raise DashboardInputError("Unsupported run input")
     if payload.get("approve_live_fetch") is not True:
@@ -62,6 +64,13 @@ def validate_run(payload: Any) -> dict[str, Any]:
         raise DashboardInputError("Choose a supported AI connection")
     ai_key = payload.get("ai_key", "")
     ai_model = payload.get("ai_model", "")
+    opencode_model = payload.get("opencode_model", "")
+    if ai_mode == "opencode":
+        opencode_model = _small_text(opencode_model, "OpenCode model", 100)
+        if opencode_model and not re.fullmatch(r"[A-Za-z0-9._:/-]+", opencode_model):
+            raise DashboardInputError("OpenCode model has invalid characters")
+    elif opencode_model:
+        raise DashboardInputError("OpenCode model is accepted only in OpenCode mode")
     if ai_mode == "byok":
         ai_key = _small_text(ai_key, "One-time AI key", 4096, required=True)
         if any(not 33 <= ord(c) <= 126 for c in ai_key):
@@ -78,7 +87,7 @@ def validate_run(payload: Any) -> dict[str, Any]:
     if ai_mode == "off" and payload.get("approve_ai_send") is True:
         raise DashboardInputError("AI sharing approval must be off when AI is off")
     return {"name": name, "url": url, "business": business, "region": region,
-            "ai_mode": ai_mode, "ai_key": ai_key, "ai_model": ai_model}
+            "ai_mode": ai_mode, "ai_key": ai_key, "ai_model": ai_model, "opencode_model": opencode_model}
 
 
 def _https_url(value: str, *, origin: bool) -> str:
@@ -95,16 +104,18 @@ def _https_url(value: str, *, origin: bool) -> str:
 
 
 def _request_json(url: str, *, method: str, auth: str, payload: dict[str, Any] | None = None,
-                  timeout: int = AI_TIMEOUT_SECONDS) -> dict[str, Any]:
+                  timeout: int = AI_TIMEOUT_SECONDS, max_bytes: int = MAX_AI_RESPONSE_BYTES) -> dict[str, Any]:
     data = json.dumps(payload, ensure_ascii=True, separators=(",", ":")).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(url, data=data, method=method, headers={
         "Authorization": auth, "Accept": "application/json", "Content-Type": "application/json",
     })
     try:
         with urllib.request.build_opener(_NoRedirect()).open(request, timeout=timeout) as response:
+            if response.status == 204:
+                return {}
             if response.status != 200 and not (method == "POST" and response.status == 201):
                 raise AIUnavailable(f"AI service returned HTTP {response.status}")
-            raw = response.read(MAX_AI_RESPONSE_BYTES + 1)
+            raw = response.read(max_bytes + 1)
     except urllib.error.HTTPError as exc:
         code = exc.code
         exc.close()
@@ -113,7 +124,7 @@ def _request_json(url: str, *, method: str, auth: str, payload: dict[str, Any] |
         raise AIUnavailable(f"AI service returned HTTP {code}") from None
     except (OSError, ValueError):
         raise AIUnavailable("AI service could not be reached") from None
-    if len(raw) > MAX_AI_RESPONSE_BYTES:
+    if len(raw) > max_bytes:
         raise AIUnavailable("AI service response was too large")
     try:
         result = json.loads(raw)
@@ -143,9 +154,104 @@ def connection_status() -> dict[str, Any]:
         result = _request_json(f"{base}/api/session?limit=1", method="GET", auth=auth, timeout=8)
         if not isinstance(result.get("data"), list):
             raise AIUnavailable("OpenCode returned an unexpected session response")
-        return {"status": "connected", "message": "OpenCode server authentication works; model sign-in is checked on the first run."}
+        models = opencode_models()
+        return {"status": "connected" if models else "sign_in_required", "models": models,
+                "message": ("OpenCode is signed in; choose a model for one analysis." if models else
+                            "OpenCode server access works. Sign in with ChatGPT to enable AI analysis.")}
     except AIUnavailable as exc:
         return {"status": "unavailable", "message": str(exc)}
+
+
+def _unwrap_data(result: dict[str, Any]) -> Any:
+    return result.get("data", result)
+
+
+def opencode_models() -> list[dict[str, str]]:
+    """Return only public model labels, never OpenCode's resolved credential fields."""
+    base, auth = _opencode_auth()
+    info = _unwrap_data(_request_json(f"{base}/api/integration/openai", method="GET", auth=auth))
+    connections = info.get("connections") if isinstance(info, dict) else None
+    if not isinstance(connections, list) or not any(
+        isinstance(c, dict) and c.get("method") == "oauth" and
+        not (isinstance(c.get("status"), dict) and c["status"].get("status") == "needs_auth")
+        for c in connections
+    ):
+        return []
+    result = _request_json(f"{base}/api/model", method="GET", auth=auth, timeout=12, max_bytes=512 * 1024)
+    data = _unwrap_data(result)
+    if not isinstance(data, list):
+        raise AIUnavailable("OpenCode returned an unexpected model list")
+    models: list[dict[str, str]] = []
+    for item in data:
+        if not isinstance(item, dict) or item.get("providerID") != "openai" or item.get("enabled") is False:
+            continue
+        model_id = item.get("id")
+        name = item.get("name")
+        if (isinstance(model_id, str) and 0 < len(model_id) <= 100 and
+                re.fullmatch(r"[A-Za-z0-9._:/-]+", model_id)):
+            models.append({"id": model_id, "name": name[:100] if isinstance(name, str) else model_id})
+        if len(models) >= 40:
+            break
+    return models
+
+
+def start_opencode_signin() -> dict[str, str]:
+    """Begin OpenCode's remote-safe Codex device-code OAuth method."""
+    base, auth = _opencode_auth()
+    info = _unwrap_data(_request_json(f"{base}/api/integration/openai", method="GET", auth=auth))
+    methods = info.get("methods") if isinstance(info, dict) else None
+    if not isinstance(methods, list) or not any(isinstance(m, dict) and m.get("id") == "chatgpt-headless" and
+                                                  m.get("type") == "oauth" for m in methods):
+        raise AIUnavailable("OpenCode does not offer Codex device-code sign-in")
+    attempt = _unwrap_data(_request_json(f"{base}/api/integration/openai/connect/oauth", method="POST", auth=auth,
+                                         payload={"methodID": "chatgpt-headless"}))
+    if not isinstance(attempt, dict):
+        raise AIUnavailable("OpenCode returned an invalid sign-in attempt")
+    attempt_id, url, instructions = attempt.get("attemptID"), attempt.get("url"), attempt.get("instructions")
+    if (not isinstance(attempt_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", attempt_id) or
+            attempt.get("mode") != "auto" or not isinstance(url, str) or not isinstance(instructions, str) or
+            len(instructions) > 500):
+        raise AIUnavailable("OpenCode returned an invalid sign-in attempt")
+    try:
+        parsed = urlsplit(url)
+        trusted = (parsed.scheme == "https" and parsed.hostname == "auth.openai.com" and
+                   parsed.port in (None, 443) and parsed.path == "/codex/device" and
+                   not parsed.username and not parsed.password and not parsed.fragment)
+    except ValueError:
+        trusted = False
+    if not trusted:
+        raise AIUnavailable("OpenCode returned an untrusted sign-in URL")
+    return {"attempt_id": attempt_id, "url": url, "instructions": instructions[:500]}
+
+
+def opencode_signin_status(attempt_id: str) -> dict[str, str]:
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", attempt_id):
+        raise DashboardInputError("Invalid sign-in attempt")
+    base, auth = _opencode_auth()
+    result = _unwrap_data(_request_json(f"{base}/api/integration/openai/connect/oauth/{attempt_id}",
+                                        method="GET", auth=auth, timeout=8))
+    if not isinstance(result, dict):
+        raise AIUnavailable("OpenCode returned an invalid sign-in status")
+    status = result.get("status")
+    if status not in {"pending", "connected", "complete", "failed", "error", "expired", "cancelled"}:
+        raise AIUnavailable("OpenCode returned an unknown sign-in status")
+    return {"status": "connected" if status in {"connected", "complete"} else status}
+
+
+class SigninAttempts:
+    """Keep only the current device-code attempt for this preview process."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._attempt: tuple[str, float] | None = None
+
+    def set(self, attempt_id: str) -> None:
+        with self._lock:
+            self._attempt = (attempt_id, time.monotonic() + 600)
+
+    def allowed(self, attempt_id: str) -> bool:
+        with self._lock:
+            return self._attempt is not None and self._attempt[0] == attempt_id and time.monotonic() <= self._attempt[1]
 
 
 def _prompt(inputs: dict[str, Any], tasks: list[dict[str, Any]]) -> str:
@@ -163,8 +269,18 @@ def _prompt(inputs: dict[str, Any], tasks: list[dict[str, Any]]) -> str:
     return prompt
 
 
-def _opencode_generate(prompt: str) -> dict[str, Any]:
+def _opencode_generate(prompt: str, model_id: str = "") -> dict[str, Any]:
     base, auth = _opencode_auth()
+    models = opencode_models()
+    if not models:
+        raise AIUnavailable("OpenCode has no ChatGPT model available; sign in first")
+    if not model_id:
+        default = _unwrap_data(_request_json(f"{base}/api/model/default", method="GET", auth=auth))
+        if isinstance(default, dict) and default.get("providerID") == "openai":
+            model_id = default.get("id", "")
+    if model_id not in {model["id"] for model in models}:
+        raise AIUnavailable("Choose an available ChatGPT model before running analysis")
+    model = {"providerID": "openai", "id": model_id}
     created = _request_json(f"{base}/api/session", method="POST", auth=auth, payload={
         "title": "SEO Engine review", "permissions": [{"action": "*", "resource": "*", "effect": "deny"}],
     })
@@ -172,14 +288,22 @@ def _opencode_generate(prompt: str) -> dict[str, Any]:
     session_id = session.get("id") if isinstance(session, dict) else None
     if not isinstance(session_id, str) or not session_id.startswith("ses_") or len(session_id) > 100:
         raise AIUnavailable("OpenCode did not create a valid session")
-    generated = _request_json(f"{base}/api/session/{session_id}/generate", method="POST", auth=auth,
-                              payload={"prompt": prompt, "files": [], "skills": []})
+    _request_json(f"{base}/api/session/{session_id}/model", method="POST", auth=auth, payload={"model": model})
+    confirmed = _unwrap_data(_request_json(f"{base}/api/session/{session_id}", method="GET", auth=auth))
+    selected = confirmed.get("model") if isinstance(confirmed, dict) else None
+    if not isinstance(selected, dict) or selected.get("providerID") != "openai" or selected.get("id") != model_id:
+        raise AIUnavailable("OpenCode did not confirm the selected model; no AI request was sent")
+    try:
+        generated = _request_json(f"{base}/api/session/{session_id}/generate", method="POST", auth=auth,
+                                  payload={"prompt": prompt, "files": [], "skills": []})
+    except AIUnavailable as exc:
+        raise AIUnavailable(f"OpenCode model call failed: {exc}") from None
     data = generated.get("data")
     if not isinstance(data, dict) or not isinstance(data.get("text"), str):
         raise AIUnavailable("OpenCode did not return generated text")
     return {"status": "complete", "provider": "opencode_subscription", "text": data["text"][:2000],
             "usage": data.get("tokens"), "cost_usd": data.get("cost"),
-            "model": session.get("model"), "review_required": True}
+            "model": model, "review_required": True}
 
 
 def _byok_generate(prompt: str, key: str, model: str) -> dict[str, Any]:
@@ -207,7 +331,7 @@ def run_preview(inputs: dict[str, Any]) -> dict[str, Any]:
     if inputs["ai_mode"] != "off" and tasks:
         try:
             prompt = _prompt(inputs, tasks)
-            ai = (_opencode_generate(prompt) if inputs["ai_mode"] == "opencode" else
+            ai = (_opencode_generate(prompt, inputs["opencode_model"]) if inputs["ai_mode"] == "opencode" else
                   _byok_generate(prompt, inputs["ai_key"], inputs["ai_model"]))
         except AIUnavailable as exc:
             ai = {"status": "unavailable", "message": str(exc), "review_required": True}

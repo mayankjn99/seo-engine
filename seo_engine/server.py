@@ -24,7 +24,9 @@ from seo_engine.remediation import run_fix_plan
 from seo_engine.content_packet import run_content_packet, validate_input as validate_content_input
 from seo_engine.fix_verification import run_fix_verification, validate_input as validate_fix_verification_input
 from seo_engine.claim_check import run_claim_check, validate_input as validate_claim_check_input
-from seo_engine.dashboard import ReviewStore, connection_status, run_preview, validate_run, DashboardInputError
+from seo_engine.dashboard import (ReviewStore, SigninAttempts, AIUnavailable, connection_status,
+                                  start_opencode_signin, opencode_signin_status, run_preview, validate_run,
+                                  DashboardInputError)
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
@@ -104,6 +106,7 @@ def create_app(token: str | None = None) -> Any:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     slot = threading.Lock()
     reviews = ReviewStore()
+    signin_attempts = SigninAttempts()
     ui_root = Path(__file__).parent / "ui"
 
     def authenticate(request: Request) -> JSONResponse | None:
@@ -171,6 +174,36 @@ def create_app(token: str | None = None) -> Any:
             return denied
         status = await asyncio.to_thread(connection_status)
         return {**status, "request_id": request.state.request_id}
+
+    @app.post("/v1/ui/opencode/signin")
+    async def dashboard_opencode_signin(request: Request) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        try:
+            attempt = await asyncio.to_thread(start_opencode_signin)
+            signin_attempts.set(attempt["attempt_id"])
+            return JSONResponse(content={**attempt, "request_id": request.state.request_id},
+                                headers={"Cache-Control": "no-store"})
+        except AIUnavailable as exc:
+            return JSONResponse(status_code=503, content={"error": "ai_unavailable", "message": str(exc),
+                                                          "request_id": request.state.request_id})
+
+    @app.get("/v1/ui/opencode/signin/{attempt_id}")
+    async def dashboard_opencode_signin_status(request: Request, attempt_id: str) -> Any:
+        denied = authenticate(request)
+        if denied:
+            return denied
+        if not signin_attempts.allowed(attempt_id):
+            return JSONResponse(status_code=404, content={"error": "attempt_unavailable",
+                                                          "request_id": request.state.request_id})
+        try:
+            status = await asyncio.to_thread(opencode_signin_status, attempt_id)
+            return JSONResponse(content={**status, "request_id": request.state.request_id},
+                                headers={"Cache-Control": "no-store"})
+        except (AIUnavailable, DashboardInputError) as exc:
+            return JSONResponse(status_code=503, content={"error": "ai_unavailable", "message": str(exc),
+                                                          "request_id": request.state.request_id})
 
     @app.post("/v1/ui/run")
     async def dashboard_run(request: Request) -> Any:

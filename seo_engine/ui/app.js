@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 let ownerToken = sessionStorage.getItem("seo-engine-owner-token") || "";
 let currentReport = null;
 let isRunning = false;
+let signinAttempt = "";
 
 function say(id, message, kind = "") {
   const node = $(id);
@@ -29,6 +30,7 @@ async function api(path, options = {}) {
 function lock() {
   ownerToken = "";
   currentReport = null;
+  signinAttempt = "";
   sessionStorage.removeItem("seo-engine-owner-token");
   $("owner-token").value = "";
   $("ai-key").value = "";
@@ -73,6 +75,7 @@ async function unlock() {
 
 function updateMode() {
   const mode = $("ai-mode").value;
+  $("opencode-field").hidden = mode !== "opencode";
   $("byok-field").hidden = mode !== "byok";
   $("ai-approval-line").hidden = mode === "off";
   $("paid-approval-line").hidden = mode !== "byok";
@@ -90,12 +93,59 @@ async function checkConnection() {
     $("connection-pill").textContent = status.status === "connected" ? "CONNECTED" : "UNAVAILABLE";
     $("connection-pill").className = `pill ${status.status === "connected" ? "good" : "bad"}`;
     say("connection-message", status.message, status.status === "connected" ? "good" : "error");
+    const modelSelect = $("opencode-model");
+    const previous = modelSelect.value;
+    modelSelect.replaceChildren(make("option", "", status.models?.length ? "Choose a model" : "Sign in to see models"));
+    modelSelect.firstChild.value = "";
+    for (const model of status.models || []) {
+      const option = make("option", "", `${model.name} (${model.id})`);
+      option.value = model.id;
+      modelSelect.append(option);
+    }
+    modelSelect.disabled = !status.models?.length;
+    if ([...modelSelect.options].some((option) => option.value === previous)) modelSelect.value = previous;
   } catch (error) {
     $("connection-pill").textContent = "UNAVAILABLE";
     $("connection-pill").className = "pill bad";
     say("connection-message", error.message, "error");
   } finally {
     $("check-connection").disabled = $("ai-mode").value !== "opencode";
+  }
+}
+
+async function startSignin() {
+  $("start-signin").disabled = true;
+  say("connection-message", "Starting ChatGPT device-code sign-in…");
+  try {
+    const result = await api("/v1/ui/opencode/signin", { method: "POST" });
+    signinAttempt = result.attempt_id;
+    $("signin-link").href = result.url;
+    $("signin-instructions").textContent = result.instructions;
+    $("signin-flow").hidden = false;
+    say("connection-message", "Open the authorization link, enter the code shown above, then check sign-in.");
+  } catch (error) {
+    say("connection-message", error.message, "error");
+  } finally {
+    $("start-signin").disabled = false;
+  }
+}
+
+async function checkSignin() {
+  if (!signinAttempt) return;
+  $("check-signin").disabled = true;
+  try {
+    const result = await api(`/v1/ui/opencode/signin/${encodeURIComponent(signinAttempt)}`);
+    if (result.status === "connected") {
+      $("signin-flow").hidden = true;
+      signinAttempt = "";
+      await checkConnection();
+    } else {
+      say("connection-message", `Sign-in status: ${result.status}. Complete the authorization and check again.`);
+    }
+  } catch (error) {
+    say("connection-message", error.message, "error");
+  } finally {
+    $("check-signin").disabled = false;
   }
 }
 
@@ -142,7 +192,7 @@ function renderReport(report) {
   $("ai-text").textContent = ai.status === "complete" ? ai.text : ai.message || "No AI explanation was requested.";
   const usage = ai.usage || {};
   const usageText = ai.status === "complete"
-    ? `Provider: ${ai.provider || "unknown"} · Tokens: ${usage.input ?? usage.prompt_tokens ?? "not reported"} in / ${usage.output ?? usage.completion_tokens ?? "not reported"} out · Cost: ${ai.cost_usd ?? "not reported"}`
+    ? `Provider: ${ai.provider || "unknown"} · Model: ${typeof ai.model === "object" ? `${ai.model.providerID}/${ai.model.id}` : ai.model || "not reported"} · Tokens: ${usage.input ?? usage.prompt_tokens ?? "not reported"} in / ${usage.output ?? usage.completion_tokens ?? "not reported"} out · Cost: ${ai.cost_usd ?? "not reported"}`
     : `AI status: ${ai.status || "unavailable"}. The observed SEO tasks remain available for human review.`;
   $("ai-usage").textContent = usageText;
   const limits = $("limit-list");
@@ -170,6 +220,10 @@ async function run(event) {
     payload.ai_key = $("ai-key").value;
     payload.ai_model = $("ai-model").value;
     payload.approve_paid_api = $("approve-paid").checked;
+  }
+  if (mode === "opencode") {
+    payload.opencode_model = $("opencode-model").value;
+    if (!payload.opencode_model) return say("run-message", "Sign in and choose an OpenCode model before running AI analysis.", "error");
   }
   if (!payload.approve_live_fetch) return say("run-message", "Approve the public website fetch to continue.", "error");
   if (mode !== "off" && !payload.approve_ai_send) return say("run-message", "Approve sending the bounded findings to your AI service.", "error");
@@ -229,6 +283,8 @@ $("owner-token").addEventListener("keydown", (event) => { if (event.key === "Ent
 $("lock-button").addEventListener("click", lock);
 $("ai-mode").addEventListener("change", updateMode);
 $("check-connection").addEventListener("click", checkConnection);
+$("start-signin").addEventListener("click", startSignin);
+$("check-signin").addEventListener("click", checkSignin);
 $("run-form").addEventListener("submit", run);
 $("approve-button").addEventListener("click", () => review("approved_for_handoff"));
 $("changes-button").addEventListener("click", () => review("needs_changes"));
