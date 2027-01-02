@@ -35,3 +35,14 @@ Jev SEO deterministic page parsing and rule checks (added 2026-12-26)
   Upstream crawler, paid integrations, scoring, PDF and chart modules are not.
 - Hosted fetching remains in seo_engine.hosted_fetch so public requests retain
   the existing DNS-pinned, robots-aware, bounded transport.
+
+Claude SEO offline keyword candidate discovery (added 2027-01-01)
+- `scripts/keyword_discover.py` is reused from
+  https://github.com/AgriciDaniel/claude-seo at commit
+  16d479239eaa83f1e2da6a2c8ad088f673c7a280 (MIT).
+- The upstream copyright and permission notice is in licenses/claude-seo-MIT.txt.
+- `seo_engine/vendor/claude_seo_keyword_discover.py` is a copy of that script
+  with support added for audited H2/H3 evidence. The hosted adapter calls only
+  its offline discovery mode. Its optional
+  autocomplete network mode, CLI, plugin installers, agents and paid
+  integrations are never invoked by the hosted service.

@@ -104,6 +104,9 @@ def run_jev_audit(inputs: dict, crawler: PublicCrawler | None = None) -> dict:
     for p in pages:
         item = {k: p.get(k) for k in ("url", "status", "error", "robots_status", "fetched_at",
                                       "title", "meta_description", "canonical", "h1", "word_count", "schema_types")}
+        item["supporting_headings"] = [" ".join(h.split())[:120] for level in ("h3", "h2")
+                                       for h in (p.get(level) or [])[:6]
+                                       if isinstance(h, str) and h.strip() and "|" not in h][:12]
         excerpt = p.get("text_excerpt")
         item["text_excerpt"] = " ".join(excerpt.split())[:600] if isinstance(excerpt, str) else ""
         compact.append(item)

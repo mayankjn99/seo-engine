@@ -30,6 +30,19 @@ def transport(url, *_):
                     '<body><main><h1>Sample product</h1><p>Useful public product information.</p></main></body></html>')
 
 
+def heading_transport(url, *_):
+    if url.endswith("/robots.txt"):
+        return Response(404, {"content-type": "text/plain"}, "")
+    return Response(200, {"content-type": "text/html"},
+                    '<html><head><title>Sample</title></head><body><main><h1>Sample accessories</h1>'
+                    '<h2>Your cart is empty</h2><h2>Beautiful Things</h2><h3>Sustainable Hair Accessories</h3>'
+                    '<h3>Journals and Diaries</h3><h3>Green Charms Hair String | Boho Parandi</h3>'
+                    '<a href="/collections/all">All</a><a href="/collections/scrunchies">Scrunchies</a>'
+                    '<a href="/policies/shipping-policy">Shipping</a>'
+                    '<a href="/collections/bows">Bows</a><a href="https://other.example.org/collections/private">Other</a>'
+                    '<p>Handmade accessories.</p></main></body></html>')
+
+
 class DashboardTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(create_app(TOKEN))
@@ -86,6 +99,38 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(self.client.post("/v1/ui/review", headers=AUTH, json={
             "run_id": "00000000-0000-0000-0000-000000000000", "decision": "needs_changes", "feedback": ""}).status_code, 400)
 
+    def test_cloned_offline_keyword_module_uses_audited_headings_without_new_fetches(self):
+        with patch("seo_engine.hosted_fetch._request", side_effect=heading_transport) as fetch, \
+             patch("seo_engine.hosted_fetch.MIN_HOST_DELAY", 0):
+            response = self.client.post("/v1/ui/run", headers=AUTH, json=RUN)
+        self.assertEqual(response.status_code, 200, response.text)
+        report = response.json()
+        self.assertEqual(report["keywords"]["status"], "complete")
+        self.assertEqual(report["keywords"]["pages_sampled"], 1)
+        self.assertEqual(report["keywords"]["requests_used"], 0)
+        self.assertEqual(report["keywords"]["source"]["mode"], "offline_onsite_only")
+        phrases = [row["phrase"] for row in report["keywords"]["candidates"]]
+        self.assertIn("sustainable hair accessories", phrases)
+        self.assertNotIn("your cart", phrases)
+        self.assertNotIn("beautiful things", phrases)
+        self.assertFalse(any("green charms" in phrase for phrase in phrases))
+        self.assertTrue(all(row["search_volume"] is None and row["ranking"] is None
+                            for row in report["keywords"]["candidates"]))
+        self.assertEqual(report["evaluation"]["keyword_pages"], 1)
+        self.assertEqual(report["evaluation"]["keyword_requests"], 0)
+        self.assertEqual(fetch.call_count, 2)  # robots and the audited page only
+
+    def test_web_search_uses_category_phrase_instead_of_ambiguous_brand(self):
+        with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \
+             patch("seo_engine.dashboard._request_json", side_effect=[
+                 {"data": {"connections": []}}, {"data": {"providerID": "tinyfish", "results": []}},
+             ]) as provider:
+            research = dashboard._web_research({"name": "Threaded Again", "business": "", "region": "Bengaluru"},
+                                               {"candidates": [{"phrase": "sustainable hair accessories"}]})
+        self.assertEqual(research["status"], "no_results")
+        self.assertEqual(research["query"], "sustainable hair accessories Bengaluru products")
+        self.assertEqual(provider.call_args.kwargs["payload"]["query"], research["query"])
+
     def test_rejected_inputs_cannot_fetch_or_send_credentials(self):
         cases = [
             {**RUN, "approve_live_fetch": False},
@@ -109,8 +154,10 @@ class DashboardTests(unittest.TestCase):
         responses = [
             {"data": {"connections": []}},
             {"data": {"providerID": "tinyfish", "results": [
-                {"url": "https://rival.example.org/guide", "title": "Repair guide",
+                {"url": "https://rival.example.org/guide", "title": "Public description guide",
                  "content": "A public page about mending textiles."},
+                {"url": "https://salon.example.org/", "title": "Threading salon",
+                 "content": "Hair removal appointments in Bengaluru."},
                 {"url": "http://127.0.0.1/private", "title": "Private", "content": "Do not show"},
             ]}},
         ]

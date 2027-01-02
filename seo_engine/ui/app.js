@@ -194,6 +194,22 @@ function renderReport(report) {
     article.append(make("div", "task-validation", `VERIFY  ${task.validation || "Recheck the affected page."}`));
     list.append(article);
   }
+  const keywords = report.keywords || {};
+  const keywordList = $("keyword-list");
+  keywordList.replaceChildren();
+  if (!keywords.candidates?.length) keywordList.append(make("p", "fine-print", "No useful on-page phrase was extracted in this sample. Check the page headings and product description."));
+  for (const row of keywords.candidates || []) {
+    const item = make("p", "fine-print", `${row.phrase} · unmeasured candidate · `);
+    const url = row.source_urls?.[0];
+    if (url) {
+      const link = make("a", "", "source page");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(link);
+    }
+    keywordList.append(item);
+  }
   const research = report.research || {};
   $("research-results").hidden = research.status === "not_requested";
   const researchList = $("research-list");

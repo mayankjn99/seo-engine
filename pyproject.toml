@@ -8,7 +8,7 @@ version = "0.1.0a1"
 description = "Fixture-first SEO/GEO engine CLI for public audit, extraction, gap, and opportunity reports."
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE", "NOTICE", "licenses/jev-seo-MIT.txt"]
+license-files = ["LICENSE", "NOTICE", "licenses/jev-seo-MIT.txt", "licenses/claude-seo-MIT.txt"]
 requires-python = ">=3.11"
 dependencies = [
   "jsonschema[format-nongpl]==4.26.0",
