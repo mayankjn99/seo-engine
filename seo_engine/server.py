@@ -165,6 +165,7 @@ def create_app(token: str | None = None) -> Any:
         return {"opencode_configured": bool(os.environ.get("OPENCODE_BASE_URL") and os.environ.get("OPENCODE_PASSWORD")),
                 "byok_configured": True,
                 "page_limit": 1, "keyword_mode": "offline_page_headings", "action_limit": 3, "ai_calls_per_run": 1,
+                "jev_calls_per_run": 1,
                 "review_storage": "preview_memory_only", "request_id": request.state.request_id}
 
     @app.get("/v1/ui/connection")
@@ -241,12 +242,13 @@ def create_app(token: str | None = None) -> Any:
             if len(json.dumps(result).encode("utf-8")) > MAX_RESPONSE_BYTES:
                 return JSONResponse(status_code=500, content={"error": "response_too_large", "request_id": request_id})
             reviews.add(result["run_id"])
-            LOGGER.info("preview_run run_id=%s prompt_version=%s prompt_sha256=%s audit_status=%s audit_requests=%s keyword_status=%s keyword_pages=%s keyword_requests=%s keyword_candidates=%s research_status=%s search_requests=%s results=%s ai_status=%s model=%s",
+            LOGGER.info("preview_run run_id=%s prompt_version=%s prompt_sha256=%s audit_status=%s audit_requests=%s keyword_status=%s keyword_pages=%s keyword_requests=%s keyword_candidates=%s jev_status=%s jev_requests=%s research_status=%s search_requests=%s results=%s ai_status=%s model=%s",
                         result["run_id"], result["evaluation"]["prompt_version"],
                         result["evaluation"]["prompt_sha256"], result["analysis"]["status"],
                         result["evaluation"]["audit_requests"],
                         result["keywords"]["status"], result["evaluation"]["keyword_pages"],
                         result["evaluation"]["keyword_requests"], result["evaluation"]["keyword_candidates"],
+                        result["evaluation"]["jev_status"], result["evaluation"]["jev_requests"],
                         result["research"]["status"], result["evaluation"]["web_search_requests"],
                         result["evaluation"]["web_result_count"], result["ai"]["status"],
                         result["ai"].get("model"))
@@ -292,6 +294,7 @@ def create_app(token: str | None = None) -> Any:
             "live_fetch": True,
             "dashboard_path": "/app",
             "dashboard_ai_configured": bool(os.environ.get("OPENCODE_BASE_URL") and os.environ.get("OPENCODE_PASSWORD")),
+            "dashboard_jev_mode": "one_time_typesafe_key",
             "operation_modes": {"fixture-audit": "fixture", "analyze": "live_public", "jev-free-audit": "live_public_keyless", "seo-remediation": "live_public_keyless", "content-packet": "live_public_content_evidence", "verify-seo-fixes": "live_public_keyless", "check-content-claims": "live_public_content_check"},
             "limitations": ["Bounded raw HTML sample of public IPv4 HTTP(S) sites.",
                             "Competitor URLs are supplied; no search provider, measured rankings, backlink index or live inference.",

@@ -34,6 +34,8 @@ function lock() {
   sessionStorage.removeItem("seo-engine-owner-token");
   $("owner-token").value = "";
   $("ai-key").value = "";
+  $("jev-key").value = "";
+  $("approve-jev").checked = false;
   $("workspace").hidden = true;
   $("unlock").hidden = false;
   $("lock-button").hidden = true;
@@ -210,6 +212,22 @@ function renderReport(report) {
     }
     keywordList.append(item);
   }
+  const jev = report.jev || {};
+  $("jev-results").hidden = jev.status === "not_requested";
+  const jevList = $("jev-list");
+  jevList.replaceChildren();
+  if (jev.status === "complete") {
+    const labels = { page_type: "Page type", intent: "Search intent", helpfulness: "Helpfulness", specificity: "Specificity", citable: "AI citability", trust: "Trust signals", title_fit: "Title fit", meta_fit: "Description fit" };
+    for (const [key, answer] of Object.entries(jev.judgments || {})) {
+      const rubric = jev.rubrics?.[key];
+      const description = answer.type === "choice" ? rubric?.[answer.value] : Array.isArray(rubric) ? rubric[Math.min(rubric.length - 1, Math.max(0, Math.round(answer.raw)))] : "";
+      const value = answer.type === "choice" ? answer.value : `${Math.round((answer.value || 0) * 100)} / 100`;
+      jevList.append(make("p", "fine-print", `${labels[key] || key}: ${value} · ${answer.band || "review"}${typeof description === "string" ? ` · ${description}` : ""}`));
+    }
+    jevList.append(make("p", "fine-print", `Model: ${jev.usage?.model_returned || jev.source?.model_requested || "not reported"} · Input tokens: ${jev.usage?.input_tokens ?? "not reported"}`));
+  } else if (jev.status !== "not_requested") {
+    jevList.append(make("p", "fine-print", `Jev unavailable: ${jev.message || "No judgment returned"}. The observed page audit is still available.`));
+  }
   const research = report.research || {};
   $("research-results").hidden = research.status === "not_requested";
   const researchList = $("research-list");
@@ -254,6 +272,10 @@ async function run(event) {
     approve_ai_send: mode !== "off" && $("approve-ai").checked,
     include_web_research: mode === "opencode" && $("include-web-research").checked,
   };
+  if ($("jev-key").value.trim()) {
+    payload.jev_key = $("jev-key").value;
+    payload.approve_jev_api = $("approve-jev").checked;
+  }
   if (mode === "byok") {
     payload.ai_key = $("ai-key").value;
     payload.ai_model = $("ai-model").value;
@@ -266,6 +288,7 @@ async function run(event) {
   if (!payload.approve_live_fetch) return say("run-message", "Approve the public website fetch to continue.", "error");
   if (mode !== "off" && !payload.approve_ai_send) return say("run-message", "Approve sending the bounded findings to your AI service.", "error");
   if (mode === "byok" && !payload.approve_paid_api) return say("run-message", "Approve one possible paid API request.", "error");
+  if (payload.jev_key && !payload.approve_jev_api) return say("run-message", "Approve one TypeSafe Jev request to continue.", "error");
   isRunning = true;
   $("run-button").disabled = true;
   $("run-button").textContent = "Analyzing…";
@@ -276,10 +299,14 @@ async function run(event) {
   try {
     const report = await api("/v1/ui/run", { method: "POST", body: JSON.stringify(payload) });
     $("ai-key").value = "";
+    $("jev-key").value = "";
+    $("approve-jev").checked = false;
     say("run-message", "Analysis complete. Review the evidence below.", "good");
     renderReport(report);
   } catch (error) {
     $("ai-key").value = "";
+    $("jev-key").value = "";
+    $("approve-jev").checked = false;
     say("run-message", error.message, "error");
   } finally {
     isRunning = false;

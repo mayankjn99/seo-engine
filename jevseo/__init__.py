@@ -1,1 +1,1 @@
-"""Vendored Jev SEO page parsing and deterministic checks (MIT, upstream 55a184a)."""
+"""Vendored Jev SEO parsing, rules, and bounded typed judgments (MIT)."""

@@ -62,6 +62,13 @@ mean the full site or all Jev rules were assessed. Unavailable probes are never
 counted as passing rules. The original Jev source revision and license are in
 `NOTICE` and `licenses/jev-seo-MIT.txt`.
 
+The owner dashboard at `/app` has a separate optional **TypeSafe Jev key** field.
+With per-run approval, it sends one bounded public page sample to TypeSafe for
+typed page-quality judgments. This is independent of the keyless endpoint and
+of the OpenCode/LLM connection. The key is used only for that request and is
+not stored or included in the report. See the
+[dashboard guide](docs/integration/OWNER-DASHBOARD.md) for scope and limits.
+
 ### SEO remediation tasks for coding agents
 
 `POST /v1/seo-remediation` accepts the same `url` and `max_pages` inputs as

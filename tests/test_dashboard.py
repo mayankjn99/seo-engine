@@ -7,7 +7,7 @@ import json
 import os
 import unittest
 import urllib.error
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
 
@@ -119,6 +119,57 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(report["evaluation"]["keyword_pages"], 1)
         self.assertEqual(report["evaluation"]["keyword_requests"], 0)
         self.assertEqual(fetch.call_count, 2)  # robots and the audited page only
+
+    def test_one_time_jev_key_uses_upstream_questions_once_and_never_enters_report(self):
+        key = "typesafe-private-test-key"
+        def typesafe_reply(url, *, data, headers, timeout, allow_redirects):
+            self.assertEqual(url, "https://api.typesafe.ai/v1/systemone")
+            self.assertEqual(headers["Authorization"], f"Bearer {key}")
+            self.assertEqual(timeout, 20)
+            self.assertFalse(allow_redirects)
+            request = json.loads(data)
+            self.assertEqual(request["model"], "jev-latest")
+            self.assertIn("page", request["state"])
+            answers = {}
+            for name, question in request["questions"].items():
+                if question["type"] == "choice":
+                    choice = next(iter(question["criteria"]))
+                    answers[name] = {"choice": choice, "confidence": 0.9,
+                                     "probabilities": {choice: 1.0}}
+                else:
+                    answers[name] = {"score": 1, "confidence": 0.9,
+                                     "probabilities": {"0": 0, "1": 1, "2": 0, "3": 0}}
+            return Mock(status_code=200, json=lambda: {"model": "jev-test", "answers": answers,
+                                                       "usage": {"input_tokens": 100, "output_tokens": 10}})
+        with patch("seo_engine.hosted_fetch._request", side_effect=transport) as fetch, \
+             patch("seo_engine.hosted_fetch.MIN_HOST_DELAY", 0), \
+             patch("jevseo.jev.requests.post", side_effect=typesafe_reply) as provider:
+            response = self.client.post("/v1/ui/run", headers=AUTH, json={
+                **RUN, "jev_key": key, "approve_jev_api": True})
+        self.assertEqual(response.status_code, 200, response.text)
+        report = response.json()
+        self.assertEqual(report["jev"]["status"], "complete")
+        self.assertEqual(report["jev"]["usage"]["model_returned"], "jev-test")
+        self.assertIn("intent", report["jev"]["judgments"])
+        self.assertEqual(report["evaluation"]["jev_requests"], 1)
+        self.assertEqual(provider.call_count, 1)
+        self.assertEqual(fetch.call_count, 2)
+        self.assertNotIn(key, json.dumps(report))
+
+    def test_jev_requires_explicit_paid_request_approval_and_does_not_retry(self):
+        key = "typesafe-private-test-key"
+        self.assertEqual(self.client.post("/v1/ui/run", headers=AUTH,
+                         json={**RUN, "jev_key": key}).status_code, 400)
+        with patch("seo_engine.hosted_fetch._request", side_effect=transport), \
+             patch("seo_engine.hosted_fetch.MIN_HOST_DELAY", 0), \
+             patch("jevseo.jev.requests.post", return_value=Mock(status_code=502, text=key)) as provider:
+            response = self.client.post("/v1/ui/run", headers=AUTH, json={
+                **RUN, "jev_key": key, "approve_jev_api": True})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(provider.call_count, 1)
+        self.assertEqual(response.json()["jev"]["status"], "unavailable")
+        self.assertEqual(response.json()["jev"]["requests_attempted"], 1)
+        self.assertNotIn(key, response.text)
 
     def test_web_search_uses_category_phrase_instead_of_ambiguous_brand(self):
         with patch.dict(os.environ, {"OPENCODE_BASE_URL": "https://tars.example.com", "OPENCODE_PASSWORD": "private-password"}), \

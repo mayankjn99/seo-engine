@@ -36,6 +36,16 @@ Jev SEO deterministic page parsing and rule checks (added 2026-12-26)
 - Hosted fetching remains in seo_engine.hosted_fetch so public requests retain
   the existing DNS-pinned, robots-aware, bounded transport.
 
+Jev SEO typed judgments (added 2027-01-02)
+- `jevseo/jev.py` is reused from https://github.com/AgriciDaniel/jev-seo at
+  commit 88f8456acd7294ec96f5355ba3551de4b73d0641 (MIT).
+- The hosted adaptation accepts only a per-run supplied key; it does not read
+  local environment files. It makes at most one TypeSafe request, with no retry,
+  a 20-second timeout and no provider error body in its report. The adapter
+  selects a bounded subset of the upstream page questions and question parser.
+- The existing MIT notice is in licenses/jev-seo-MIT.txt. No upstream crawler,
+  PageSpeed, DataForSEO, scoring, PDF or chart pipeline is added.
+
 Claude SEO offline keyword candidate discovery (added 2027-01-01)
 - `scripts/keyword_discover.py` is reused from
   https://github.com/AgriciDaniel/claude-seo at commit

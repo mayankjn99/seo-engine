@@ -10,7 +10,7 @@ WORKDIR /app
 COPY pyproject.toml README.md LICENSE NOTICE MANIFEST.in ./
 COPY seo_engine ./seo_engine
 COPY jevseo ./jevseo
-COPY licenses/jev-seo-MIT.txt ./licenses/jev-seo-MIT.txt
+COPY licenses/jev-seo-MIT.txt licenses/claude-seo-MIT.txt ./licenses/
 
 RUN pip install --no-cache-dir ".[server]" \
     && useradd --create-home --uid 10001 appuser

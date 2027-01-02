@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 
 from seo_engine.jev_audit import validate_input as validate_jev_input
 from seo_engine.keyword_research import discover_page_keywords
+from seo_engine.jev_judgment import judge_page
 from seo_engine.policy import assert_safe_fetch_url
 from seo_engine.errors import PolicyRefusal
 from seo_engine.remediation import run_fix_plan
@@ -52,7 +53,7 @@ def _small_text(value: Any, name: str, maximum: int, *, required: bool = False) 
 
 
 def validate_run(payload: Any) -> dict[str, Any]:
-    allowed = {"name", "url", "business", "region", "ai_mode", "ai_key", "ai_model", "opencode_model", "approve_live_fetch", "approve_ai_send", "approve_paid_api", "include_web_research"}
+    allowed = {"name", "url", "business", "region", "ai_mode", "ai_key", "ai_model", "opencode_model", "approve_live_fetch", "approve_ai_send", "approve_paid_api", "include_web_research", "jev_key", "approve_jev_api"}
     if type(payload) is not dict or set(payload) - allowed:
         raise DashboardInputError("Unsupported run input")
     if payload.get("approve_live_fetch") is not True:
@@ -71,6 +72,12 @@ def validate_run(payload: Any) -> dict[str, Any]:
     if type(include_web_research) is not bool or (include_web_research and ai_mode != "opencode"):
         raise DashboardInputError("Web research is available only with the OpenCode connection")
     ai_key = payload.get("ai_key", "")
+    jev_key = _small_text(payload.get("jev_key", ""), "One-time Jev key", 4096)
+    approve_jev_api = payload.get("approve_jev_api", False)
+    if type(approve_jev_api) is not bool or bool(jev_key) != approve_jev_api:
+        raise DashboardInputError("A Jev key requires approval for one paid TypeSafe request")
+    if jev_key and any(not 33 <= ord(c) <= 126 for c in jev_key):
+        raise DashboardInputError("One-time Jev key has invalid characters")
     ai_model = payload.get("ai_model", "")
     opencode_model = payload.get("opencode_model", "")
     if ai_mode == "opencode":
@@ -96,7 +103,7 @@ def validate_run(payload: Any) -> dict[str, Any]:
         raise DashboardInputError("AI sharing approval must be off when AI is off")
     return {"name": name, "url": url, "business": business, "region": region,
             "ai_mode": ai_mode, "ai_key": ai_key, "ai_model": ai_model, "opencode_model": opencode_model,
-            "include_web_research": include_web_research}
+            "include_web_research": include_web_research, "jev_key": jev_key}
 
 
 def _https_url(value: str, *, origin: bool) -> str:
@@ -417,6 +424,8 @@ def run_preview(inputs: dict[str, Any]) -> dict[str, Any]:
     tasks = audit["tasks"][:3]
     page_evidence = audit.get("page_evidence", [])
     keywords = discover_page_keywords(page_evidence)
+    jev = (judge_page(page_evidence, api_key=inputs["jev_key"], business=inputs["business"])
+           if inputs.get("jev_key") else {"status": "not_requested", "requests_attempted": 0, "judgments": {}})
     research = (_web_research(inputs, keywords) if inputs.get("include_web_research") else
                 {"status": "not_requested", "provider": None, "results": [], "requests_used": 0})
     ai: dict[str, Any] = {"status": "skipped", "review_required": False}
@@ -438,11 +447,12 @@ def run_preview(inputs: dict[str, Any]) -> dict[str, Any]:
             "tasks": tasks, "page_evidence": page_evidence,
             "observed_task_count": len(audit["tasks"]),
             "limitations": audit["limitations"] + audit["audit_unavailable"]},
-            "keywords": keywords, "research": research, "ai": ai,
+            "keywords": keywords, "jev": jev, "research": research, "ai": ai,
             "evaluation": {"prompt_version": PROMPT_VERSION, "audit_requests": audit["audit_coverage"]["requests_used"],
                            "keyword_requests": keywords["requests_used"],
                            "keyword_pages": keywords["pages_sampled"],
                            "keyword_candidates": len(keywords["candidates"]),
+                           "jev_status": jev["status"], "jev_requests": jev["requests_attempted"],
                            "web_search_requests": research["requests_used"], "web_result_count": len(research["results"]),
                            "prompt_sha256": prompt_hash, "ai_status": ai["status"], "human_verdict": "pending"},
             "review": {"status": "pending"}}
